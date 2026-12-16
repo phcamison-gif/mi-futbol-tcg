@@ -4618,9 +4618,9 @@
           const mediaVal = findRowStatByKeywords(r, ['media', 'ovr', 'overall', 'valoracion'], ['media', 'ovr']) ?? 82;
 
           // Búsqueda inteligente para DEF, CON, ATA y PTS evitando cualquier 0 por celda vacía o nombre de cabecera variante
-          const defVal = findRowStatByKeywords(r, ['defensa', 'def', 'fisico', 'fis'], ['def', 'fis']);
-          const conVal = findRowStatByKeywords(r, ['control', 'con', 'pase', 'pas', 'regate', 'reg'], ['con', 'pas', 'reg']);
-          const ataVal = findRowStatByKeywords(r, ['ataque', 'ata', 'tiro', 'tir', 'ritmo', 'rit'], ['ata', 'tir', 'rit']);
+          const defVal = findRowStatByKeywords(r, ['defensa_pt', 'def', 'fisico', 'fis'], ['def', 'fis']);
+          const conVal = findRowStatByKeywords(r, ['control_pt', 'con', 'pase', 'pas', 'regate', 'reg'], ['con', 'pas', 'reg']);
+          const ataVal = findRowStatByKeywords(r, ['ataque_pt', 'ata', 'tiro', 'tir', 'ritmo', 'rit'], ['ata', 'tir', 'rit']);
 
           const finalDef = defVal !== null ? defVal : Math.max(45, mediaVal - 8);
           const finalCon = conVal !== null ? conVal : Math.max(50, mediaVal - 2);
