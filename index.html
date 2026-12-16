@@ -3728,6 +3728,90 @@
         });
     }
 
+    function normalizeSheetKey(str) {
+      return String(str || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replace(/\s+/g, '_')
+        .trim();
+    }
+
+    function parseFlexibleWeightNumber(rawVal) {
+      if (rawVal === undefined || rawVal === null) return null;
+      const cleaned = String(rawVal)
+        .replace(/%/g, '')
+        .replace(/\s+/g, '')
+        .replace(',', '.')
+        .trim();
+      if (!cleaned) return null;
+      const num = Number(cleaned);
+      return Number.isFinite(num) && num >= 0 ? num : null;
+    }
+
+    function parsePackRarityWeights(rawRow) {
+      const defaultWeights = [45, 24, 14, 7, 4.5, 2.5, 1.5, 0.8, 0.5, 0.2];
+      const normalizedRow = {};
+      Object.entries(rawRow || {}).forEach(([k, v]) => {
+        normalizedRow[normalizeSheetKey(k)] = v;
+      });
+
+      const rarityKeys = [
+        ['p_comun', 'prob_comun', 'comun'],
+        ['p_plata', 'prob_plata', 'plata'],
+        ['p_oro', 'prob_oro', 'oro'],
+        ['p_zafiro', 'prob_zafiro', 'zafiro'],
+        ['p_esmeralda', 'prob_esmeralda', 'esmeralda'],
+        ['p_rubi', 'prob_rubi', 'rubi'],
+        ['p_diamante', 'prob_diamante', 'diamante'],
+        ['p_obsidiana', 'prob_obsidiana', 'obsidiana'],
+        ['p_opalo', 'prob_opalo', 'opalo'],
+        ['p_eter', 'prob_eter', 'eter']
+      ];
+
+      let foundIndividualColumns = false;
+      const individualWeights = rarityKeys.map((aliases, idx) => {
+        for (const alias of aliases) {
+          if (Object.prototype.hasOwnProperty.call(normalizedRow, alias)) {
+            const parsed = parseFlexibleWeightNumber(normalizedRow[alias]);
+            if (parsed !== null) {
+              foundIndividualColumns = true;
+              return parsed;
+            }
+          }
+        }
+        return defaultWeights[idx];
+      });
+
+      let chosenWeights = null;
+      if (foundIndividualColumns) {
+        chosenWeights = individualWeights;
+      } else if (normalizedRow.pesos_rareza) {
+        const rawStr = String(normalizedRow.pesos_rareza).trim();
+        const parts = rawStr.includes(';')
+          ? rawStr.split(';')
+          : rawStr.split(',').map(s => s.trim());
+
+        if (parts.length === 10) {
+          const parsedList = parts.map(p => parseFlexibleWeightNumber(p));
+          if (parsedList.every(v => v !== null)) {
+            chosenWeights = parsedList;
+          }
+        }
+      }
+
+      if (!chosenWeights) return defaultWeights;
+
+      const total = chosenWeights.reduce((acc, val) => acc + val, 0);
+      if (total <= 0) return defaultWeights;
+
+      // Soporta escalas en tanto por uno (0.45, 0.24...) convirtiéndolas a 0-100
+      if (total > 0 && total <= 1.05) {
+        return chosenWeights.map(w => Number((w * 100).toFixed(4)));
+      }
+      return chosenWeights;
+    }
+
     async function fetchSheetTabCSV(sheetId, tabName) {
       const url = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(sheetId)}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(tabName)}&_cb=${Date.now()}`;
       const res = await fetch(url);
@@ -3860,24 +3944,13 @@
             nextDb.sobres = rows
               .filter(r => r.nombre || r.id)
               .map((r, i) => {
-                const weights = [
-                  Number(r.prob_comun ?? r.comun ?? 45),
-                  Number(r.prob_plata ?? r.plata ?? 24),
-                  Number(r.prob_oro ?? r.oro ?? 14),
-                  Number(r.prob_zafiro ?? r.zafiro ?? 7),
-                  Number(r.prob_esmeralda ?? r.esmeralda ?? 4.5),
-                  Number(r.prob_rubi ?? r.rubi ?? 2.5),
-                  Number(r.prob_diamante ?? r.diamante ?? 1.5),
-                  Number(r.prob_obsidiana ?? r.obsidiana ?? 0.8),
-                  Number(r.prob_opalo ?? r.opalo ?? 0.5),
-                  Number(r.prob_eter ?? r.eter ?? 0.2)
-                ];
+                const weights = parsePackRarityWeights(r);
                 return {
                   id: r.id || `PACK-${String(i + 1).padStart(2, '0')}`,
                   nombre: r.nombre || `Sobre ${i + 1}`,
                   descripcion: r.descripcion || 'Sobre oficial sincronizado desde Google Sheets.',
-                  precio: Number(r.precio || 250),
-                  cantidad_cartas: Number(r.cantidad_cartas || r.cartas || 4),
+                  precio: Number(parseFlexibleWeightNumber(r.precio) ?? 250),
+                  cantidad_cartas: Number(parseFlexibleWeightNumber(r.cantidad_cartas ?? r.cartas) ?? 4),
                   color_sobre: r.color_sobre || '#10b981',
                   filtro_seccion: r.filtro_seccion || 'TODAS',
                   pesos_rareza: weights
