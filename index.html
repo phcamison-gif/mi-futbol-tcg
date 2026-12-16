@@ -74,17 +74,19 @@
     }
 
     /* ==========================================================================
-       STICKER BOOK (LIBRO DE CROMOS) PAGINATED SPREAD
+       STICKER BOOK (LIBRO DE CROMOS) PAGINATED SPREAD — 9 CARDS PER PAGE (3x3)
        ========================================================================== */
     .sticker-book-spread {
-      background: linear-gradient(145deg, rgba(17, 25, 45, 0.92), rgba(8, 13, 24, 0.96));
+      background: linear-gradient(145deg, rgba(17, 25, 45, 0.94), rgba(8, 13, 24, 0.98));
       border: 1px solid rgba(255, 255, 255, 0.12);
       box-shadow:
-        0 30px 65px -15px rgba(0, 0, 0, 0.9),
+        0 30px 65px -15px rgba(0, 0, 0, 0.92),
         inset 0 1px 0 rgba(255, 255, 255, 0.16);
       position: relative;
       border-radius: 24px;
-      overflow: hidden;
+      overflow: visible;
+      height: auto;
+      min-height: 920px;
     }
 
     @media (min-width: 1024px) {
@@ -105,8 +107,27 @@
       }
     }
 
+    .sticker-page-column {
+      height: auto;
+      min-height: 780px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sticker-page-grid-9 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(0.65rem, 1.25vw, 1.1rem);
+      align-items: start;
+      align-content: start;
+      flex: 1 1 auto;
+    }
+
     .sticker-slot-empty {
       aspect-ratio: 5 / 7;
+      width: 100%;
+      height: auto;
+      min-height: 155px;
       border-radius: 18px;
       border: 2px dashed rgba(148, 163, 184, 0.25);
       background: radial-gradient(circle at 50% 42%, rgba(148, 163, 184, 0.08), rgba(2, 6, 23, 0.65) 75%);
@@ -114,7 +135,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
-      padding: 12px;
+      padding: 10px;
       cursor: pointer;
       transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
     }
@@ -2250,7 +2271,7 @@
     }
 
     /* ==========================================================================
-       8. ÁLBUM RENDER (GRID + STICKER BOOK) & VITRINA PSA / GRADED 3D
+       8. ÁLBUM RENDER (GRID + STICKER BOOK 9x2) & VITRINA PSA / GRADED 3D
        ========================================================================== */
     function populateAlbumFilters() {
       const secciones = [...new Set(db.cartas.map(c => c.seccion).filter(Boolean))];
@@ -2385,7 +2406,7 @@
         : `<div class="col-span-full text-center py-12 text-slate-400">No hay cartas que coincidan con estos filtros.</div>`;
     }
 
-    /* Paginated Sticker Book (6 slots per page = 3 left page + 3 right page) */
+    /* Paginated Sticker Book (9 cards per page = 9 left page + 9 right page, 3x3 each) */
     function renderStickerBook(entries) {
       const container = document.getElementById('album-book-container');
       if (!container) return;
@@ -2395,21 +2416,22 @@
         return;
       }
 
-      const perPage = 6;
-      const totalPages = Math.max(1, Math.ceil(entries.length / perPage));
-      if (state.albumBookPage >= totalPages) state.albumBookPage = totalPages - 1;
+      const cardsPerPage = 9;
+      const spreadCapacity = cardsPerPage * 2; // 9 izquierda + 9 derecha
+      const totalSpreads = Math.max(1, Math.ceil(entries.length / spreadCapacity));
+      if (state.albumBookPage >= totalSpreads) state.albumBookPage = totalSpreads - 1;
       if (state.albumBookPage < 0) state.albumBookPage = 0;
 
-      const start = state.albumBookPage * perPage;
-      const pageItems = entries.slice(start, start + perPage);
-      const leftPage = pageItems.slice(0, 3);
-      const rightPage = pageItems.slice(3, 6);
+      const start = state.albumBookPage * spreadCapacity;
+      const spreadItems = entries.slice(start, start + spreadCapacity);
+      const leftPage = spreadItems.slice(0, cardsPerPage);
+      const rightPage = spreadItems.slice(cardsPerPage, spreadCapacity);
 
-      const pageTabsHTML = Array.from({ length: totalPages }, (_, i) => {
+      const pageTabsHTML = Array.from({ length: totalSpreads }, (_, i) => {
         const active = i === state.albumBookPage;
         return `
           <button onclick="setStickerBookPage(${i})" class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition border ${active ? 'bg-amber-400 text-slate-950 border-amber-300 shadow' : 'bg-slate-900/90 text-slate-300 border-white/10 hover:bg-white/10'}">
-            Pág. ${i + 1}
+            Pliego ${i + 1}
           </button>
         `;
       }).join('');
@@ -2423,17 +2445,17 @@
           return `
             <div onclick="openInspectorAtIndex(${globalIdx})" class="sticker-slot-empty text-center" title="Hueco de cromo ${card.id} — Haz clic para previsualizar en Vitrina 3D">
               <div class="w-full flex items-center justify-between text-[10px] font-mono font-bold text-slate-400">
-                <span class="px-2 py-0.5 rounded bg-white/5 border border-white/10">${card.id}</span>
-                <span class="inline-flex items-center gap-1 text-slate-500">${svgIcon('lock', 'w-3 h-3')} FALTA</span>
+                <span class="px-1.5 py-0.5 rounded bg-white/5 border border-white/10 truncate">${card.id}</span>
+                <span class="inline-flex items-center gap-0.5 text-slate-500 shrink-0">${svgIcon('lock', 'w-3 h-3')} FALTA</span>
               </div>
 
-              <div class="my-auto flex flex-col items-center gap-1.5">
-                <img src="${SILHOUETTE_IMG}" alt="Hueco vacío" class="w-16 h-20 object-contain opacity-75" />
-                <p class="font-display text-sm font-bold uppercase text-slate-400 tracking-wide">${card.jugador}</p>
-                <p class="text-[10px] text-slate-500 font-semibold">${card.equipo} · ${card.posicion}</p>
+              <div class="my-auto flex flex-col items-center gap-1">
+                <img src="${SILHOUETTE_IMG}" alt="Hueco vacío" class="w-12 h-14 object-contain opacity-75" />
+                <p class="font-display text-xs font-bold uppercase text-slate-400 tracking-wide line-clamp-1">${card.jugador}</p>
+                <p class="text-[10px] text-slate-500 font-semibold line-clamp-1">${card.equipo} · ${card.posicion}</p>
               </div>
 
-              <div class="w-full pt-1.5 border-t border-white/10 flex items-center justify-between text-[10px] font-bold text-slate-500">
+              <div class="w-full pt-1 border-t border-white/10 flex items-center justify-between text-[10px] font-bold text-slate-500">
                 <span>OVR ${card.media}</span>
                 <span>${adr.pts} ${adr.lTotal}</span>
               </div>
@@ -2442,10 +2464,10 @@
         }
 
         return `
-          <div class="space-y-1.5">
-            <div class="flex items-center justify-between px-1 text-[10px] font-mono font-bold text-emerald-300">
-              <span>${card.id}</span>
-              <span class="text-slate-400">${card.posicion} · ${adr.pts} ${adr.lTotal}</span>
+          <div class="space-y-1.5 w-full">
+            <div class="flex items-center justify-between px-1 text-[10px] font-mono font-bold text-emerald-300 gap-1">
+              <span class="truncate">${card.id}</span>
+              <span class="text-slate-400 shrink-0">${card.posicion} · ${adr.pts} ${adr.lTotal}</span>
             </div>
             ${renderCardHTML(card, item.rarityId, {
               count: item.count,
@@ -2457,6 +2479,8 @@
         `;
       };
 
+      const leftPageNum = state.albumBookPage * 2 + 1;
+      const rightPageNum = state.albumBookPage * 2 + 2;
       const leftTitle = leftPage[0] ? `${leftPage[0].card.seccion} · ${leftPage[0].card.liga || 'Colección'}` : 'Página Izquierda';
       const rightTitle = rightPage[0] ? `${rightPage[0].card.seccion} · ${rightPage[0].card.liga || 'Colección'}` : 'Página Derecha';
 
@@ -2467,8 +2491,8 @@
               ${svgIcon('chevronLeft', 'w-4 h-4')}
               <span>Anterior</span>
             </button>
-            <span class="text-xs font-bold text-slate-300 px-2">Página ${state.albumBookPage + 1} de ${totalPages}</span>
-            <button onclick="setStickerBookPage(${state.albumBookPage + 1})" ${state.albumBookPage >= totalPages - 1 ? 'disabled' : ''} class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-900 hover:bg-white/10 border border-white/15 text-white disabled:opacity-35 disabled:cursor-not-allowed inline-flex items-center gap-1 transition">
+            <span class="text-xs font-bold text-slate-300 px-2">Páginas ${leftPageNum}–${rightPageNum} · 9 cartas/pág. (Pliego ${state.albumBookPage + 1}/${totalSpreads})</span>
+            <button onclick="setStickerBookPage(${state.albumBookPage + 1})" ${state.albumBookPage >= totalSpreads - 1 ? 'disabled' : ''} class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-900 hover:bg-white/10 border border-white/15 text-white disabled:opacity-35 disabled:cursor-not-allowed inline-flex items-center gap-1 transition">
               <span>Siguiente</span>
               ${svgIcon('chevronRight', 'w-4 h-4')}
             </button>
@@ -2481,28 +2505,28 @@
 
         <div class="sticker-book-spread p-4 sm:p-6">
           <div class="sticker-book-spine"></div>
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-10 relative z-10">
-            <!-- Left Page -->
-            <div class="space-y-3">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-10 relative z-10 items-start">
+            <!-- Left Page (Up to 9 cards in 3x3) -->
+            <div class="sticker-page-column space-y-3">
               <div class="flex items-center justify-between border-b border-white/10 pb-2">
                 <span class="font-display text-base font-bold uppercase tracking-wider text-emerald-300">${leftTitle}</span>
-                <span class="text-[11px] font-mono text-slate-400">Hoja ${state.albumBookPage * 2 + 1}</span>
+                <span class="text-[11px] font-mono text-slate-400">Página ${leftPageNum} · ${leftPage.length}/9</span>
               </div>
-              <div class="grid grid-cols-3 gap-3">
+              <div class="sticker-page-grid-9">
                 ${leftPage.map((it, idx) => renderSlot(it, idx)).join('')}
               </div>
             </div>
 
-            <!-- Right Page -->
-            <div class="space-y-3">
+            <!-- Right Page (Up to 9 cards in 3x3) -->
+            <div class="sticker-page-column space-y-3">
               <div class="flex items-center justify-between border-b border-white/10 pb-2">
                 <span class="font-display text-base font-bold uppercase tracking-wider text-amber-300">${rightTitle}</span>
-                <span class="text-[11px] font-mono text-slate-400">Hoja ${state.albumBookPage * 2 + 2}</span>
+                <span class="text-[11px] font-mono text-slate-400">Página ${rightPageNum} · ${rightPage.length}/9</span>
               </div>
-              <div class="grid grid-cols-3 gap-3">
+              <div class="sticker-page-grid-9">
                 ${rightPage.length > 0
-                  ? rightPage.map((it, idx) => renderSlot(it, idx + 3)).join('')
-                  : `<div class="col-span-3 flex items-center justify-center min-h-[220px] rounded-2xl border border-dashed border-white/10 text-xs text-slate-500">Fin de la sección actual</div>`}
+                  ? rightPage.map((it, idx) => renderSlot(it, idx + cardsPerPage)).join('')
+                  : `<div class="col-span-3 flex items-center justify-center min-h-[260px] rounded-2xl border border-dashed border-white/10 text-xs text-slate-500">Fin de la colección en esta página</div>`}
               </div>
             </div>
           </div>
@@ -2773,10 +2797,6 @@
       return ordered[0].id;
     }
 
-    function playerSignature(card) {
-      return `${String(card.id || '').trim().toLowerCase()}||${String(card.jugador || '').trim().toLowerCase()}`;
-    }
-
     function buyAndOpenPack(packId) {
       const pack = db.sobres.find(p => p.id === packId);
       if (!pack) return;
@@ -2795,7 +2815,6 @@
         if (filtered.length > 0) pool = filtered;
       }
 
-      // Deduplicate pool by player id & name so distinct players are prioritized
       const uniquePool = [];
       const seenPoolKeys = new Set();
       pool.forEach(c => {
@@ -2820,7 +2839,6 @@
           return !pickedIds.has(idKey) && !pickedNames.has(nameKey);
         });
 
-        // Fallback if section pool had fewer players than pack size
         if (candidates.length === 0) {
           candidates = db.cartas.filter(c => {
             const idKey = String(c.id || '').trim().toLowerCase();
@@ -2829,7 +2847,6 @@
           });
         }
 
-        // Ultimate fallback if total collection is smaller than pack size
         if (candidates.length === 0) {
           candidates = db.cartas;
         }
