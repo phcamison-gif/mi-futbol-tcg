@@ -80,6 +80,7 @@
       perspective: 1400px;
       aspect-ratio: 5 / 7;
       width: 100%;
+      margin: 0 auto;
       position: relative;
       user-select: none;
       container-type: inline-size;
@@ -253,7 +254,7 @@
     }
 
     /* ==========================================================================
-       PROPUESTA 2: VITRINA DE CRISTAL ESMERILADO PSA / GRADED SHOWCASE
+       VITRINA DE CRISTAL ESMERILADO PSA / GRADED SHOWCASE
        ========================================================================== */
     .museum-showcase-backdrop {
       background:
@@ -289,6 +290,8 @@
       width: 78%;
       height: 18px;
       margin-top: 14px;
+      margin-left: auto;
+      margin-right: auto;
       border-radius: 9999px;
       background: radial-gradient(ellipse at center, var(--pedestal-glow, rgba(16, 185, 129, 0.45)) 0%, rgba(0, 0, 0, 0.85) 55%, transparent 78%);
       filter: blur(6px);
@@ -296,7 +299,7 @@
     }
 
     /* ==========================================================================
-       CINEMATIC 3-PHASE PACK OPENING & WALKOUT ANIMATIONS
+       CINEMATIC 3-PHASE PACK OPENING & CENTERED CARD SPREAD
        ========================================================================== */
     @keyframes packLevitate {
       0%, 100% { transform: translateY(0px) rotateY(-5deg) rotateX(3deg); }
@@ -305,12 +308,17 @@
 
     .pack-3d-wrapper {
       perspective: 1200px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 0 auto;
       animation: packLevitate 3.4s ease-in-out infinite;
     }
 
     .pack-3d-body {
       width: 270px;
       height: 390px;
+      margin: 0 auto;
       border-radius: 22px;
       position: relative;
       transform-style: preserve-3d;
@@ -451,10 +459,29 @@
       animation: walkoutSlam 0.46s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
+    /* Centered Flex Tray for Pulled Pack Cards */
+    .pulled-cards-tray {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: clamp(0.85rem, 2vw, 1.5rem);
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    .pulled-card-slot {
+      width: clamp(142px, 28vw, 205px);
+      margin: 0 auto;
+      flex: 0 0 auto;
+    }
+
     .pull-flip-stage {
       perspective: 1300px;
       aspect-ratio: 5 / 7;
       width: 100%;
+      margin: 0 auto;
       cursor: pointer;
     }
 
@@ -546,7 +573,7 @@
       </div>
     </div>
 
-    <!-- MAIN 4-TAB NAVIGATION -->
+    <!-- MAIN 5-TAB NAVIGATION -->
     <nav class="max-w-7xl mx-auto px-4 sm:px-6 flex gap-1.5 sm:gap-2 overflow-x-auto pb-2.5 pt-1">
       <button onclick="switchTab('album')" id="tab-btn-album" class="nav-tab flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition">
         <span>📖</span> Álbum <span id="badge-album-count" class="text-xs px-1.5 py-0.5 rounded-md bg-white/10">0/24</span>
@@ -559,6 +586,9 @@
       </button>
       <button onclick="switchTab('objetivos')" id="tab-btn-objetivos" class="nav-tab flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition">
         <span>🏆</span> Objetivos <span id="badge-quests-ready" class="hidden text-xs px-1.5 py-0.5 rounded-full bg-emerald-500 text-slate-950 font-bold">!</span>
+      </button>
+      <button onclick="switchTab('taller')" id="tab-btn-taller" class="nav-tab flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition">
+        <span>🧪</span> Taller de Cartas
       </button>
     </nav>
   </header>
@@ -715,10 +745,73 @@
       <div id="quests-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
     </section>
 
+    <!-- ========================================================================
+         5. TALLER DE CARTAS (LABORATORIO 3D, MODO ADRENALYN & REVERSO)
+         ======================================================================== -->
+    <section id="view-taller" class="hidden space-y-6">
+      <div class="glass-panel rounded-2xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold uppercase tracking-wide text-white">Taller de Cartas &amp; Sistema Adrenalyn</h2>
+          <p class="text-slate-400 text-sm mt-1">
+            Prueba en tiempo real cualquier jugador, rareza y sección, alterna entre <strong class="text-amber-300">Modo Adrenalyn (DEF · CON · ATA · PTS)</strong> y <strong class="text-emerald-300">Modo Clásico (OVR)</strong>, o inspecciona el reverso con el código de carta.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="setAdrenalynMode('adrenalyn')" id="btn-mode-adrenalyn" class="px-3.5 py-2 rounded-xl text-xs font-extrabold transition border">
+            ⚡ Modo Adrenalyn (PTS)
+          </button>
+          <button onclick="setAdrenalynMode('estandar')" id="btn-mode-estandar" class="px-3.5 py-2 rounded-xl text-xs font-extrabold transition border">
+            📊 Modo Clásico (FC)
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Left Controls -->
+        <div class="lg:col-span-5 glass-panel rounded-3xl p-5 space-y-4">
+          <h3 class="font-display text-lg font-bold uppercase text-white border-b border-white/10 pb-2">Parámetros de Inspección</h3>
+
+          <div class="space-y-1.5">
+            <label class="text-xs font-bold text-slate-300 block">Jugador de la colección</label>
+            <select id="taller-player-select" onchange="renderWorkshop()" class="w-full bg-slate-900 border border-white/15 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-400"></select>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div class="space-y-1.5">
+              <label class="text-xs font-bold text-slate-300 block">Rareza (10 Niveles)</label>
+              <select id="taller-rarity-select" onchange="renderWorkshop()" class="w-full bg-slate-900 border border-white/15 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-400"></select>
+            </div>
+            <div class="space-y-1.5">
+              <label class="text-xs font-bold text-slate-300 block">Sección Visual</label>
+              <select id="taller-section-select" onchange="renderWorkshop()" class="w-full bg-slate-900 border border-white/15 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-400"></select>
+            </div>
+          </div>
+
+          <div id="taller-adrenalyn-summary" class="bg-slate-900/90 rounded-2xl p-3.5 border border-white/10 space-y-2 text-xs"></div>
+
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button onclick="toggleWorkshopFlip()" class="flex-1 py-2.5 px-3 rounded-xl text-xs font-extrabold bg-white/10 hover:bg-white/20 text-white border border-white/15 transition">
+              🔄 Girar Anverso / Reverso
+            </button>
+            <button onclick="openWorkshopInMuseum()" class="flex-1 py-2.5 px-3 rounded-xl text-xs font-extrabold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition">
+              🏛️ Abrir en Vitrina 3D
+            </button>
+          </div>
+        </div>
+
+        <!-- Right 3D Stage -->
+        <div class="lg:col-span-7 glass-panel rounded-3xl p-6 flex flex-col items-center justify-center min-h-[460px]">
+          <div id="taller-card-slot" class="w-60 sm:w-68 mx-auto drop-shadow-[0_24px_40px_rgba(0,0,0,0.9)]"></div>
+          <div id="taller-pedestal" class="psa-pedestal-shadow"></div>
+          <p class="text-[11px] text-slate-400 mt-3">Mueve el cursor sobre el cromo para ver el efecto 3D y los brillos ópticos; haz clic para voltear.</p>
+        </div>
+      </div>
+    </section>
+
   </main>
 
   <!-- ==========================================================================
-       PROPUESTA 2: VITRINA DE CRISTAL ESMERILADO PSA / GRADED SHOWCASE MODAL
+       VITRINA DE CRISTAL ESMERILADO PSA / GRADED SHOWCASE MODAL
        ========================================================================== -->
   <div id="cardInspectorModal"
        onmousemove="handleMuseumShowcaseParallax(event)"
@@ -755,22 +848,28 @@
       <div class="flex flex-col lg:flex-row items-center justify-center gap-6 lg:gap-9 w-full max-w-4xl">
 
         <!-- Left/Center: Interactive 3D Card on Pedestal -->
-        <div class="flex flex-col items-center shrink-0">
-          <div id="inspector-card-slot" class="w-60 sm:w-68 md:w-72 drop-shadow-[0_28px_48px_rgba(0,0,0,0.92)]"></div>
+        <div class="flex flex-col items-center shrink-0 mx-auto lg:mx-0">
+          <div id="inspector-card-slot" class="w-60 sm:w-68 md:w-72 mx-auto drop-shadow-[0_28px_48px_rgba(0,0,0,0.92)]"></div>
           <div id="inspector-pedestal" class="psa-pedestal-shadow"></div>
         </div>
 
         <!-- Right: Frosted Glass PSA / Graded Technical Certificate Panel -->
-        <aside id="psa-certificate-panel" class="psa-frosted-panel rounded-3xl p-5 sm:p-6 w-full max-w-md space-y-4 text-left">
+        <aside id="psa-certificate-panel" class="psa-frosted-panel rounded-3xl p-5 sm:p-6 w-full max-w-md space-y-4 text-left mx-auto lg:mx-0">
           <!-- Serial Number & Certification Header -->
           <div class="flex items-center justify-between gap-2 pb-3 border-b border-white/10">
             <div>
               <span class="text-[10px] font-extrabold uppercase tracking-[0.2em] text-slate-400 block">Certificado Oficial de Colección</span>
               <span id="psa-serial-number" class="font-mono text-xs sm:text-sm font-bold text-emerald-300">SERIE #BAS-001 · TIER 01</span>
             </div>
-            <div id="psa-grade-badge" class="px-3 py-1.5 rounded-xl bg-white/10 border border-white/20 text-center">
-              <span class="block text-[9px] font-extrabold uppercase tracking-widest text-slate-400 leading-none">OVR</span>
-              <span id="psa-ovr-value" class="font-display text-2xl font-bold text-white leading-none">92</span>
+            <div class="flex items-center gap-2">
+              <div id="psa-pts-badge" class="px-2.5 py-1.5 rounded-xl bg-amber-500/15 border border-amber-400/35 text-center">
+                <span id="psa-total-label" class="block text-[9px] font-extrabold uppercase tracking-widest text-amber-300 leading-none">PTS</span>
+                <span id="psa-pts-value" class="font-display text-xl font-bold text-amber-200 leading-none tabular-nums">240</span>
+              </div>
+              <div id="psa-grade-badge" class="px-3 py-1.5 rounded-xl bg-white/10 border border-white/20 text-center">
+                <span class="block text-[9px] font-extrabold uppercase tracking-widest text-slate-400 leading-none">OVR</span>
+                <span id="psa-ovr-value" class="font-display text-2xl font-bold text-white leading-none tabular-nums">92</span>
+              </div>
             </div>
           </div>
 
@@ -808,13 +907,13 @@
             </div>
           </div>
 
-          <!-- Compact 6-Attribute Breakdown -->
+          <!-- Adrenalyn / Rating Breakdown -->
           <div class="bg-black/30 rounded-2xl p-3.5 border border-white/10 space-y-2">
             <div class="flex items-center justify-between text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
-              <span>Atributos Técnicos</span>
-              <span id="psa-avg-stat" class="text-slate-300">Media: 88</span>
+              <span id="psa-stats-title">Valoraciones Adrenalyn</span>
+              <span id="psa-avg-stat" class="text-amber-300">PTS: 240</span>
             </div>
-            <div id="psa-stats-grid" class="grid grid-cols-2 gap-x-4 gap-y-2"></div>
+            <div id="psa-stats-grid" class="grid grid-cols-3 gap-2.5"></div>
           </div>
 
           <!-- Inventory Status, Value & Direct Actions -->
@@ -856,7 +955,7 @@
         <span>Variantes de rareza de <strong id="inspector-player-name" class="text-white">Jugador</strong> (clic para cambiar):</span>
         <span class="hidden sm:inline text-slate-400">Teclado: <strong>◀ / ▶</strong> navegar · <strong>Espacio</strong> voltear · <strong>Esc</strong> cerrar</span>
       </div>
-      <div id="inspector-variants-bar" class="grid grid-cols-5 sm:grid-cols-10 gap-1.5"></div>
+      <div id="inspector-variants-bar" class="grid grid-cols-2 sm:grid-cols-5 lg:grid-cols-10 gap-1.5"></div>
     </div>
   </div>
 
@@ -867,7 +966,7 @@
     <div id="shockwave-container"></div>
 
     <!-- ==================== PHASE 1: 3D PACK & TEAR STRIP ==================== -->
-    <div id="opening-phase-1" class="flex flex-col items-center justify-center space-y-6 my-auto">
+    <div id="opening-phase-1" class="w-full max-w-xl mx-auto flex flex-col items-center justify-center space-y-6 my-auto text-center">
       <div class="text-center space-y-1">
         <span id="p1-pack-section" class="text-xs font-extrabold uppercase tracking-widest px-3 py-1 rounded-full bg-white/10 text-emerald-300 border border-emerald-400/30">Sobre Oficial</span>
         <h3 id="p1-pack-title" class="font-display text-3xl sm:text-4xl font-bold uppercase text-white">Sobre Oro Premium</h3>
@@ -898,7 +997,7 @@
         </div>
       </div>
 
-      <button onclick="ripOpenPack()" class="px-6 py-3 rounded-xl font-extrabold text-sm bg-gradient-to-r from-emerald-400 to-amber-400 text-slate-950 shadow-lg hover:brightness-110 transition">
+      <button onclick="ripOpenPack()" class="mx-auto px-6 py-3 rounded-xl font-extrabold text-sm bg-gradient-to-r from-emerald-400 to-amber-400 text-slate-950 shadow-lg hover:brightness-110 transition">
         ⚡ Rasgar Sobre Ahora
       </button>
     </div>
@@ -912,17 +1011,17 @@
         ⏭ Saltar Intro
       </button>
 
-      <div id="walkout-stage-content" class="relative z-20 flex flex-col items-center justify-center text-center space-y-5 max-w-lg"></div>
+      <div id="walkout-stage-content" class="relative z-20 mx-auto flex flex-col items-center justify-center text-center space-y-5 max-w-lg"></div>
     </div>
 
-    <!-- ==================== PHASE 3: FACE-DOWN CARDS & 3D FLIP ==================== -->
-    <div id="opening-phase-3" class="hidden max-w-6xl w-full flex flex-col items-center space-y-6 my-auto relative z-10">
+    <!-- ==================== PHASE 3: CENTERED FACE-DOWN CARDS & 3D FLIP ==================== -->
+    <div id="opening-phase-3" class="hidden max-w-6xl w-full mx-auto flex flex-col items-center justify-center space-y-6 my-auto relative z-10 text-center">
       <div class="text-center space-y-1">
         <span id="p3-pack-badge" class="text-xs font-extrabold uppercase tracking-widest px-3.5 py-1 rounded-full bg-white/10 text-amber-300">Sobre Abierto</span>
         <h3 id="p3-pack-title" class="font-display text-2xl sm:text-4xl font-bold uppercase text-white">¡Haz clic en cada carta para voltearla!</h3>
       </div>
 
-      <div id="opening-cards-container" class="w-full grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 sm:gap-5 justify-center"></div>
+      <div id="opening-cards-container" class="pulled-cards-tray"></div>
 
       <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
         <button id="btn-flip-all" onclick="flipAllPulledCards()" class="px-6 py-3 rounded-xl font-extrabold text-sm bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 shadow-lg hover:brightness-110 transition">
@@ -1359,6 +1458,11 @@
         color_primario: '#10b981',
         color_secundario: '#f59e0b',
         color_fondo: '#090d16',
+        modo_atributos: 'adrenalyn',
+        etiqueta_stat_1: 'DEF',
+        etiqueta_stat_2: 'CON',
+        etiqueta_stat_3: 'ATA',
+        etiqueta_total: 'PTS',
         repetidas_para_intercambio: 3,
         recompensa_objetivo_equipo: 600,
         recompensa_objetivo_nacionalidad: 500,
@@ -1393,30 +1497,30 @@
         { nacionalidad: 'Países Bajos', bandera_url: 'https://flagcdn.com/w160/nl.png' }
       ],
       cartas: [
-        { id: 'BAS-001', jugador: 'Lamine Yamal', seccion: 'Promesas', posicion: 'DEL', dorsal: 19, equipo: 'FC Barcelona', liga: 'LaLiga', nacionalidad: 'España', media: 89, rit: 91, tir: 83, pas: 86, reg: 93, def: 35, fis: 66, imagen_jugador: 'https://img.a.transfermarkt.technology/portrait/big/937958-1720538309.jpg?lm=1', fallback_svg: createPlayerPortraitSVG('#a50044', '#004d98', '#c68642', '#090d16') },
-        { id: 'BAS-002', jugador: 'Kylian Mbappé', seccion: 'Base', posicion: 'DEL', dorsal: 9, equipo: 'Real Madrid', liga: 'LaLiga', nacionalidad: 'Francia', media: 92, rit: 97, tir: 91, pas: 82, reg: 93, def: 36, fis: 79, imagen_jugador: 'https://img.a.transfermarkt.technology/portrait/big/342229-1682683695.jpg?lm=1', fallback_svg: createPlayerPortraitSVG('#ffffff', '#cbd5e1', '#8d5524', '#090d16') },
-        { id: 'BAS-003', jugador: 'Jude Bellingham', seccion: 'Champions', posicion: 'MED', dorsal: 5, equipo: 'Real Madrid', liga: 'LaLiga', nacionalidad: 'Inglaterra', media: 91, rit: 84, tir: 88, pas: 87, reg: 90, def: 79, fis: 86, imagen_jugador: 'https://img.a.transfermarkt.technology/portrait/big/581678-1693987944.jpg?lm=1', fallback_svg: createPlayerPortraitSVG('#ffffff', '#94a3b8', '#c68642', '#1c1917') },
-        { id: 'BAS-004', jugador: 'Vinícius Jr', seccion: 'TOTW', posicion: 'DEL', dorsal: 7, equipo: 'Real Madrid', liga: 'LaLiga', nacionalidad: 'Brasil', media: 91, rit: 96, tir: 86, pas: 83, reg: 95, def: 32, fis: 72, imagen_jugador: 'https://img.a.transfermarkt.technology/portrait/big/371998-1664869583.jpg?lm=1', fallback_svg: createPlayerPortraitSVG('#ffffff', '#e2e8f0', '#6b4423', '#090d16') },
-        { id: 'BAS-005', jugador: 'Pedri González', seccion: 'Promesas', posicion: 'MED', dorsal: 8, equipo: 'FC Barcelona', liga: 'LaLiga', nacionalidad: 'España', media: 88, rit: 80, tir: 76, pas: 90, reg: 91, def: 72, fis: 68, imagen_jugador: 'https://img.a.transfermarkt.technology/portrait/big/683840-1620304992.jpg?lm=1', fallback_svg: createPlayerPortraitSVG('#a50044', '#004d98', '#f1c27d', '#292524') },
-        { id: 'BAS-006', jugador: 'Pau Cubarsí', seccion: 'Promesas', posicion: 'DEF', dorsal: 2, equipo: 'FC Barcelona', liga: 'LaLiga', nacionalidad: 'España', media: 84, rit: 77, tir: 48, pas: 82, reg: 76, def: 86, fis: 80, imagen_jugador: 'https://img.a.transfermarkt.technology/portrait/big/962110-1709627280.jpg?lm=1', fallback_svg: createPlayerPortraitSVG('#a50044', '#004d98', '#ffdbac', '#451a03') },
-        { id: 'BAS-007', jugador: 'Antoine Griezmann', seccion: 'TOTW', posicion: 'DEL', dorsal: 7, equipo: 'Atlético de Madrid', liga: 'LaLiga', nacionalidad: 'Francia', media: 89, rit: 81, tir: 88, pas: 89, reg: 89, def: 62, fis: 74, imagen_jugador: 'https://img.a.transfermarkt.technology/portrait/big/125781-1719928503.jpg?lm=1', fallback_svg: createPlayerPortraitSVG('#cb3524', '#ffffff', '#ffdbac', '#d97706') },
-        { id: 'BAS-008', jugador: 'Jan Oblak', seccion: 'Base', posicion: 'POR', dorsal: 13, equipo: 'Atlético de Madrid', liga: 'LaLiga', nacionalidad: 'Eslovenia', media: 89, rit: 86, tir: 88, pas: 79, reg: 88, def: 52, fis: 89, imagen_jugador: 'https://img.a.transfermarkt.technology/portrait/big/121483-1719393373.jpg?lm=1', fallback_svg: createPlayerPortraitSVG('#10b981', '#065f46', '#f1c27d', '#292524', true) },
-        { id: 'BAS-009', jugador: 'Erling Haaland', seccion: 'Champions', posicion: 'DEL', dorsal: 9, equipo: 'Manchester City', liga: 'Premier League', nacionalidad: 'Noruega', media: 92, rit: 90, tir: 94, pas: 70, reg: 82, def: 45, fis: 91, imagen_jugador: 'https://img.a.transfermarkt.technology/portrait/big/418560-1709108116.png?lm=1', fallback_svg: createPlayerPortraitSVG('#6cabdd', '#0284c7', '#ffdbac', '#fde047') },
-        { id: 'BAS-010', jugador: 'Rodri Hernández', seccion: 'TOTW', posicion: 'MED', dorsal: 16, equipo: 'Manchester City', liga: 'Premier League', nacionalidad: 'España', media: 92, rit: 74, tir: 83, pas: 90, reg: 86, def: 90, fis: 88, imagen_jugador: 'https://img.a.transfermarkt.technology/portrait/big/357565-1682587890.jpg?lm=1', fallback_svg: createPlayerPortraitSVG('#6cabdd', '#0369a1', '#f1c27d', '#292524') },
-        { id: 'BAS-011', jugador: 'Phil Foden', seccion: 'Base', posicion: 'MED', dorsal: 47, equipo: 'Manchester City', liga: 'Premier League', nacionalidad: 'Inglaterra', media: 89, rit: 86, tir: 86, pas: 87, reg: 91, def: 58, fis: 66, imagen_jugador: 'https://img.a.transfermarkt.technology/portrait/big/406635-1668524492.jpg?lm=1', fallback_svg: createPlayerPortraitSVG('#6cabdd', '#1e40af', '#ffdbac', '#57534e') },
-        { id: 'BAS-012', jugador: 'Mohamed Salah', seccion: 'TOTW', posicion: 'DEL', dorsal: 11, equipo: 'Liverpool FC', liga: 'Premier League', nacionalidad: 'Portugal', media: 90, rit: 91, tir: 89, pas: 85, reg: 90, def: 45, fis: 77, imagen_jugador: 'https://img.a.transfermarkt.technology/portrait/big/148455-1727337594.jpg?lm=1', fallback_svg: createPlayerPortraitSVG('#c8102e', '#7f1d1d', '#c68642', '#090d16', true) },
-        { id: 'BAS-013', jugador: 'Virgil van Dijk', seccion: 'Champions', posicion: 'DEF', dorsal: 4, equipo: 'Liverpool FC', liga: 'Premier League', nacionalidad: 'Países Bajos', media: 90, rit: 80, tir: 62, pas: 76, reg: 74, def: 91, fis: 89, imagen_jugador: 'https://img.a.transfermarkt.technology/portrait/big/139208-1702049837.jpg?lm=1', fallback_svg: createPlayerPortraitSVG('#c8102e', '#991b1b', '#8d5524', '#090d16', true) },
-        { id: 'BAS-014', jugador: 'Bukayo Saka', seccion: 'Promesas', posicion: 'DEL', dorsal: 7, equipo: 'Arsenal FC', liga: 'Premier League', nacionalidad: 'Inglaterra', media: 88, rit: 88, tir: 84, pas: 85, reg: 89, def: 62, fis: 73, imagen_jugador: 'https://img.a.transfermarkt.technology/portrait/big/433177-1684155052.jpg?lm=1', fallback_svg: createPlayerPortraitSVG('#ef0107', '#991b1b', '#6b4423', '#090d16') },
-        { id: 'BAS-015', jugador: 'William Saliba', seccion: 'Base', posicion: 'DEF', dorsal: 2, equipo: 'Arsenal FC', liga: 'Premier League', nacionalidad: 'Francia', media: 88, rit: 83, tir: 45, pas: 75, reg: 76, def: 89, fis: 86, imagen_jugador: 'https://img.a.transfermarkt.technology/portrait/big/495666-1684160918.jpg?lm=1', fallback_svg: createPlayerPortraitSVG('#ef0107', '#7f1d1d', '#6b4423', '#090d16') },
-        { id: 'BAS-016', jugador: 'Jamal Musiala', seccion: 'Promesas', posicion: 'MED', dorsal: 42, equipo: 'Bayern Múnich', liga: 'Bundesliga', nacionalidad: 'Alemania', media: 89, rit: 87, tir: 82, pas: 84, reg: 93, def: 62, fis: 67, imagen_jugador: 'https://img.a.transfermarkt.technology/portrait/big/580195-1711745441.jpg?lm=1', fallback_svg: createPlayerPortraitSVG('#dc052d', '#7f1d1d', '#c68642', '#1c1917') },
-        { id: 'BAS-017', jugador: 'Harry Kane', seccion: 'Base', posicion: 'DEL', dorsal: 9, equipo: 'Bayern Múnich', liga: 'Bundesliga', nacionalidad: 'Inglaterra', media: 91, rit: 72, tir: 94, pas: 86, reg: 84, def: 49, fis: 85, imagen_jugador: 'https://img.a.transfermarkt.technology/portrait/big/132098-1700211169.jpg?lm=1', fallback_svg: createPlayerPortraitSVG('#dc052d', '#991b1b', '#ffdbac', '#92400e') },
-        { id: 'BAS-018', jugador: 'Lautaro Martínez', seccion: 'Champions', posicion: 'DEL', dorsal: 10, equipo: 'Inter de Milán', liga: 'Serie A', nacionalidad: 'Argentina', media: 89, rit: 84, tir: 89, pas: 77, reg: 86, def: 52, fis: 85, imagen_jugador: 'https://img.a.transfermarkt.technology/portrait/big/406625-1695024988.jpg?lm=1', fallback_svg: createPlayerPortraitSVG('#010e80', '#000000', '#f1c27d', '#1c1917') },
-        { id: 'BAS-019', jugador: 'Federico Valverde', seccion: 'Base', posicion: 'MED', dorsal: 8, equipo: 'Real Madrid', liga: 'LaLiga', nacionalidad: 'Uruguay', media: 89, rit: 89, tir: 85, pas: 86, reg: 85, def: 83, fis: 86, imagen_jugador: 'https://img.a.transfermarkt.technology/portrait/big/369081-1681999821.jpg?lm=1', fallback_svg: createPlayerPortraitSVG('#ffffff', '#cbd5e1', '#f1c27d', '#292524') },
-        { id: 'BAS-020', jugador: 'Ousmane Dembélé', seccion: 'Base', posicion: 'DEL', dorsal: 10, equipo: 'Paris Saint-Germain', liga: 'Ligue 1', nacionalidad: 'Francia', media: 87, rit: 94, tir: 80, pas: 83, reg: 90, def: 38, fis: 62, imagen_jugador: 'https://img.a.transfermarkt.technology/portrait/big/288230-1684148641.jpg?lm=1', fallback_svg: createPlayerPortraitSVG('#004170', '#da291c', '#6b4423', '#090d16') },
-        { id: 'ICN-021', jugador: 'Zinedine Zidane', seccion: 'Iconos', posicion: 'MED', dorsal: 5, equipo: 'Leyendas Mundiales', liga: 'Iconos', nacionalidad: 'Francia', media: 95, rit: 84, tir: 91, pas: 96, reg: 96, def: 72, fis: 85, imagen_jugador: 'https://img.a.transfermarkt.technology/portrait/big/3111-1478769687.jpg?lm=1', fallback_svg: createPlayerPortraitSVG('#f8fafc', '#d97706', '#f1c27d', '#e2e8f0') },
-        { id: 'ICN-022', jugador: 'Ronaldinho', seccion: 'Iconos', posicion: 'DEL', dorsal: 10, equipo: 'Leyendas Mundiales', liga: 'Iconos', nacionalidad: 'Brasil', media: 95, rit: 93, tir: 91, pas: 93, reg: 98, def: 38, fis: 81, imagen_jugador: 'https://img.a.transfermarkt.technology/portrait/big/3373-1515762355.jpg?lm=1', fallback_svg: createPlayerPortraitSVG('#f8fafc', '#d97706', '#8d5524', '#090d16') },
-        { id: 'ICN-023', jugador: 'Diego Maradona', seccion: 'Iconos', posicion: 'MED', dorsal: 10, equipo: 'Leyendas Mundiales', liga: 'Iconos', nacionalidad: 'Argentina', media: 97, rit: 92, tir: 94, pas: 95, reg: 99, def: 42, fis: 78, imagen_jugador: 'https://img.a.transfermarkt.technology/portrait/big/8024-1606322777.png?lm=1', fallback_svg: createPlayerPortraitSVG('#f8fafc', '#d97706', '#e0ac69', '#090d16') },
-        { id: 'ICN-024', jugador: 'Andrés Iniesta', seccion: 'Iconos', posicion: 'MED', dorsal: 8, equipo: 'Leyendas Mundiales', liga: 'Iconos', nacionalidad: 'España', media: 94, rit: 82, tir: 84, pas: 96, reg: 96, def: 68, fis: 70, imagen_jugador: 'https://img.a.transfermarkt.technology/portrait/big/7600-1685447666.jpg?lm=1', fallback_svg: createPlayerPortraitSVG('#f8fafc', '#d97706', '#ffdbac', '#451a03') }
+        { id: 'BAS-001', jugador: 'Lamine Yamal', seccion: 'Promesas', posicion: 'DEL', dorsal: 19, equipo: 'FC Barcelona', liga: 'LaLiga', nacionalidad: 'España', media: 89, defensa: 35, control: 90, ataque: 87, puntos: 212, imagen_jugador: 'https://img.a.transfermarkt.technology/portrait/big/937958-1720538309.jpg?lm=1', fallback_svg: createPlayerPortraitSVG('#a50044', '#004d98', '#c68642', '#090d16') },
+        { id: 'BAS-002', jugador: 'Kylian Mbappé', seccion: 'Base', posicion: 'DEL', dorsal: 9, equipo: 'Real Madrid', liga: 'LaLiga', nacionalidad: 'Francia', media: 92, defensa: 36, control: 88, ataque: 94, puntos: 218, imagen_jugador: 'https://img.a.transfermarkt.technology/portrait/big/342229-1682683695.jpg?lm=1', fallback_svg: createPlayerPortraitSVG('#ffffff', '#cbd5e1', '#8d5524', '#090d16') },
+        { id: 'BAS-003', jugador: 'Jude Bellingham', seccion: 'Champions', posicion: 'MED', dorsal: 5, equipo: 'Real Madrid', liga: 'LaLiga', nacionalidad: 'Inglaterra', media: 91, defensa: 79, control: 89, ataque: 86, puntos: 254, imagen_jugador: 'https://img.a.transfermarkt.technology/portrait/big/581678-1693987944.jpg?lm=1', fallback_svg: createPlayerPortraitSVG('#ffffff', '#94a3b8', '#c68642', '#1c1917') },
+        { id: 'BAS-004', jugador: 'Vinícius Jr', seccion: 'TOTW', posicion: 'DEL', dorsal: 7, equipo: 'Real Madrid', liga: 'LaLiga', nacionalidad: 'Brasil', media: 91, defensa: 32, control: 89, ataque: 91, puntos: 212, imagen_jugador: 'https://img.a.transfermarkt.technology/portrait/big/371998-1664869583.jpg?lm=1', fallback_svg: createPlayerPortraitSVG('#ffffff', '#e2e8f0', '#6b4423', '#090d16') },
+        { id: 'BAS-005', jugador: 'Pedri González', seccion: 'Promesas', posicion: 'MED', dorsal: 8, equipo: 'FC Barcelona', liga: 'LaLiga', nacionalidad: 'España', media: 88, defensa: 72, control: 91, ataque: 78, puntos: 241, imagen_jugador: 'https://img.a.transfermarkt.technology/portrait/big/683840-1620304992.jpg?lm=1', fallback_svg: createPlayerPortraitSVG('#a50044', '#004d98', '#f1c27d', '#292524') },
+        { id: 'BAS-006', jugador: 'Pau Cubarsí', seccion: 'Promesas', posicion: 'DEF', dorsal: 2, equipo: 'FC Barcelona', liga: 'LaLiga', nacionalidad: 'España', media: 84, defensa: 86, control: 79, ataque: 63, puntos: 228, imagen_jugador: 'https://img.a.transfermarkt.technology/portrait/big/962110-1709627280.jpg?lm=1', fallback_svg: createPlayerPortraitSVG('#a50044', '#004d98', '#ffdbac', '#451a03') },
+        { id: 'BAS-007', jugador: 'Antoine Griezmann', seccion: 'TOTW', posicion: 'DEL', dorsal: 7, equipo: 'Atlético de Madrid', liga: 'LaLiga', nacionalidad: 'Francia', media: 89, defensa: 62, control: 89, ataque: 85, puntos: 236, imagen_jugador: 'https://img.a.transfermarkt.technology/portrait/big/125781-1719928503.jpg?lm=1', fallback_svg: createPlayerPortraitSVG('#cb3524', '#ffffff', '#ffdbac', '#d97706') },
+        { id: 'BAS-008', jugador: 'Jan Oblak', seccion: 'Base', posicion: 'POR', dorsal: 13, equipo: 'Atlético de Madrid', liga: 'LaLiga', nacionalidad: 'Eslovenia', media: 89, defensa: 90, control: 84, ataque: 55, puntos: 229, imagen_jugador: 'https://img.a.transfermarkt.technology/portrait/big/121483-1719393373.jpg?lm=1', fallback_svg: createPlayerPortraitSVG('#10b981', '#065f46', '#f1c27d', '#292524', true) },
+        { id: 'BAS-009', jugador: 'Erling Haaland', seccion: 'Champions', posicion: 'DEL', dorsal: 9, equipo: 'Manchester City', liga: 'Premier League', nacionalidad: 'Noruega', media: 92, defensa: 45, control: 76, ataque: 92, puntos: 213, imagen_jugador: 'https://img.a.transfermarkt.technology/portrait/big/418560-1709108116.png?lm=1', fallback_svg: createPlayerPortraitSVG('#6cabdd', '#0284c7', '#ffdbac', '#fde047') },
+        { id: 'BAS-010', jugador: 'Rodri Hernández', seccion: 'TOTW', posicion: 'MED', dorsal: 16, equipo: 'Manchester City', liga: 'Premier League', nacionalidad: 'España', media: 92, defensa: 90, control: 88, ataque: 79, puntos: 257, imagen_jugador: 'https://img.a.transfermarkt.technology/portrait/big/357565-1682587890.jpg?lm=1', fallback_svg: createPlayerPortraitSVG('#6cabdd', '#0369a1', '#f1c27d', '#292524') },
+        { id: 'BAS-011', jugador: 'Phil Foden', seccion: 'Base', posicion: 'MED', dorsal: 47, equipo: 'Manchester City', liga: 'Premier League', nacionalidad: 'Inglaterra', media: 89, defensa: 58, control: 89, ataque: 86, puntos: 233, imagen_jugador: 'https://img.a.transfermarkt.technology/portrait/big/406635-1668524492.jpg?lm=1', fallback_svg: createPlayerPortraitSVG('#6cabdd', '#1e40af', '#ffdbac', '#57534e') },
+        { id: 'BAS-012', jugador: 'Mohamed Salah', seccion: 'TOTW', posicion: 'DEL', dorsal: 11, equipo: 'Liverpool FC', liga: 'Premier League', nacionalidad: 'Portugal', media: 90, defensa: 45, control: 88, ataque: 90, puntos: 223, imagen_jugador: 'https://img.a.transfermarkt.technology/portrait/big/148455-1727337594.jpg?lm=1', fallback_svg: createPlayerPortraitSVG('#c8102e', '#7f1d1d', '#c68642', '#090d16', true) },
+        { id: 'BAS-013', jugador: 'Virgil van Dijk', seccion: 'Champions', posicion: 'DEF', dorsal: 4, equipo: 'Liverpool FC', liga: 'Premier League', nacionalidad: 'Países Bajos', media: 90, defensa: 91, control: 75, ataque: 71, puntos: 237, imagen_jugador: 'https://img.a.transfermarkt.technology/portrait/big/139208-1702049837.jpg?lm=1', fallback_svg: createPlayerPortraitSVG('#c8102e', '#991b1b', '#8d5524', '#090d16', true) },
+        { id: 'BAS-014', jugador: 'Bukayo Saka', seccion: 'Promesas', posicion: 'DEL', dorsal: 7, equipo: 'Arsenal FC', liga: 'Premier League', nacionalidad: 'Inglaterra', media: 88, defensa: 62, control: 87, ataque: 86, puntos: 235, imagen_jugador: 'https://img.a.transfermarkt.technology/portrait/big/433177-1684155052.jpg?lm=1', fallback_svg: createPlayerPortraitSVG('#ef0107', '#991b1b', '#6b4423', '#090d16') },
+        { id: 'BAS-015', jugador: 'William Saliba', seccion: 'Base', posicion: 'DEF', dorsal: 2, equipo: 'Arsenal FC', liga: 'Premier League', nacionalidad: 'Francia', media: 88, defensa: 89, control: 76, ataque: 64, puntos: 229, imagen_jugador: 'https://img.a.transfermarkt.technology/portrait/big/495666-1684160918.jpg?lm=1', fallback_svg: createPlayerPortraitSVG('#ef0107', '#7f1d1d', '#6b4423', '#090d16') },
+        { id: 'BAS-016', jugador: 'Jamal Musiala', seccion: 'Promesas', posicion: 'MED', dorsal: 42, equipo: 'Bayern Múnich', liga: 'Bundesliga', nacionalidad: 'Alemania', media: 89, defensa: 62, control: 89, ataque: 85, puntos: 236, imagen_jugador: 'https://img.a.transfermarkt.technology/portrait/big/580195-1711745441.jpg?lm=1', fallback_svg: createPlayerPortraitSVG('#dc052d', '#7f1d1d', '#c68642', '#1c1917') },
+        { id: 'BAS-017', jugador: 'Harry Kane', seccion: 'Base', posicion: 'DEL', dorsal: 9, equipo: 'Bayern Múnich', liga: 'Bundesliga', nacionalidad: 'Inglaterra', media: 91, defensa: 49, control: 85, ataque: 83, puntos: 217, imagen_jugador: 'https://img.a.transfermarkt.technology/portrait/big/132098-1700211169.jpg?lm=1', fallback_svg: createPlayerPortraitSVG('#dc052d', '#991b1b', '#ffdbac', '#92400e') },
+        { id: 'BAS-018', jugador: 'Lautaro Martínez', seccion: 'Champions', posicion: 'DEL', dorsal: 10, equipo: 'Inter de Milán', liga: 'Serie A', nacionalidad: 'Argentina', media: 89, defensa: 52, control: 82, ataque: 87, puntos: 221, imagen_jugador: 'https://img.a.transfermarkt.technology/portrait/big/406625-1695024988.jpg?lm=1', fallback_svg: createPlayerPortraitSVG('#010e80', '#000000', '#f1c27d', '#1c1917') },
+        { id: 'BAS-019', jugador: 'Federico Valverde', seccion: 'Base', posicion: 'MED', dorsal: 8, equipo: 'Real Madrid', liga: 'LaLiga', nacionalidad: 'Uruguay', media: 89, defensa: 83, control: 86, ataque: 87, puntos: 256, imagen_jugador: 'https://img.a.transfermarkt.technology/portrait/big/369081-1681999821.jpg?lm=1', fallback_svg: createPlayerPortraitSVG('#ffffff', '#cbd5e1', '#f1c27d', '#292524') },
+        { id: 'BAS-020', jugador: 'Ousmane Dembélé', seccion: 'Base', posicion: 'DEL', dorsal: 10, equipo: 'Paris Saint-Germain', liga: 'Ligue 1', nacionalidad: 'Francia', media: 87, defensa: 38, control: 87, ataque: 87, puntos: 212, imagen_jugador: 'https://img.a.transfermarkt.technology/portrait/big/288230-1684148641.jpg?lm=1', fallback_svg: createPlayerPortraitSVG('#004170', '#da291c', '#6b4423', '#090d16') },
+        { id: 'ICN-021', jugador: 'Zinedine Zidane', seccion: 'Iconos', posicion: 'MED', dorsal: 5, equipo: 'Leyendas Mundiales', liga: 'Iconos', nacionalidad: 'Francia', media: 95, defensa: 72, control: 96, ataque: 88, puntos: 256, imagen_jugador: 'https://img.a.transfermarkt.technology/portrait/big/3111-1478769687.jpg?lm=1', fallback_svg: createPlayerPortraitSVG('#f8fafc', '#d97706', '#f1c27d', '#e2e8f0') },
+        { id: 'ICN-022', jugador: 'Ronaldinho', seccion: 'Iconos', posicion: 'DEL', dorsal: 10, equipo: 'Leyendas Mundiales', liga: 'Iconos', nacionalidad: 'Brasil', media: 95, defensa: 38, control: 96, ataque: 92, puntos: 226, imagen_jugador: 'https://img.a.transfermarkt.technology/portrait/big/3373-1515762355.jpg?lm=1', fallback_svg: createPlayerPortraitSVG('#f8fafc', '#d97706', '#8d5524', '#090d16') },
+        { id: 'ICN-023', jugador: 'Diego Maradona', seccion: 'Iconos', posicion: 'MED', dorsal: 10, equipo: 'Leyendas Mundiales', liga: 'Iconos', nacionalidad: 'Argentina', media: 97, defensa: 42, control: 97, ataque: 93, puntos: 232, imagen_jugador: 'https://img.a.transfermarkt.technology/portrait/big/8024-1606322777.png?lm=1', fallback_svg: createPlayerPortraitSVG('#f8fafc', '#d97706', '#e0ac69', '#090d16') },
+        { id: 'ICN-024', jugador: 'Andrés Iniesta', seccion: 'Iconos', posicion: 'MED', dorsal: 8, equipo: 'Leyendas Mundiales', liga: 'Iconos', nacionalidad: 'España', media: 94, defensa: 68, control: 96, ataque: 83, puntos: 247, imagen_jugador: 'https://img.a.transfermarkt.technology/portrait/big/7600-1685447666.jpg?lm=1', fallback_svg: createPlayerPortraitSVG('#f8fafc', '#d97706', '#ffdbac', '#451a03') }
       ],
       sobres: [
         {
@@ -1471,7 +1575,7 @@
     /* ==========================================================================
        5. STATE & PERSISTENCE
        ========================================================================== */
-    const STORAGE_KEY = 'futbol_tcg_studio_v5_save';
+    const STORAGE_KEY = 'futbol_tcg_studio_v6_save';
     const CUSTOM_DESIGN_KEY = 'futbol_tcg_custom_theme_v3';
 
     let db = JSON.parse(JSON.stringify(DEMO_DATABASE));
@@ -1488,6 +1592,7 @@
       inspectorIdx: 0,
       inspectorRarityId: 'comun',
       inspectorFlipped: false,
+      workshopFlipped: false,
       currentPackMeta: null,
       currentPulledCards: [],
       walkoutQueue: [],
@@ -1509,6 +1614,32 @@
       const derived = deriveSectionFromMaster(sectionName || 'Base');
       db.sections[sectionName] = derived;
       return derived;
+    }
+
+    /* Helper: Normaliza valoraciones Adrenalyn (DEF, CON, ATA, PTS) manteniendo MEDIA */
+    function getAdrenalynRatings(card) {
+      const def = Number(card.defensa ?? card.def ?? 70);
+      const con = Number(card.control ?? card.con ?? Math.round(((card.pas || 80) + (card.reg || 80)) / 2));
+      const ata = Number(card.ataque ?? card.ata ?? Math.round(((card.rit || 80) + (card.tir || 80)) / 2));
+      const computedSum = def + con + ata;
+      const pts = (card.puntos !== undefined && card.puntos !== '' && !isNaN(Number(card.puntos)))
+        ? Number(card.puntos)
+        : computedSum;
+      return {
+        def,
+        con,
+        ata,
+        pts,
+        l1: db.config.etiqueta_stat_1 || 'DEF',
+        l2: db.config.etiqueta_stat_2 || 'CON',
+        l3: db.config.etiqueta_stat_3 || 'ATA',
+        lTotal: db.config.etiqueta_total || 'PTS'
+      };
+    }
+
+    function isAdrenalynActive() {
+      const mode = String(db.config.modo_atributos || 'adrenalyn').trim().toLowerCase();
+      return mode !== 'estandar' && mode !== 'fc' && mode !== 'clasico';
     }
 
     function loadSavedState() {
@@ -1550,7 +1681,7 @@
     }
 
     /* ==========================================================================
-       6. MASTER CARD RENDERER (ANVERSO & REVERSO 3D + 4-LAYER OPTICAL SHADERS)
+       6. MASTER CARD RENDERER (ANVERSO & REVERSO 3D SIN RADAR HEXAGONAL)
        ========================================================================== */
     function getTeamCrest(teamName) {
       const found = db.equipos.find(e => e.equipo.toLowerCase() === (teamName || '').toLowerCase());
@@ -1654,43 +1785,11 @@
       return `${raysHTML}${iridHTML}${foilHTML}${rimHTML}${particlesHTML}`;
     }
 
-    function buildHexRadarSVG(card, accentHex) {
-      const stats = [
-        { l: 'RIT', v: card.rit || 80 }, { l: 'TIR', v: card.tir || 80 }, { l: 'PAS', v: card.pas || 80 },
-        { l: 'REG', v: card.reg || 80 }, { l: 'DEF', v: card.def || 60 }, { l: 'FIS', v: card.fis || 75 }
-      ];
-      const cx = 75, cy = 75, maxR = 45;
-
-      const rings = [0.33, 0.66, 1].map(sc => {
-        const pts = stats.map((_, i) => {
-          const a = (Math.PI / 3) * i - Math.PI / 2;
-          return `${(cx + maxR * sc * Math.cos(a)).toFixed(1)},${(cy + maxR * sc * Math.sin(a)).toFixed(1)}`;
-        }).join(' ');
-        return `<polygon points="${pts}" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="1"/>`;
-      }).join('');
-
-      const poly = stats.map((s, i) => {
-        const a = (Math.PI / 3) * i - Math.PI / 2;
-        const r = (Math.max(20, Math.min(99, s.v)) / 100) * maxR;
-        return `${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`;
-      }).join(' ');
-
-      const labels = stats.map((s, i) => {
-        const a = (Math.PI / 3) * i - Math.PI / 2;
-        const lx = cx + (maxR + 16) * Math.cos(a);
-        const ly = cy + (maxR + 14) * Math.sin(a) + 3;
-        return `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" font-size="8.5" font-weight="800" fill="currentColor" text-anchor="middle">${s.l}</text>`;
-      }).join('');
-
-      return `
-        <svg viewBox="0 0 150 150" style="width: 34cqw; height: 34cqw;" class="mx-auto drop-shadow">
-          ${rings}
-          <polygon points="${poly}" fill="${accentHex}" fill-opacity="0.38" stroke="${accentHex}" stroke-width="2.2"/>
-          ${labels}
-        </svg>
-      `;
-    }
-
+    /* Redesigned Card Back:
+       - No hex radar SVG
+       - Top-left: Card code badge ('id' column from Cartas) + OVR/Section pill on right
+       - Center: Club crest, player name, and nationality (with flag)
+       - Bottom: Adrenalyn ratings (DEF, CON, ATA + PTS total) */
     function renderCardBackOnlyHTML(card, rarityId, options = {}) {
       const rarity = getRarityMeta(rarityId);
       const effectiveSectionName = options.sectionOverride || card.seccion || 'Base';
@@ -1698,6 +1797,7 @@
 
       const crestUrl = getTeamCrest(card.equipo);
       const flagUrl = getCountryFlag(card.nacionalidad);
+      const adr = getAdrenalynRatings(card);
 
       const frameGrad = rarity.tier >= 2
         ? `linear-gradient(var(--angle), ${sec.frameC1}, ${rarity.glowC1}, ${sec.frameC2})`
@@ -1705,58 +1805,67 @@
 
       const glowPx = Math.max(sec.frameGlow || 0, rarity.tier >= 6 ? rarity.tier * 2 : 0);
       const glowColor = rarity.tier >= 6 ? rarity.glowC1 : sec.frameC1;
-      const sellVal = getSellValue(rarityId);
-      const ownedCopies = state.inventory[`${card.id}__${rarityId}`] || 0;
+
+      const statCards = isAdrenalynActive()
+        ? [
+            [adr.l1, adr.def],
+            [adr.l2, adr.con],
+            [adr.l3, adr.ata]
+          ]
+        : [
+            ['RIT', card.rit ?? adr.ata],
+            ['CON', adr.con],
+            ['DEF', adr.def]
+          ];
 
       return `
         <div class="tcg-outer-frame" style="background:${frameGrad}; --sec-glow:${glowPx}px; --sec-glow-color:${glowColor}88;">
           <div class="tcg-inner-surface flex flex-col justify-between" style="padding:3.8cqw; background:linear-gradient(165deg, ${sec.back.bg1}, ${sec.back.bg2}); color:${sec.back.text};">
             ${options.hideShaders ? '' : buildRarityOpticalLayersHTML(rarity)}
 
-            <div class="relative z-20 flex items-center justify-between border-b border-current/15 pb-[1.6cqw]">
-              <div class="flex items-center gap-[1.8cqw] min-w-0">
-                <img src="${crestUrl}" referrerpolicy="no-referrer" onerror="this.src='${FALLBACK_CREST_IMG}'" style="width:7.2cqw; height:7.2cqw;" class="object-contain shrink-0" />
-                <div class="min-w-0">
-                  <p style="font-size:3.8cqw;" class="font-extrabold uppercase truncate leading-tight">${card.jugador}</p>
-                  <p style="font-size:2.7cqw;" class="opacity-75 truncate">${effectiveSectionName} · ${rarity.name}</p>
-                </div>
-              </div>
-              <div class="flex items-center gap-[1.4cqw] shrink-0">
-                <img src="${flagUrl}" referrerpolicy="no-referrer" onerror="this.src='${FALLBACK_FLAG_IMG}'" style="width:6cqw; height:4cqw;" class="object-cover rounded-[0.6cqw]" />
-                <span style="font-size:4.2cqw; color:${sec.back.accent}; padding:0.4cqw 1.6cqw;" class="font-black rounded bg-black/25">${card.media}</span>
+            <!-- TOP ROW: CARD CODE ('id') IN TOP-LEFT + OVR / RARITY -->
+            <div class="relative z-20 flex items-center justify-between gap-[1.5cqw] border-b border-current/15 pb-[1.8cqw]">
+              <span style="font-size:3.1cqw; padding:0.55cqw 2cqw; border-color:${sec.back.accent}; color:${sec.back.accent};" class="font-mono font-black tracking-wider uppercase rounded-[1.4cqw] bg-black/40 border">
+                ${card.id}
+              </span>
+              <div class="flex items-center gap-[1.2cqw]">
+                <span style="font-size:2.5cqw; padding:0.4cqw 1.5cqw;" class="font-extrabold uppercase rounded-full bg-black/30 opacity-90">${rarity.name}</span>
+                <span style="font-size:4cqw; color:${sec.back.accent}; padding:0.35cqw 1.5cqw;" class="font-black rounded bg-black/35">${card.media || 85}</span>
               </div>
             </div>
 
-            <div class="relative z-20 my-auto">
-              ${buildHexRadarSVG(card, sec.back.accent)}
+            <!-- CENTER BLOCK: CREST + PLAYER NAME + NATIONALITY -->
+            <div class="relative z-20 my-auto flex flex-col items-center justify-center text-center gap-[1.6cqw] py-[1.5cqw]">
+              <div style="width:16cqw; height:16cqw; padding:1.2cqw;" class="rounded-[3.5cqw] bg-black/25 border border-current/15 flex items-center justify-center shadow-lg">
+                <img src="${crestUrl}" referrerpolicy="no-referrer" onerror="this.src='${FALLBACK_CREST_IMG}'" alt="${card.equipo}" class="w-full h-full object-contain" />
+              </div>
+
+              <div class="w-full px-[1cqw]">
+                <p style="font-size:4.5cqw;" class="font-black uppercase tracking-tight leading-tight truncate">${card.jugador}</p>
+                <p style="font-size:2.6cqw;" class="opacity-75 font-semibold truncate mt-[0.3cqw]">${card.equipo} · ${card.posicion}</p>
+              </div>
+
+              <div style="padding:0.7cqw 2.4cqw; font-size:2.9cqw;" class="inline-flex items-center gap-[1.4cqw] rounded-full bg-black/30 border border-current/15 font-bold">
+                <img src="${flagUrl}" referrerpolicy="no-referrer" onerror="this.src='${FALLBACK_FLAG_IMG}'" alt="${card.nacionalidad}" style="width:5.4cqw; height:3.6cqw;" class="object-cover rounded-[0.5cqw]" />
+                <span>${card.nacionalidad}</span>
+              </div>
             </div>
 
-            <div class="relative z-20 grid grid-cols-2 gap-x-[2.5cqw] gap-y-[1.2cqw] bg-black/20 rounded-[2.5cqw] p-[2.2cqw] border border-current/10" style="font-size:2.7cqw;">
-              ${[
-                ['RIT', card.rit], ['REG', card.reg],
-                ['TIR', card.tir], ['DEF', card.def],
-                ['PAS', card.pas], ['FIS', card.fis]
-              ].map(([lbl, val]) => `
-                <div class="space-y-[0.5cqw]">
-                  <div class="flex justify-between font-bold">
-                    <span class="opacity-75">${lbl}</span>
-                    <span>${val}</span>
+            <!-- BOTTOM ADRENALYN RATINGS: DEF, CON, ATA + PTS -->
+            <div class="relative z-20 bg-black/30 rounded-[2.6cqw] p-[2.2cqw] border border-current/15 space-y-[1.4cqw]">
+              <div class="grid grid-cols-3 gap-[1.4cqw] text-center">
+                ${statCards.map(([lbl, val]) => `
+                  <div class="rounded-[1.6cqw] bg-black/35 py-[1.1cqw] px-[0.8cqw] border border-current/10">
+                    <span style="font-size:2.3cqw;" class="block font-extrabold uppercase tracking-wider opacity-75">${lbl}</span>
+                    <span style="font-size:4.1cqw; color:${sec.back.accent};" class="block font-black leading-tight tabular-nums">${val}</span>
                   </div>
-                  <div class="w-full h-[1.1cqw] bg-black/35 rounded-full overflow-hidden">
-                    <div class="h-full rounded-full" style="width:${val}%; background:${sec.back.accent};"></div>
-                  </div>
-                </div>
-              `).join('')}
-            </div>
+                `).join('')}
+              </div>
 
-            <div class="relative z-20 flex items-center justify-between opacity-85 pt-[1cqw]" style="font-size:2.6cqw;">
-              <span class="truncate max-w-[62%]">${card.equipo} (${card.liga})</span>
-              <span class="font-bold">${card.posicion} · #${card.dorsal || 10}</span>
-            </div>
-
-            <div class="relative z-20 flex items-center justify-between pt-[1.4cqw] border-t border-current/15" style="font-size:2.6cqw;">
-              <span>Valor: <strong style="color:${sec.back.accent};">${sellVal}</strong> (${ownedCopies})</span>
-              <span class="px-[1.8cqw] py-[0.4cqw] rounded-full font-black uppercase tracking-wider bg-black/30" style="color:${sec.back.accent}; font-size:2.3cqw;">✦ OFICIAL ✦</span>
+              <div style="padding:0.9cqw 2.2cqw;" class="flex items-center justify-between rounded-[1.8cqw] bg-black/45 border border-current/15">
+                <span style="font-size:2.7cqw;" class="font-black uppercase tracking-widest opacity-85">SUMA ${adr.lTotal}</span>
+                <span style="font-size:4.4cqw; color:${sec.back.accent};" class="font-black tracking-tight tabular-nums">${adr.pts} ${adr.lTotal}</span>
+              </div>
             </div>
           </div>
         </div>
@@ -1938,7 +2047,7 @@
     }
 
     /* ==========================================================================
-       8. ÁLBUM RENDER & PROPUESTA 2: VITRINA PSA / GRADED 3D SHOWCASE
+       8. ÁLBUM RENDER & VITRINA PSA / GRADED 3D SHOWCASE
        ========================================================================== */
     function populateAlbumFilters() {
       const secciones = [...new Set(db.cartas.map(c => c.seccion).filter(Boolean))];
@@ -1999,7 +2108,7 @@
       document.getElementById('album-variants-text').textContent = `${ownedUniqueVariants} / ${db.cartas.length * totalRarities}`;
 
       const filteredCards = db.cartas.filter(c => {
-        if (search && !c.jugador.toLowerCase().includes(search) && !c.equipo.toLowerCase().includes(search)) return false;
+        if (search && !c.jugador.toLowerCase().includes(search) && !c.equipo.toLowerCase().includes(search) && !c.id.toLowerCase().includes(search)) return false;
         if (fSeccion && c.seccion !== fSeccion) return false;
         if (fEquipo && c.equipo !== fEquipo) return false;
         return true;
@@ -2058,6 +2167,15 @@
       document.getElementById('cardInspectorModal').classList.remove('hidden');
     }
 
+    function openInspectorForCard(card, rarityId = 'comun') {
+      state.inspectorList = [{ card, rarityId, count: state.inventory[`${card.id}__${rarityId}`] || 0, unowned: false }];
+      state.inspectorIdx = 0;
+      state.inspectorRarityId = rarityId;
+      state.inspectorFlipped = false;
+      renderInspectorModal();
+      document.getElementById('cardInspectorModal').classList.remove('hidden');
+    }
+
     function navigateInspector(delta) {
       if (!state.inspectorList || state.inspectorList.length === 0) return;
       openInspectorAtIndex(state.inspectorIdx + delta);
@@ -2096,6 +2214,7 @@
       const ownedCount = state.inventory[`${card.id}__${rarity.id}`] || 0;
       const currency = db.config.nombre_moneda || 'Monedas';
       const sellVal = getSellValue(rarity.id);
+      const adr = getAdrenalynRatings(card);
 
       // Top pills
       const pill = document.getElementById('inspector-rarity-pill');
@@ -2105,7 +2224,7 @@
       document.getElementById('inspector-counter-pill').textContent = `${state.inspectorIdx + 1} / ${state.inspectorList.length}`;
       document.getElementById('inspector-player-name').textContent = card.jugador;
 
-      // Multi-layer Museum Ambient Halo (Uses exact rarity glowC1 & glowC2)
+      // Multi-layer Museum Ambient Halo
       document.getElementById('inspector-ambient-glow').style.background = `
         radial-gradient(ellipse 52% 58% at 38% 48%, ${rarity.glowC1}38 0%, transparent 72%),
         radial-gradient(ellipse 46% 52% at 64% 52%, ${rarity.glowC2}2c 0%, transparent 75%)
@@ -2127,10 +2246,13 @@
 
       // Right Frosted Glass PSA / Graded Technical Sheet
       const tierStr = String(rarity.tier).padStart(2, '0');
-      document.getElementById('psa-serial-number').textContent = `SERIE #${card.id}-${rarity.id.toUpperCase()} · TIER ${tierStr}`;
+      document.getElementById('psa-serial-number').textContent = `CÓDIGO ${card.id} · ${rarity.id.toUpperCase()} · TIER ${tierStr}`;
       document.getElementById('psa-serial-number').style.color = rarity.glowC1;
       document.getElementById('psa-ovr-value').textContent = card.media || 85;
       document.getElementById('psa-grade-badge').style.borderColor = `${rarity.glowC1}66`;
+
+      document.getElementById('psa-total-label').textContent = adr.lTotal;
+      document.getElementById('psa-pts-value').textContent = adr.pts;
 
       document.getElementById('psa-player-name').textContent = card.jugador;
       document.getElementById('psa-section-label').textContent = `Sección ${card.seccion} · Rareza ${rarity.name}`;
@@ -2148,26 +2270,24 @@
       flagImg.onerror = () => { flagImg.src = FALLBACK_FLAG_IMG; };
       document.getElementById('psa-nation-name').textContent = card.nacionalidad;
 
-      // 6 Compact Attribute Bars
+      // Adrenalyn Stats Breakdown
+      document.getElementById('psa-stats-title').textContent = isAdrenalynActive() ? 'Valoraciones Adrenalyn' : 'Atributos Técnicos';
+      document.getElementById('psa-avg-stat').textContent = `${adr.lTotal}: ${adr.pts}`;
+
       const stats = [
-        { label: 'RIT', val: card.rit || 80 },
-        { label: 'REG', val: card.reg || 80 },
-        { label: 'TIR', val: card.tir || 80 },
-        { label: 'DEF', val: card.def || 60 },
-        { label: 'PAS', val: card.pas || 80 },
-        { label: 'FIS', val: card.fis || 75 }
+        { label: adr.l1, val: adr.def },
+        { label: adr.l2, val: adr.con },
+        { label: adr.l3, val: adr.ata }
       ];
-      const avgStat = Math.round(stats.reduce((acc, s) => acc + s.val, 0) / stats.length);
-      document.getElementById('psa-avg-stat').textContent = `Prom. Stats: ${avgStat}`;
 
       document.getElementById('psa-stats-grid').innerHTML = stats.map(st => `
-        <div class="space-y-1">
-          <div class="flex justify-between text-[11px] font-bold">
-            <span class="text-slate-400">${st.label}</span>
-            <span class="text-white tabular-nums">${st.val}</span>
+        <div class="bg-black/35 rounded-xl p-2.5 border border-white/10 space-y-1">
+          <div class="flex items-center justify-between text-[10px] font-extrabold">
+            <span class="text-slate-400 uppercase">${st.label}</span>
+            <span class="text-white tabular-nums text-xs">${st.val}</span>
           </div>
           <div class="w-full h-1.5 bg-white/10 rounded-full overflow-hidden">
-            <div class="h-full rounded-full transition-all duration-300" style="width:${st.val}%; background: linear-gradient(90deg, ${rarity.glowC1}, ${rarity.glowC2});"></div>
+            <div class="h-full rounded-full transition-all duration-300" style="width:${Math.min(100, Math.max(0, st.val))}%; background: linear-gradient(90deg, ${rarity.glowC1}, ${rarity.glowC2});"></div>
           </div>
         </div>
       `).join('');
@@ -2193,14 +2313,16 @@
         sellBtn.classList.add('hidden');
       }
 
-      // Bottom 10-Rarity Selector Bar
+      // Bottom 10-Rarity Selector Bar (Shows owned count xN or locked indicator)
       document.getElementById('inspector-variants-bar').innerHTML = getOrderedRarities().map(r => {
         const cnt = state.inventory[`${card.id}__${r.id}`] || 0;
         const isCurrent = r.id === rarity.id;
         return `
           <button onclick="selectInspectorRarity('${r.id}')"
-            class="px-2 py-1.5 rounded-lg text-[10px] font-extrabold uppercase truncate transition border ${isCurrent ? 'ring-2 ring-white scale-105 border-white' : 'border-white/10'} ${cnt > 0 ? r.badgeBg : 'bg-slate-900/90 text-slate-500 opacity-65 hover:opacity-100'}">
-            ${r.name} ${cnt > 0 ? `(${cnt})` : ''}
+            title="${r.name}: ${cnt > 0 ? `${cnt} copias en tu colección` : 'No conseguida aún (clic para previsualizar)'}"
+            class="px-2 py-1.5 rounded-lg text-[10px] font-extrabold uppercase truncate transition border flex flex-col items-center justify-center gap-0.5 ${isCurrent ? 'ring-2 ring-white scale-105 border-white' : 'border-white/10'} ${cnt > 0 ? r.badgeBg : 'bg-slate-900/90 text-slate-400 opacity-70 hover:opacity-100'}">
+            <span class="truncate w-full text-center">${r.name}</span>
+            <span class="text-[9px] font-mono opacity-90">${cnt > 0 ? `✓ x${cnt}` : '🔒 —'}</span>
           </button>
         `;
       }).join('');
@@ -2449,7 +2571,7 @@
         {
           delay: 0,
           html: `
-            <div class="walkout-slam-item space-y-1">
+            <div class="walkout-slam-item flex flex-col items-center space-y-1">
               <p class="text-xs font-extrabold uppercase tracking-[0.28em] text-slate-300">¡CARTA DESTACADA DETECTADA!</p>
               <div class="px-6 py-2.5 rounded-2xl text-2xl sm:text-4xl font-display font-bold uppercase tracking-wider shadow-2xl ${r.badgeBg}">
                 ✦ ${r.name} ✦
@@ -2461,7 +2583,7 @@
           delay: 680,
           html: `
             <div class="walkout-slam-item flex flex-col items-center gap-2">
-              <img src="${flagUrl}" referrerpolicy="no-referrer" onerror="this.src='${FALLBACK_FLAG_IMG}'" class="w-24 h-16 object-cover rounded-xl border-2 border-white/40 shadow-2xl" />
+              <img src="${flagUrl}" referrerpolicy="no-referrer" onerror="this.src='${FALLBACK_FLAG_IMG}'" class="w-24 h-16 object-cover rounded-xl border-2 border-white/40 shadow-2xl mx-auto" />
               <span class="font-display text-xl sm:text-2xl font-bold uppercase tracking-widest text-white">${card.nacionalidad}</span>
             </div>
           `
@@ -2469,7 +2591,7 @@
         {
           delay: 1320,
           html: `
-            <div class="walkout-slam-item flex items-center gap-5 bg-black/50 backdrop-blur-md px-6 py-3 rounded-2xl border border-white/20">
+            <div class="walkout-slam-item flex items-center justify-center gap-5 bg-black/50 backdrop-blur-md px-6 py-3 rounded-2xl border border-white/20 mx-auto">
               <div class="text-center">
                 <span class="text-[10px] font-bold uppercase text-slate-400 block">Posición</span>
                 <span class="font-display text-3xl font-bold text-amber-300">${card.posicion}</span>
@@ -2505,7 +2627,7 @@
       launchPhase3CardSpread();
     }
 
-    /* PHASE 3: FACE-DOWN CARDS & 3D INDIVIDUAL OR CASCADE FLIP */
+    /* PHASE 3: CENTERED FACE-DOWN CARDS & 3D INDIVIDUAL OR CASCADE FLIP */
     function launchPhase3CardSpread() {
       const p1 = document.getElementById('opening-phase-1');
       const p2 = document.getElementById('opening-phase-2');
@@ -2532,18 +2654,20 @@
             : `border-color: rgba(255,255,255,0.22);`;
 
         return `
-          <div class="pull-flip-stage" onclick="revealPulledCard(${idx})">
-            <div id="pull-flip-inner-${idx}" class="pull-flip-inner">
-              <div class="pull-face-back rounded-[22px] bg-gradient-to-br from-slate-800 via-slate-900 to-[#060912] border-2 flex flex-col items-center justify-center p-4 text-center" style="${glowStyle}">
-                <div class="w-12 h-12 rounded-full bg-white/10 border border-white/20 flex items-center justify-center mb-2">
-                  <span class="font-display font-bold text-xl text-amber-300">⚽</span>
+          <div class="pulled-card-slot">
+            <div class="pull-flip-stage" onclick="revealPulledCard(${idx})">
+              <div id="pull-flip-inner-${idx}" class="pull-flip-inner">
+                <div class="pull-face-back rounded-[22px] bg-gradient-to-br from-slate-800 via-slate-900 to-[#060912] border-2 flex flex-col items-center justify-center p-4 text-center" style="${glowStyle}">
+                  <div class="w-12 h-12 rounded-full bg-white/10 border border-white/20 flex items-center justify-center mb-2">
+                    <span class="font-display font-bold text-xl text-amber-300">⚽</span>
+                  </div>
+                  <p class="font-display text-xs sm:text-sm uppercase tracking-wider text-slate-200">Toca para voltear</p>
+                  ${r.tier >= 7 ? `<span class="mt-2 text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full ${r.badgeBg}">¡Aura ${r.name}!</span>` : ''}
                 </div>
-                <p class="font-display text-xs sm:text-sm uppercase tracking-wider text-slate-200">Toca para voltear</p>
-                ${r.tier >= 7 ? `<span class="mt-2 text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full ${r.badgeBg}">¡Aura ${r.name}!</span>` : ''}
-              </div>
 
-              <div class="pull-face-front">
-                ${renderCardHTML(item.card, item.rarityId, { pullStatus: item.status, flippable: false })}
+                <div class="pull-face-front">
+                  ${renderCardHTML(item.card, item.rarityId, { pullStatus: item.status, flippable: false })}
+                </div>
               </div>
             </div>
           </div>
@@ -2940,6 +3064,116 @@
     }
 
     /* ==========================================================================
+       11B. TALLER DE CARTAS (ADRENALYN MODE & 3D PREVIEW)
+       ========================================================================== */
+    function populateWorkshopSelectors() {
+      const pSel = document.getElementById('taller-player-select');
+      const rSel = document.getElementById('taller-rarity-select');
+      const sSel = document.getElementById('taller-section-select');
+      if (!pSel || !rSel || !sSel) return;
+
+      const curP = pSel.value;
+      pSel.innerHTML = db.cartas.map(c => `<option value="${c.id}">[${c.id}] ${c.jugador} (OVR ${c.media})</option>`).join('');
+      if (db.cartas.some(c => c.id === curP)) pSel.value = curP;
+
+      const curR = rSel.value;
+      rSel.innerHTML = getOrderedRarities().map(r => `<option value="${r.id}">${r.tier}. ${r.name}</option>`).join('');
+      rSel.value = curR || 'eter';
+
+      const allSections = [...new Set([...Object.keys(db.sections), ...db.cartas.map(c => c.seccion).filter(Boolean)])];
+      const curS = sSel.value;
+      sSel.innerHTML = allSections.map(s => `<option value="${s}">${s}</option>`).join('');
+      if (allSections.includes(curS)) sSel.value = curS;
+    }
+
+    function setAdrenalynMode(mode) {
+      db.config.modo_atributos = mode;
+      updateModeButtons();
+      renderAllViews();
+      showToast(mode === 'adrenalyn' ? '⚡ Sistema Adrenalyn (DEF · CON · ATA · PTS) activado.' : '📊 Sistema Clásico (OVR) activado.', 'info');
+    }
+
+    function updateModeButtons() {
+      const adrBtn = document.getElementById('btn-mode-adrenalyn');
+      const stdBtn = document.getElementById('btn-mode-estandar');
+      if (!adrBtn || !stdBtn) return;
+      const activeAdr = isAdrenalynActive();
+      adrBtn.className = activeAdr
+        ? 'px-3.5 py-2 rounded-xl text-xs font-extrabold transition border bg-amber-400 text-slate-950 border-amber-300 shadow'
+        : 'px-3.5 py-2 rounded-xl text-xs font-extrabold transition border bg-slate-900 text-slate-300 border-white/10 hover:bg-white/10';
+      stdBtn.className = !activeAdr
+        ? 'px-3.5 py-2 rounded-xl text-xs font-extrabold transition border bg-emerald-400 text-slate-950 border-emerald-300 shadow'
+        : 'px-3.5 py-2 rounded-xl text-xs font-extrabold transition border bg-slate-900 text-slate-300 border-white/10 hover:bg-white/10';
+    }
+
+    function toggleWorkshopFlip() {
+      state.workshopFlipped = !state.workshopFlipped;
+      renderWorkshop();
+    }
+
+    function getSelectedWorkshopData() {
+      const cardId = document.getElementById('taller-player-select')?.value || db.cartas[0]?.id;
+      const rarityId = document.getElementById('taller-rarity-select')?.value || 'eter';
+      const sectionOverride = document.getElementById('taller-section-select')?.value || undefined;
+      const card = db.cartas.find(c => c.id === cardId) || db.cartas[0];
+      return { card, rarityId, sectionOverride };
+    }
+
+    function openWorkshopInMuseum() {
+      const { card, rarityId } = getSelectedWorkshopData();
+      if (!card) return;
+      openInspectorForCard(card, rarityId);
+    }
+
+    function renderWorkshop() {
+      updateModeButtons();
+      const { card, rarityId, sectionOverride } = getSelectedWorkshopData();
+      if (!card) return;
+      const rarity = getRarityMeta(rarityId);
+      const adr = getAdrenalynRatings(card);
+
+      const summaryBox = document.getElementById('taller-adrenalyn-summary');
+      if (summaryBox) {
+        summaryBox.innerHTML = `
+          <div class="flex items-center justify-between font-extrabold text-slate-300">
+            <span>Código: <span class="font-mono text-emerald-300">${card.id}</span></span>
+            <span>Media: <span class="text-white">${card.media}</span></span>
+          </div>
+          <div class="grid grid-cols-4 gap-1.5 pt-1 text-center">
+            <div class="bg-black/40 rounded-lg p-1.5 border border-white/10">
+              <span class="block text-[10px] text-slate-400">${adr.l1}</span>
+              <strong class="text-white text-sm">${adr.def}</strong>
+            </div>
+            <div class="bg-black/40 rounded-lg p-1.5 border border-white/10">
+              <span class="block text-[10px] text-slate-400">${adr.l2}</span>
+              <strong class="text-white text-sm">${adr.con}</strong>
+            </div>
+            <div class="bg-black/40 rounded-lg p-1.5 border border-white/10">
+              <span class="block text-[10px] text-slate-400">${adr.l3}</span>
+              <strong class="text-white text-sm">${adr.ata}</strong>
+            </div>
+            <div class="bg-amber-500/15 rounded-lg p-1.5 border border-amber-400/35">
+              <span class="block text-[10px] text-amber-300">${adr.lTotal}</span>
+              <strong class="text-amber-200 text-sm">${adr.pts}</strong>
+            </div>
+          </div>
+        `;
+      }
+
+      const slot = document.getElementById('taller-card-slot');
+      if (slot) {
+        slot.innerHTML = renderCardHTML(card, rarityId, {
+          sectionOverride,
+          flipped: state.workshopFlipped,
+          flippable: true
+        });
+      }
+
+      const ped = document.getElementById('taller-pedestal');
+      if (ped) ped.style.setProperty('--pedestal-glow', `${rarity.glowC1}77`);
+    }
+
+    /* ==========================================================================
        12. GOOGLE SHEETS CONNECTOR (6 CORE TABS + 2 OPTIONAL DESIGN TABS)
        ========================================================================== */
     function extractSheetId(input) {
@@ -3021,6 +3255,18 @@
 
         const newCartas = results.Cartas.filter(r => r.jugador).map((r, idx) => {
           const ovr = Number(r.media) || 85;
+          const pas = Number(r.pase) || Math.min(99, ovr - 1);
+          const reg = Number(r.regate) || Math.min(99, ovr);
+          const rit = Number(r.ritmo) || Math.min(99, ovr - 2);
+          const tir = Number(r.tiro) || Math.min(99, ovr - 4);
+          const defVal = Number(r.defensa_pts ?? r.defensa ?? r.def) || Math.max(35, ovr - 20);
+          const conVal = Number(r.control_pts ?? r.control ?? r.con) || Math.round((pas + reg) / 2);
+          const ataVal = Number(r.ataque_pts ?? r.ataque ?? r.ata) || Math.round((rit + tir) / 2);
+          const rawPts = r.puntos_totales ?? r.puntos ?? r.pts;
+          const ptsVal = (rawPts !== undefined && rawPts !== '' && !isNaN(Number(rawPts)))
+            ? Number(rawPts)
+            : (defVal + conVal + ataVal);
+
           return {
             id: String(r.id || `CARD-${idx + 1}`).trim(),
             jugador: String(r.jugador).trim(),
@@ -3033,12 +3279,10 @@
             imagen_jugador: String(r.imagen_jugador || '').trim(),
             fallback_svg: FALLBACK_PLAYER_IMG,
             media: ovr,
-            rit: Number(r.rit) || Math.min(99, ovr - 2),
-            tir: Number(r.tir) || Math.min(99, ovr - 4),
-            pas: Number(r.pas) || Math.min(99, ovr - 1),
-            reg: Number(r.reg) || Math.min(99, ovr),
-            def: Number(r.def) || Math.max(35, ovr - 25),
-            fis: Number(r.fis) || Math.min(99, ovr - 5)
+            defensa: defVal,
+            control: conVal,
+            ataque: ataVal,
+            puntos: ptsVal
           };
         });
 
@@ -3105,6 +3349,7 @@
         saveState();
         applyConfigTheme();
         populateAlbumFilters();
+        populateWorkshopSelectors();
         renderAllViews();
         updateSheetStatusUI(true);
 
@@ -3136,6 +3381,7 @@
       saveState();
       applyConfigTheme();
       populateAlbumFilters();
+      populateWorkshopSelectors();
       renderAllViews();
       updateSheetStatusUI(false);
       closeSheetModal();
@@ -3194,6 +3440,7 @@
         }
 
         localStorage.setItem(CUSTOM_DESIGN_KEY, JSON.stringify({ sections: db.sections, rarities: db.rarities }));
+        populateWorkshopSelectors();
         renderAllViews();
         closeJsonModal();
         showToast('🎨 ¡Diseño del Editor aplicado a todo el juego!', 'success');
@@ -3206,6 +3453,7 @@
       localStorage.removeItem(CUSTOM_DESIGN_KEY);
       db.sections = JSON.parse(JSON.stringify(DEFAULT_SECTIONS_MAP));
       db.rarities = JSON.parse(JSON.stringify(DEFAULT_RARITIES_MAP));
+      populateWorkshopSelectors();
       renderAllViews();
       closeJsonModal();
       showToast('Diseño maestro "Base" y 10 rarezas restaurados.', 'info');
@@ -3255,9 +3503,10 @@
        14. NAVIGATION, TOASTS & BOOTSTRAP
        ========================================================================== */
     function switchTab(tabName) {
-      ['album', 'tienda', 'intercambio', 'objetivos'].forEach(t => {
+      ['album', 'tienda', 'intercambio', 'objetivos', 'taller'].forEach(t => {
         const view = document.getElementById(`view-${t}`);
         const btn = document.getElementById(`tab-btn-${t}`);
+        if (!view || !btn) return;
         if (t === tabName) {
           view.classList.remove('hidden');
           btn.classList.add('bg-white/15', 'text-white', 'shadow');
@@ -3276,6 +3525,7 @@
       renderPacksStore();
       renderExchange();
       renderQuests();
+      renderWorkshop();
     }
 
     function addBonusCoins(amount) {
@@ -3331,6 +3581,7 @@
       applyConfigTheme();
       setAlbumZoom(state.albumZoomMin || 185);
       populateAlbumFilters();
+      populateWorkshopSelectors();
       switchTab('album');
 
       const albumGrid = document.getElementById('album-grid');
