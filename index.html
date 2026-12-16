@@ -215,7 +215,6 @@
       pointer-events: auto;
     }
 
-    /* Master Base Proportions: 8.5cqw outer radius & 3cqw outer metallic frame */
     .tcg-outer-frame {
       width: 100%;
       height: 100%;
@@ -258,6 +257,11 @@
     .portrait-fade-mask {
       -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent 96%);
       mask-image: linear-gradient(to bottom, #000 62%, transparent 96%);
+    }
+
+    .minigame-silhouette-img {
+      filter: brightness(0) invert(0.88) drop-shadow(0 0 14px rgba(16, 185, 129, 0.35));
+      opacity: 0.92;
     }
 
     /* ==========================================================================
@@ -532,7 +536,6 @@
       animation: walkoutSlam 0.46s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
-    /* Centered Flex Tray for Pulled Pack Cards */
     .pulled-cards-tray {
       display: flex;
       flex-wrap: wrap;
@@ -644,7 +647,7 @@
       </div>
     </div>
 
-    <!-- MAIN 5-TAB NAVIGATION -->
+    <!-- MAIN 6-TAB NAVIGATION -->
     <nav class="max-w-7xl mx-auto px-4 sm:px-6 flex gap-1.5 sm:gap-2 overflow-x-auto pb-2.5 pt-1">
       <button onclick="switchTab('album')" id="tab-btn-album" class="nav-tab flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition">
         <span id="nav-icon-album"></span> Álbum <span id="badge-album-count" class="text-xs px-1.5 py-0.5 rounded-md bg-white/10">0/24</span>
@@ -657,6 +660,9 @@
       </button>
       <button onclick="switchTab('objetivos')" id="tab-btn-objetivos" class="nav-tab flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition">
         <span id="nav-icon-objetivos"></span> Objetivos <span id="badge-quests-ready" class="hidden text-xs px-1.5 py-0.5 rounded-full bg-emerald-500 text-slate-950 font-bold">!</span>
+      </button>
+      <button onclick="switchTab('minijuego')" id="tab-btn-minijuego" class="nav-tab flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition">
+        <span id="nav-icon-minijuego"></span> Adivina la Carta
       </button>
       <button onclick="switchTab('taller')" id="tab-btn-taller" class="nav-tab flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition">
         <span id="nav-icon-taller"></span> Taller de Cartas
@@ -695,7 +701,7 @@
           </div>
         </div>
 
-        <!-- Filters Row (7 filters including Nacionalidad & Liga) -->
+        <!-- Filters Row -->
         <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5 pt-2 border-t border-white/10">
           <input id="filter-search" oninput="onAlbumFilterChange()" type="text" placeholder="Buscar jugador..." class="bg-slate-900/90 border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400" />
           <select id="filter-seccion" onchange="onAlbumFilterChange()" class="bg-slate-900/90 border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-400">
@@ -722,7 +728,6 @@
 
         <!-- View Mode + Variant Mode + Zoom Controls Bar -->
         <div class="flex flex-wrap items-center justify-between gap-3 pt-2.5 border-t border-white/10 text-xs">
-          <!-- View Mode Switcher: Cuadrícula vs Libro de Cromos -->
           <div class="flex flex-wrap items-center gap-2">
             <div class="inline-flex rounded-xl bg-slate-950/90 p-1 border border-white/10">
               <button onclick="setAlbumViewMode('grid')" id="view-mode-grid-btn" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-bold text-xs transition">
@@ -741,7 +746,6 @@
             </select>
           </div>
 
-          <!-- Zoom Controls (shown in grid mode, helpful context always) -->
           <div id="album-zoom-controls" class="flex flex-wrap items-center gap-2">
             <span class="font-bold text-slate-300 inline-flex items-center gap-1">
               <span id="icon-zoom-lens"></span>
@@ -755,10 +759,7 @@
         </div>
       </div>
 
-      <!-- Dynamic Responsive Grid View -->
       <div id="album-grid" class="album-dynamic-grid"></div>
-
-      <!-- Paginated Sticker Book (Libro de Cromos) View -->
       <div id="album-book-container" class="hidden space-y-4"></div>
     </section>
 
@@ -827,7 +828,151 @@
     </section>
 
     <!-- ========================================================================
-         5. TALLER DE CARTAS (LABORATORIO 3D, MODO ADRENALYN & REVERSO)
+         5. MINIJUEGO: ADIVINA LA CARTA (SOLO VERSIÓN COMÚN)
+         ======================================================================== -->
+    <section id="view-minijuego" class="hidden space-y-6">
+      <div class="glass-panel rounded-2xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold uppercase tracking-wide text-white">Minijuego: Adivina la Carta</h2>
+          <p class="text-slate-400 text-sm mt-1">
+            Solo versión <strong class="text-slate-200">Común</strong>. Orden de pistas: <strong class="text-emerald-300">1. Silueta → 2. 1 Stat al azar (DEF/CON/ATA) → 3. Bandera → 4. Resto de Stats + PTS → 5. Posición → 6. Club</strong>.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5 text-xs font-extrabold">
+          <div class="px-3.5 py-2 rounded-xl bg-slate-900/90 border border-white/10">
+            <span class="text-slate-400 uppercase block text-[10px]">Racha</span>
+            <span id="mg-streak" class="text-emerald-400 text-base tabular-nums">0</span>
+          </div>
+          <div class="px-3.5 py-2 rounded-xl bg-slate-900/90 border border-white/10">
+            <span class="text-slate-400 uppercase block text-[10px]">Aciertos</span>
+            <span id="mg-wins" class="text-amber-300 text-base tabular-nums">0</span>
+          </div>
+          <button onclick="backToMinigameSetup()" id="btn-mg-setup" class="hidden px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/15 transition">
+            Cambiar Filtros / Pool
+          </button>
+        </div>
+      </div>
+
+      <!-- SETUP PANEL -->
+      <div id="mg-setup-panel" class="glass-panel rounded-3xl p-6 space-y-6 border border-white/10">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Pool Selector: Collection vs Full Database -->
+          <div class="bg-slate-900/80 rounded-2xl p-4 border border-white/10 space-y-3">
+            <h3 class="font-display text-lg font-bold uppercase text-white">1. Origen de Cartas</h3>
+            <p class="text-xs text-slate-400">Elige si quieres jugar solo con cartas que ya posees o con toda la base de datos.</p>
+            <div class="grid grid-cols-1 gap-2 pt-1">
+              <button type="button" onclick="setMinigamePoolMode('collection')" id="mg-pool-btn-collection" class="p-3 rounded-xl border text-left transition flex items-center justify-between">
+                <div>
+                  <span class="text-xs font-extrabold block">Mi Colección</span>
+                  <span id="mg-collection-count-label" class="text-[11px] opacity-80">0 jugadores conseguidos</span>
+                </div>
+                <span id="mg-pool-check-collection"></span>
+              </button>
+              <button type="button" onclick="setMinigamePoolMode('all')" id="mg-pool-btn-all" class="p-3 rounded-xl border text-left transition flex items-center justify-between">
+                <div>
+                  <span class="text-xs font-extrabold block">Toda la Base de Datos</span>
+                  <span id="mg-all-count-label" class="text-[11px] opacity-80">24 jugadores disponibles</span>
+                </div>
+                <span id="mg-pool-check-all"></span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Multiple Leagues Selection -->
+          <div class="bg-slate-900/80 rounded-2xl p-4 border border-white/10 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-display text-lg font-bold uppercase text-white">2. Ligas (Selección Múltiple)</h3>
+              <button type="button" onclick="clearMinigameLeagues()" class="text-[11px] font-bold text-emerald-400 hover:underline">Todas</button>
+            </div>
+            <p class="text-xs text-slate-400">Marca una o varias ligas (si no marcas ninguna, se incluyen todas).</p>
+            <div id="mg-leagues-list" class="flex flex-wrap gap-2 max-h-44 overflow-y-auto pt-1"></div>
+          </div>
+
+          <!-- Multiple Sections Selection -->
+          <div class="bg-slate-900/80 rounded-2xl p-4 border border-white/10 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-display text-lg font-bold uppercase text-white">3. Secciones (Selección Múltiple)</h3>
+              <button type="button" onclick="clearMinigameSections()" class="text-[11px] font-bold text-amber-300 hover:underline">Todas</button>
+            </div>
+            <p class="text-xs text-slate-400">Marca una o varias secciones (si no marcas ninguna, se incluyen todas).</p>
+            <div id="mg-sections-list" class="flex flex-wrap gap-2 max-h-44 overflow-y-auto pt-1"></div>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-4 border-t border-white/10">
+          <div class="text-xs text-slate-300">
+            Jugadores candidatos con la configuración actual: <strong id="mg-eligible-count" class="text-emerald-400 text-sm">0</strong>
+          </div>
+          <button onclick="startMinigameSession()" id="btn-mg-start" class="px-6 py-3 rounded-xl font-extrabold text-sm bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 shadow-lg hover:brightness-110 transition disabled:opacity-40 disabled:cursor-not-allowed">
+            Comenzar Adivinanza
+          </button>
+        </div>
+      </div>
+
+      <!-- ACTIVE GAMEPLAY PANEL -->
+      <div id="mg-play-panel" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Left: Common Card Silhouette / Progressive Clues -->
+        <div class="lg:col-span-5 glass-panel rounded-3xl p-5 flex flex-col items-center space-y-4">
+          <div class="w-full flex items-center justify-between text-xs">
+            <span class="px-2.5 py-1 rounded-full bg-slate-800 text-slate-200 font-extrabold uppercase tracking-wider">Versión Común</span>
+            <span id="mg-clue-step-badge" class="font-mono font-bold text-emerald-300">Pista 0 / 5</span>
+          </div>
+
+          <div id="mg-card-visual-slot" class="w-56 sm:w-64 mx-auto"></div>
+
+          <div class="w-full flex items-center justify-between gap-2 pt-1">
+            <button onclick="revealNextMinigameClue()" id="btn-mg-next-clue" class="flex-1 py-2.5 px-3 rounded-xl text-xs font-extrabold bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/40 transition">
+              Siguiente Pista
+            </button>
+            <button onclick="giveUpMinigameRound()" id="btn-mg-give-up" class="py-2.5 px-3.5 rounded-xl text-xs font-bold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 transition">
+              Rendirse
+            </button>
+          </div>
+        </div>
+
+        <!-- Right: Unlocked Clues Board + Guess Input -->
+        <div class="lg:col-span-7 glass-panel rounded-3xl p-6 space-y-5">
+          <div class="space-y-1">
+            <h3 class="font-display text-xl font-bold uppercase text-white">Pistas Desbloqueadas</h3>
+            <p class="text-xs text-slate-400">Cada pista que desbloquees reduce ligeramente la recompensa en monedas, pero facilita identificar al jugador.</p>
+          </div>
+
+          <div id="mg-clues-board" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+          <!-- Guess Form -->
+          <div id="mg-guess-controls" class="space-y-3 pt-3 border-t border-white/10">
+            <label for="mg-guess-input" class="block text-xs font-extrabold uppercase tracking-wider text-emerald-300">
+              Escribe el nombre del jugador
+            </label>
+            <div class="flex flex-col sm:flex-row gap-2.5">
+              <input id="mg-guess-input" list="mg-players-datalist" oninput="renderMinigameSuggestions()" onkeydown="if(event.key==='Enter'){event.preventDefault();submitMinigameGuess();}" type="text" placeholder="Ej: Lamine Yamal, Kylian Mbappé..." autocomplete="off" class="flex-1 bg-slate-950 border border-white/15 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400" />
+              <datalist id="mg-players-datalist"></datalist>
+              <button onclick="submitMinigameGuess()" class="px-6 py-3 rounded-xl text-sm font-extrabold bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-lg transition whitespace-nowrap">
+                Adivinar
+              </button>
+            </div>
+            <div id="mg-suggestions" class="flex flex-wrap gap-1.5"></div>
+            <p id="mg-feedback-msg" class="text-xs font-bold text-slate-300 min-h-[18px]"></p>
+          </div>
+
+          <!-- Round Result Banner -->
+          <div id="mg-round-result" class="hidden rounded-2xl p-4 bg-slate-900/95 border border-white/15 space-y-3">
+            <div id="mg-result-text" class="text-sm font-extrabold"></div>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <button onclick="nextMinigameRound()" class="px-5 py-2.5 rounded-xl text-xs font-extrabold bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 shadow hover:brightness-110 transition">
+                Siguiente Carta
+              </button>
+              <button onclick="backToMinigameSetup()" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/15 text-slate-200 border border-white/10 transition">
+                Cambiar Ligas / Secciones
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         6. TALLER DE CARTAS (LABORATORIO 3D, MODO ADRENALYN & REVERSO)
          ======================================================================== -->
     <section id="view-taller" class="hidden space-y-6">
       <div class="glass-panel rounded-2xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -850,7 +995,6 @@
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <!-- Left Controls -->
         <div class="lg:col-span-5 glass-panel rounded-3xl p-5 space-y-4">
           <h3 class="font-display text-lg font-bold uppercase text-white border-b border-white/10 pb-2">Parámetros de Inspección</h3>
 
@@ -884,7 +1028,6 @@
           </div>
         </div>
 
-        <!-- Right 3D Stage -->
         <div class="lg:col-span-7 glass-panel rounded-3xl p-6 flex flex-col items-center justify-center min-h-[460px]">
           <div id="taller-card-slot" class="w-60 sm:w-68 mx-auto drop-shadow-[0_24px_40px_rgba(0,0,0,0.9)]"></div>
           <div id="taller-pedestal" class="psa-pedestal-shadow"></div>
@@ -903,11 +1046,9 @@
        onclick="if(event.target===this || event.target.id==='inspector-stage-wrap') closeInspector()"
        class="fixed inset-0 z-50 hidden museum-showcase-backdrop flex flex-col items-center justify-between p-4 sm:p-6 overflow-y-auto">
 
-    <!-- Multi-layer Ambient Rarity Halo (Reacts subtly to cursor & rarity glowC1 / glowC2) -->
     <div id="inspector-ambient-glow" class="pointer-events-none fixed inset-0 transition-all duration-500"></div>
     <div id="inspector-cursor-halo" class="pointer-events-none fixed inset-0 opacity-70 transition-opacity duration-300"></div>
 
-    <!-- Top Museum Showcase Header -->
     <div class="relative z-20 w-full max-w-5xl flex items-center justify-between gap-3">
       <div class="flex items-center gap-2.5 flex-wrap">
         <span id="inspector-rarity-pill" class="text-xs font-extrabold uppercase tracking-widest px-3.5 py-1 rounded-full shadow-lg">RAREZA</span>
@@ -920,23 +1061,16 @@
       <button onclick="closeInspector()" title="Cerrar Vitrina (Esc)" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center text-white font-bold transition shrink-0" id="btn-close-inspector-svg"></button>
     </div>
 
-    <!-- Center Showcase: Prev Arrow + 3D Interactive Card + Frosted PSA Technical Sheet + Next Arrow -->
     <div id="inspector-stage-wrap" class="relative z-20 w-full max-w-6xl flex-1 flex items-center justify-center gap-2 sm:gap-5 my-3">
-      <!-- Prev Card Arrow -->
       <button onclick="navigateInspector(-1)" title="Carta Anterior (Flecha Izquierda)" class="w-10 h-10 sm:w-12 sm:h-12 rounded-full psa-frosted-panel hover:bg-white/15 flex items-center justify-center text-white font-bold transition shrink-0" id="btn-insp-prev-svg"></button>
 
-      <!-- Main Split Container (Card Centerpiece + Right Frosted Collector Sheet) -->
       <div class="flex flex-col lg:flex-row items-center justify-center gap-6 lg:gap-9 w-full max-w-4xl">
-
-        <!-- Left/Center: Interactive 3D Card on Pedestal -->
         <div class="flex flex-col items-center shrink-0 mx-auto lg:mx-0">
           <div id="inspector-card-slot" class="w-60 sm:w-68 md:w-72 mx-auto drop-shadow-[0_28px_48px_rgba(0,0,0,0.92)]"></div>
           <div id="inspector-pedestal" class="psa-pedestal-shadow"></div>
         </div>
 
-        <!-- Right: Frosted Glass PSA / Graded Technical Certificate Panel -->
         <aside id="psa-certificate-panel" class="psa-frosted-panel rounded-3xl p-5 sm:p-6 w-full max-w-md space-y-4 text-left mx-auto lg:mx-0">
-          <!-- Serial Number & Certification Header -->
           <div class="flex items-center justify-between gap-2 pb-3 border-b border-white/10">
             <div>
               <span class="text-[10px] font-extrabold uppercase tracking-[0.2em] text-slate-400 block">Certificado Oficial de Colección</span>
@@ -954,7 +1088,6 @@
             </div>
           </div>
 
-          <!-- Player Identity, Club, League, Nation & Dorsal -->
           <div class="space-y-2.5">
             <div class="flex items-start justify-between gap-2">
               <div>
@@ -968,7 +1101,6 @@
             </div>
 
             <div class="grid grid-cols-2 gap-2.5 pt-1">
-              <!-- Club & League -->
               <div class="flex items-center gap-2.5 bg-black/30 rounded-xl p-2.5 border border-white/10">
                 <img id="psa-club-crest" src="" referrerpolicy="no-referrer" alt="Escudo" class="w-8 h-8 object-contain shrink-0" />
                 <div class="min-w-0">
@@ -977,7 +1109,6 @@
                 </div>
               </div>
 
-              <!-- Nationality -->
               <div class="flex items-center gap-2.5 bg-black/30 rounded-xl p-2.5 border border-white/10">
                 <img id="psa-nation-flag" src="" referrerpolicy="no-referrer" alt="Bandera" class="w-8 h-5.5 object-cover rounded shrink-0 border border-white/15" />
                 <div class="min-w-0">
@@ -988,7 +1119,6 @@
             </div>
           </div>
 
-          <!-- Adrenalyn / Rating Breakdown -->
           <div class="bg-black/30 rounded-2xl p-3.5 border border-white/10 space-y-2">
             <div class="flex items-center justify-between text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
               <span id="psa-stats-title">Valoraciones Adrenalyn</span>
@@ -997,7 +1127,6 @@
             <div id="psa-stats-grid" class="grid grid-cols-3 gap-2.5"></div>
           </div>
 
-          <!-- Inventory Status, Value & Direct Actions -->
           <div class="pt-1 space-y-2.5">
             <div class="flex items-center justify-between text-xs bg-white/[0.04] rounded-xl px-3.5 py-2.5 border border-white/10">
               <div>
@@ -1021,11 +1150,9 @@
         </aside>
       </div>
 
-      <!-- Next Card Arrow -->
       <button onclick="navigateInspector(1)" title="Carta Siguiente (Flecha Derecha)" class="w-10 h-10 sm:w-12 sm:h-12 rounded-full psa-frosted-panel hover:bg-white/15 flex items-center justify-center text-white font-bold transition shrink-0" id="btn-insp-next-svg"></button>
     </div>
 
-    <!-- Bottom 10-Rarity Selector Bar -->
     <div class="relative z-20 w-full max-w-5xl psa-frosted-panel rounded-2xl p-3 space-y-2">
       <div class="flex items-center justify-between text-[11px] text-slate-300 px-1">
         <span>Variantes de rareza de <strong id="inspector-player-name" class="text-white">Jugador</strong> (clic para cambiar):</span>
@@ -1041,7 +1168,6 @@
   <div id="packOpeningOverlay" class="fixed inset-0 z-50 hidden bg-[#050811]/96 backdrop-blur-2xl flex flex-col items-center justify-center p-4 overflow-y-auto">
     <div id="shockwave-container"></div>
 
-    <!-- ==================== PHASE 1: 3D PACK & TEAR STRIP ==================== -->
     <div id="opening-phase-1" class="w-full max-w-xl mx-auto flex flex-col items-center justify-center space-y-6 my-auto text-center">
       <div class="text-center space-y-1">
         <span id="p1-pack-section" class="text-xs font-extrabold uppercase tracking-widest px-3 py-1 rounded-full bg-white/10 text-emerald-300 border border-emerald-400/30">Sobre Oficial</span>
@@ -1078,7 +1204,6 @@
       </button>
     </div>
 
-    <!-- ==================== PHASE 2: STADIUM WALKOUT TUNNEL ==================== -->
     <div id="opening-phase-2" class="hidden fixed inset-0 flex flex-col items-center justify-center p-6 overflow-hidden">
       <div id="walkout-beam-left" class="walkout-spotlight-left"></div>
       <div id="walkout-beam-right" class="walkout-spotlight-right"></div>
@@ -1091,7 +1216,6 @@
       <div id="walkout-stage-content" class="relative z-20 mx-auto flex flex-col items-center justify-center text-center space-y-5 max-w-lg"></div>
     </div>
 
-    <!-- ==================== PHASE 3: CENTERED FACE-DOWN CARDS & 3D FLIP ==================== -->
     <div id="opening-phase-3" class="hidden max-w-6xl w-full mx-auto flex flex-col items-center justify-center space-y-6 my-auto relative z-10 text-center">
       <div class="text-center space-y-1">
         <span id="p3-pack-badge" class="text-xs font-extrabold uppercase tracking-widest px-3.5 py-1 rounded-full bg-white/10 text-amber-300">Sobre Abierto</span>
@@ -1197,6 +1321,7 @@
         tienda: `<svg class="${sizeClass}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>`,
         intercambio: `<svg class="${sizeClass}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>`,
         objetivos: `<svg class="${sizeClass}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>`,
+        minijuego: `<svg class="${sizeClass}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" x2="12.01" y1="17" y2="17"/></svg>`,
         taller: `<svg class="${sizeClass}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>`,
         coin: `<svg class="${sizeClass}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v10"/><path d="M15 9.5a3 3 0 0 0-3-1.5c-1.66 0-3 1.12-3 2.5s1.34 2.5 3 2.5 3 1.12 3 2.5-1.34 2.5-3 2.5a3 3 0 0 1-3-1.5"/></svg>`,
         plus: `<svg class="${sizeClass}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>`,
@@ -1235,6 +1360,7 @@
       document.getElementById('nav-icon-tienda').innerHTML = svgIcon('tienda', 'w-4 h-4');
       document.getElementById('nav-icon-intercambio').innerHTML = svgIcon('intercambio', 'w-4 h-4');
       document.getElementById('nav-icon-objetivos').innerHTML = svgIcon('objetivos', 'w-4 h-4');
+      document.getElementById('nav-icon-minijuego').innerHTML = svgIcon('minijuego', 'w-4 h-4');
       document.getElementById('nav-icon-taller').innerHTML = svgIcon('taller', 'w-4 h-4');
 
       document.getElementById('icon-view-grid').innerHTML = svgIcon('grid', 'w-3.5 h-3.5');
@@ -1770,7 +1896,16 @@
       currentPulledCards: [],
       walkoutQueue: [],
       walkoutTimerIds: [],
-      tabDiagnostics: {}
+      tabDiagnostics: {},
+      minigame: {
+        active: false,
+        poolMode: 'all', // 'collection' | 'all'
+        selectedLeagues: [],
+        selectedSections: [],
+        streak: 0,
+        wins: 0,
+        round: null
+      }
     };
 
     function getOrderedRarities() {
@@ -1789,7 +1924,6 @@
       return derived;
     }
 
-    /* Normaliza valoraciones Adrenalyn (DEF, CON, ATA, PTS) manteniendo MEDIA */
     function getAdrenalynRatings(card) {
       const def = Number(card.defensa ?? card.def ?? 70);
       const con = Number(card.control ?? card.con ?? Math.round(((card.pas || 80) + (card.reg || 80)) / 2));
@@ -1820,7 +1954,16 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          state = { ...state, ...parsed };
+          state = {
+            ...state,
+            ...parsed,
+            minigame: {
+              ...state.minigame,
+              streak: parsed.minigame?.streak || 0,
+              wins: parsed.minigame?.wins || 0,
+              poolMode: parsed.minigame?.poolMode || 'all'
+            }
+          };
         } else {
           state.coins = Number(db.config.monedas_iniciales) || 2500;
         }
@@ -1849,7 +1992,12 @@
           packsOpened: state.packsOpened,
           claimedQuests: state.claimedQuests,
           albumViewMode: state.albumViewMode,
-          albumZoomMin: state.albumZoomMin
+          albumZoomMin: state.albumZoomMin,
+          minigame: {
+            poolMode: state.minigame.poolMode,
+            streak: state.minigame.streak,
+            wins: state.minigame.wins
+          }
         }));
       } catch (e) { console.warn(e); }
     }
@@ -1986,7 +2134,6 @@
           <div class="tcg-inner-surface flex flex-col justify-between" style="padding:3.8cqw; background:linear-gradient(165deg, ${sec.back.bg1}, ${sec.back.bg2}); color:${sec.back.text};">
             ${options.hideShaders ? '' : buildRarityOpticalLayersHTML(rarity)}
 
-            <!-- TOP ROW: CARD CODE ('id') IN TOP-LEFT + OVR / RARITY -->
             <div class="relative z-20 flex items-center justify-between gap-[1.5cqw] border-b border-current/15 pb-[1.8cqw]">
               <span style="font-size:3.1cqw; padding:0.55cqw 2cqw; border-color:${sec.back.accent}; color:${sec.back.accent};" class="font-mono font-black tracking-wider uppercase rounded-[1.4cqw] bg-black/40 border">
                 ${card.id}
@@ -1997,7 +2144,6 @@
               </div>
             </div>
 
-            <!-- CENTER BLOCK: CREST + PLAYER NAME + NATIONALITY -->
             <div class="relative z-20 my-auto flex flex-col items-center justify-center text-center gap-[1.6cqw] py-[1.5cqw]">
               <div style="width:16cqw; height:16cqw; padding:1.2cqw;" class="rounded-[3.5cqw] bg-black/25 border border-current/15 flex items-center justify-center shadow-lg">
                 <img src="${crestUrl}" referrerpolicy="no-referrer" onerror="this.src='${FALLBACK_CREST_IMG}'" alt="${card.equipo}" class="w-full h-full object-contain" />
@@ -2014,7 +2160,6 @@
               </div>
             </div>
 
-            <!-- BOTTOM ADRENALYN RATINGS: DEF, CON, ATA + PTS -->
             <div class="relative z-20 bg-black/30 rounded-[2.6cqw] p-[2.2cqw] border border-current/15 space-y-[1.4cqw]">
               <div class="grid grid-cols-3 gap-[1.4cqw] text-center">
                 ${statCards.map(([lbl, val]) => `
@@ -2153,7 +2298,6 @@
           <div class="card-tilt-shell">
             <div class="card-rotator ${flippedClass}">
 
-              <!-- ANVERSO -->
               <div class="card-face card-front">
                 <div class="tcg-outer-frame" style="background:${frameGrad}; --sec-glow:${glowPx}px; --sec-glow-color:${glowColor}88;">
                   <div class="tcg-inner-surface" style="background:${bgCSS};">
@@ -2161,12 +2305,11 @@
                       <rect x="5" y="5" width="290" height="410" rx="18" fill="none" stroke="${sec.bevelC}" stroke-width="1.3" opacity="0.62"/>
                     </svg>
                     ${frontElsHTML}
-                    ${buildRarityOpticalLayersHTML(rarity)}
+                    ${options.hideShaders ? '' : buildRarityOpticalLayersHTML(rarity)}
                   </div>
                 </div>
               </div>
 
-              <!-- REVERSO 3D -->
               <div class="card-face card-back">
                 ${renderCardBackOnlyHTML(card, rarityId, options)}
               </div>
@@ -2219,14 +2362,6 @@
       const pct = Math.round((clamped / 185) * 100);
       const pctEl = document.getElementById('album-zoom-pct');
       if (pctEl) pctEl.textContent = `${pct}%`;
-
-      [130, 185, 255].forEach(preset => {
-        const btn = document.getElementById(`zoom-preset-${preset}`);
-        if (!btn) return;
-        btn.className = Math.abs(clamped - preset) <= 8
-          ? 'px-2.5 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 font-bold transition'
-          : 'px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-white/10 border border-white/10 text-slate-300 font-semibold transition';
-      });
 
       saveState();
     }
@@ -2315,6 +2450,10 @@
         if (count > 0) owned.push({ rarity: r, count });
       });
       return owned;
+    }
+
+    function isCardOwnedInCollection(cardId) {
+      return getOwnedRaritiesForCard(cardId).length > 0;
     }
 
     function getFilteredAlbumEntries() {
@@ -2406,7 +2545,6 @@
         : `<div class="col-span-full text-center py-12 text-slate-400">No hay cartas que coincidan con estos filtros.</div>`;
     }
 
-    /* Paginated Sticker Book (9 cards per page = 9 left page + 9 right page, 3x3 each) */
     function renderStickerBook(entries) {
       const container = document.getElementById('album-book-container');
       if (!container) return;
@@ -2417,7 +2555,7 @@
       }
 
       const cardsPerPage = 9;
-      const spreadCapacity = cardsPerPage * 2; // 9 izquierda + 9 derecha
+      const spreadCapacity = cardsPerPage * 2;
       const totalSpreads = Math.max(1, Math.ceil(entries.length / spreadCapacity));
       if (state.albumBookPage >= totalSpreads) state.albumBookPage = totalSpreads - 1;
       if (state.albumBookPage < 0) state.albumBookPage = 0;
@@ -2506,7 +2644,6 @@
         <div class="sticker-book-spread p-4 sm:p-6">
           <div class="sticker-book-spine"></div>
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-10 relative z-10 items-start">
-            <!-- Left Page (Up to 9 cards in 3x3) -->
             <div class="sticker-page-column space-y-3">
               <div class="flex items-center justify-between border-b border-white/10 pb-2">
                 <span class="font-display text-base font-bold uppercase tracking-wider text-emerald-300">${leftTitle}</span>
@@ -2517,7 +2654,6 @@
               </div>
             </div>
 
-            <!-- Right Page (Up to 9 cards in 3x3) -->
             <div class="sticker-page-column space-y-3">
               <div class="flex items-center justify-between border-b border-white/10 pb-2">
                 <span class="font-display text-base font-bold uppercase tracking-wider text-amber-300">${rightTitle}</span>
@@ -2886,7 +3022,6 @@
       launchPhase1PackIntro(pack, bestPull);
     }
 
-    /* PHASE 1: 3D PACK WITH INTERACTIVE TEAR STRIP */
     function launchPhase1PackIntro(pack, bestPull) {
       const overlay = document.getElementById('packOpeningOverlay');
       const p1 = document.getElementById('opening-phase-1');
@@ -2955,7 +3090,6 @@
       }, 720);
     }
 
-    /* PHASE 2: STADIUM WALKOUT FOR ZAFIRO (TIER 4) OR HIGHER */
     function launchPhase2Walkout(bestPull) {
       const p1 = document.getElementById('opening-phase-1');
       const p2 = document.getElementById('opening-phase-2');
@@ -3038,7 +3172,6 @@
       launchPhase3CardSpread();
     }
 
-    /* PHASE 3: CENTERED FACE-DOWN CARDS & 3D INDIVIDUAL OR CASCADE FLIP */
     function launchPhase3CardSpread() {
       const p1 = document.getElementById('opening-phase-1');
       const p2 = document.getElementById('opening-phase-2');
@@ -3050,7 +3183,7 @@
 
       const pack = state.currentPackMeta.pack;
       document.getElementById('p3-pack-badge').textContent = pack.nombre;
-      document.getElementById('p3-pack-title').textContent = 'Haz clic en cada carta para voltearla';
+      document.getElementById('p3-pack-title').textContent = '¡Haz clic en cada carta para voltearla!';
       document.getElementById('btn-flip-all').classList.remove('hidden');
       document.getElementById('btn-close-opening').classList.add('hidden');
       document.getElementById('btn-quick-sell-dupes').classList.add('hidden');
@@ -3291,121 +3424,143 @@
       updateHeaderStats();
       renderExchange();
       SoundFX.playFlip(targetRarity.tier);
-      showToast(`Canje exitoso: obtuviste a ${randomCard.jugador} (${targetRarity.name}).`, 'success');
+      openInspectorForCard(randomCard, targetRarity.id);
+      showToast(`Canje completado: ${randomCard.jugador} (${targetRarity.name}).`, 'success');
     }
 
     /* ==========================================================================
-       11. OBJECTIVES (GLOBAL + AUTO-GENERATED BY TEAM, NATION & SECTION)
+       11. QUESTS (GLOBAL + AUTO-GENERATED BY TEAM, NATIONALITY, SECTION)
        ========================================================================== */
     function buildAllQuests() {
-      const quests = [];
-
-      db.objetivos.forEach(obj => {
-        const progress = evaluateQuestProgress(obj.tipo, obj.objetivo_valor);
-        quests.push({
-          ...obj,
-          category: 'global',
-          progress,
-          completed: progress >= obj.cantidad_requerida,
-          claimed: !!state.claimedQuests[obj.id]
-        });
-      });
-
+      const quests = db.objetivos.map(q => ({ ...q, source: 'global' }));
       const teamReward = Number(db.config.recompensa_objetivo_equipo) || 600;
-      [...new Set(db.cartas.map(c => c.equipo).filter(Boolean))].forEach(team => {
-        const teamCards = db.cartas.filter(c => c.equipo === team);
-        const id = `AUTO_TEAM_${team}`;
-        const progress = evaluateQuestProgress('equipo', team);
-        quests.push({
-          id,
-          titulo: `Plantilla Completa: ${team}`,
-          descripcion: `Colecciona todos los jugadores del ${team} disponibles.`,
-          tipo: 'equipo',
-          objetivo_valor: team,
-          cantidad_requerida: teamCards.length,
-          recompensa_monedas: teamReward,
-          category: 'auto',
-          badgeLabel: 'Equipo',
-          progress,
-          completed: progress >= teamCards.length,
-          claimed: !!state.claimedQuests[id]
-        });
-      });
-
-      const nacReward = Number(db.config.recompensa_objetivo_nacionalidad) || 500;
-      [...new Set(db.cartas.map(c => c.nacionalidad).filter(Boolean))].forEach(nac => {
-        const nacCards = db.cartas.filter(c => c.nacionalidad === nac);
-        const id = `AUTO_NAC_${nac}`;
-        const progress = evaluateQuestProgress('nacionalidad', nac);
-        quests.push({
-          id,
-          titulo: `Selección Nacional: ${nac}`,
-          descripcion: `Consigue todos los jugadores de ${nac} en tu álbum.`,
-          tipo: 'nacionalidad',
-          objetivo_valor: nac,
-          cantidad_requerida: nacCards.length,
-          recompensa_monedas: nacReward,
-          category: 'auto',
-          badgeLabel: 'Nacionalidad',
-          progress,
-          completed: progress >= nacCards.length,
-          claimed: !!state.claimedQuests[id]
-        });
-      });
-
+      const natReward = Number(db.config.recompensa_objetivo_nacionalidad) || 500;
       const secReward = Number(db.config.recompensa_objetivo_seccion) || 1000;
-      [...new Set(db.cartas.map(c => c.seccion).filter(Boolean))].forEach(sec => {
-        const secCards = db.cartas.filter(c => c.seccion === sec);
-        const id = `AUTO_SEC_${sec}`;
-        const progress = evaluateQuestProgress('seccion', sec);
+
+      const teams = [...new Set(db.cartas.map(c => c.equipo).filter(Boolean))];
+      teams.forEach(team => {
+        const totalInTeam = db.cartas.filter(c => c.equipo === team).length;
+        const req = Math.max(1, Math.min(totalInTeam, 2));
         quests.push({
-          id,
-          titulo: `Colección Sección: ${sec}`,
-          descripcion: `Completa el 100% de las cartas de "${sec}".`,
-          tipo: 'seccion',
-          objetivo_valor: sec,
-          cantidad_requerida: secCards.length,
-          recompensa_monedas: secReward,
-          category: 'auto',
-          badgeLabel: 'Sección',
-          progress,
-          completed: progress >= secCards.length,
-          claimed: !!state.claimedQuests[id]
+          id: `AUTO-EQ-${team.toUpperCase().replace(/[^A-Z0-9]/g, '_')}`,
+          titulo: `Plantilla: ${team}`,
+          descripcion: `Consigue ${req} ${req === 1 ? 'jugador' : 'jugadores'} de ${team}.`,
+          tipo: 'equipo', objetivo_valor: team, cantidad_requerida: req,
+          recompensa_monedas: teamReward, source: 'auto'
+        });
+      });
+
+      const nations = [...new Set(db.cartas.map(c => c.nacionalidad).filter(Boolean))];
+      nations.forEach(nat => {
+        const totalInNat = db.cartas.filter(c => c.nacionalidad === nat).length;
+        const req = Math.max(1, Math.min(totalInNat, 2));
+        quests.push({
+          id: `AUTO-NAC-${nat.toUpperCase().replace(/[^A-Z0-9]/g, '_')}`,
+          titulo: `Selección: ${nat}`,
+          descripcion: `Consigue ${req} ${req === 1 ? 'jugador' : 'jugadores'} de ${nat}.`,
+          tipo: 'nacionalidad', objetivo_valor: nat, cantidad_requerida: req,
+          recompensa_monedas: natReward, source: 'auto'
+        });
+      });
+
+      const sections = [...new Set(db.cartas.map(c => c.seccion).filter(Boolean))];
+      sections.forEach(sec => {
+        const totalInSec = db.cartas.filter(c => c.seccion === sec).length;
+        const req = Math.max(1, Math.min(totalInSec, totalInSec >= 3 ? 3 : totalInSec));
+        quests.push({
+          id: `AUTO-SEC-${sec.toUpperCase().replace(/[^A-Z0-9]/g, '_')}`,
+          titulo: `Colección ${sec}`,
+          descripcion: `Reúne ${req} ${req === 1 ? 'carta' : 'cartas'} de la sección ${sec}.`,
+          tipo: 'seccion', objetivo_valor: sec, cantidad_requerida: req,
+          recompensa_monedas: secReward, source: 'auto'
         });
       });
 
       return quests;
     }
 
-    function evaluateQuestProgress(tipo, valor) {
-      const ownedPlayerIds = new Set();
+    function evaluateQuestProgress(q) {
+      const tipo = (q.tipo || '').toLowerCase();
+      const targetVal = String(q.objetivo_valor || '').trim().toLowerCase();
+      const required = Math.max(1, Number(q.cantidad_requerida) || 1);
+
+      if (tipo === 'abrir_sobres') {
+        return { current: state.packsOpened, required, completed: state.packsOpened >= required };
+      }
+
+      const uniqueOwnedCardIds = new Set();
       Object.entries(state.inventory).forEach(([key, count]) => {
-        if (count > 0) ownedPlayerIds.add(key.split('__')[0]);
+        if (count > 0) {
+          const [cardId] = key.split('__');
+          uniqueOwnedCardIds.add(cardId);
+        }
       });
 
-      const vLow = (valor || '').toLowerCase();
-      if (tipo === 'abrir_sobres') return state.packsOpened;
-      if (tipo === 'total_cartas') return ownedPlayerIds.size;
-      if (tipo === 'equipo') return db.cartas.filter(c => c.equipo.toLowerCase() === vLow && ownedPlayerIds.has(c.id)).length;
-      if (tipo === 'nacionalidad') return db.cartas.filter(c => c.nacionalidad.toLowerCase() === vLow && ownedPlayerIds.has(c.id)).length;
-      if (tipo === 'seccion') return db.cartas.filter(c => c.seccion.toLowerCase() === vLow && ownedPlayerIds.has(c.id)).length;
-      if (tipo === 'liga') return db.cartas.filter(c => c.liga.toLowerCase() === vLow && ownedPlayerIds.has(c.id)).length;
-      if (tipo === 'posicion') return db.cartas.filter(c => c.posicion.toLowerCase() === vLow && ownedPlayerIds.has(c.id)).length;
+      if (tipo === 'total_cartas') {
+        const current = uniqueOwnedCardIds.size;
+        return { current, required, completed: current >= required };
+      }
+
+      if (tipo === 'equipo') {
+        const current = [...uniqueOwnedCardIds].filter(cid => {
+          const c = db.cartas.find(x => x.id === cid);
+          return c && c.equipo.toLowerCase() === targetVal;
+        }).length;
+        return { current, required, completed: current >= required };
+      }
+
+      if (tipo === 'liga') {
+        const current = [...uniqueOwnedCardIds].filter(cid => {
+          const c = db.cartas.find(x => x.id === cid);
+          return c && (c.liga || '').toLowerCase() === targetVal;
+        }).length;
+        return { current, required, completed: current >= required };
+      }
+
+      if (tipo === 'nacionalidad') {
+        const current = [...uniqueOwnedCardIds].filter(cid => {
+          const c = db.cartas.find(x => x.id === cid);
+          return c && (c.nacionalidad || '').toLowerCase() === targetVal;
+        }).length;
+        return { current, required, completed: current >= required };
+      }
+
+      if (tipo === 'seccion') {
+        const current = [...uniqueOwnedCardIds].filter(cid => {
+          const c = db.cartas.find(x => x.id === cid);
+          return c && c.seccion.toLowerCase() === targetVal;
+        }).length;
+        return { current, required, completed: current >= required };
+      }
+
+      if (tipo === 'posicion') {
+        const current = [...uniqueOwnedCardIds].filter(cid => {
+          const c = db.cartas.find(x => x.id === cid);
+          return c && c.posicion.toLowerCase() === targetVal;
+        }).length;
+        return { current, required, completed: current >= required };
+      }
+
       if (tipo === 'rareza_minima') {
-        const minR = getRarityMeta(vLow);
+        const minTier = getRarityMeta(targetVal || 'diamante').tier;
         let matchingCount = 0;
         Object.entries(state.inventory).forEach(([key, count]) => {
-          if (count > 0 && getRarityMeta(key.split('__')[1]).tier >= minR.tier) matchingCount += count;
+          if (count > 0) {
+            const [, rarityId] = key.split('__');
+            if (getRarityMeta(rarityId).tier >= minTier) matchingCount += count;
+          }
         });
-        return matchingCount;
+        return { current: matchingCount, required, completed: matchingCount >= required };
       }
-      return 0;
+
+      return { current: 0, required, completed: false };
     }
 
     function setQuestFilter(filter) {
       state.questFilter = filter;
       ['all', 'global', 'auto'].forEach(f => {
         const btn = document.getElementById(`qfilter-${f}`);
+        if (!btn) return;
         btn.className = f === filter
           ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white'
           : 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700';
@@ -3414,183 +3569,644 @@
     }
 
     function renderQuests() {
+      const allQuests = buildAllQuests();
       const currency = db.config.nombre_moneda || 'Monedas';
-      let quests = buildAllQuests();
 
-      if (state.questFilter !== 'all') {
-        quests = quests.filter(q => q.category === state.questFilter);
-      }
+      let readyCount = 0;
+      allQuests.forEach(q => {
+        const prog = evaluateQuestProgress(q);
+        if (prog.completed && !state.claimedQuests[q.id]) readyCount++;
+      });
+      const badge = document.getElementById('badge-quests-ready');
+      badge.classList.toggle('hidden', readyCount === 0);
 
-      quests.sort((a, b) => {
-        const scoreA = a.completed && !a.claimed ? 0 : (!a.completed ? 1 : 2);
-        const scoreB = b.completed && !b.claimed ? 0 : (!b.completed ? 1 : 2);
-        return scoreA - scoreB;
+      const visibleQuests = allQuests.filter(q => {
+        if (state.questFilter === 'global') return q.source === 'global';
+        if (state.questFilter === 'auto') return q.source === 'auto';
+        return true;
       });
 
-      document.getElementById('quests-grid').innerHTML = quests.map(q => {
-        const capped = Math.min(q.progress, q.cantidad_requerida);
-        const pct = Math.round((capped / Math.max(1, q.cantidad_requerida)) * 100);
-        const tag = q.category === 'auto'
-          ? `<span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">Auto · ${q.badgeLabel}</span>`
-          : `<span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 border border-purple-500/30">Global</span>`;
+      const grid = document.getElementById('quests-grid');
+      grid.innerHTML = visibleQuests.map(q => {
+        const prog = evaluateQuestProgress(q);
+        const claimed = !!state.claimedQuests[q.id];
+        const pct = Math.min(100, Math.round((prog.current / prog.required) * 100));
 
         let actionBtn = '';
-        if (q.claimed) {
-          actionBtn = `<span class="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-400">${svgIcon('check', 'w-3.5 h-3.5')} Reclamado</span>`;
-        } else if (q.completed) {
-          actionBtn = `<button onclick="claimQuest('${q.id.replace(/'/g, "\\'")}', ${q.recompensa_monedas})" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-emerald-400 hover:bg-emerald-300 text-slate-950 shadow-lg shadow-emerald-500/20 animate-pulse transition">Reclamar +${q.recompensa_monedas} ${currency}</button>`;
+        if (claimed) {
+          actionBtn = `<span class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-800 text-emerald-400 border border-emerald-500/20 inline-flex items-center gap-1">${svgIcon('check', 'w-3.5 h-3.5')} Reclamado</span>`;
+        } else if (prog.completed) {
+          actionBtn = `<button onclick="claimQuestReward('${q.id}')" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-lg shadow-emerald-500/25 transition animate-pulse">Reclamar +${q.recompensa_monedas} ${currency}</button>`;
         } else {
-          actionBtn = `<span class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/5 text-amber-300 border border-amber-500/20">Premio: ${q.recompensa_monedas} ${currency}</span>`;
+          actionBtn = `<span class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-slate-400 border border-white/5">En progreso</span>`;
         }
 
         return `
-          <div class="glass-panel rounded-2xl p-4 flex flex-col justify-between gap-3 border ${q.completed && !q.claimed ? 'border-emerald-400/50' : 'border-white/10'}">
+          <div class="glass-panel rounded-2xl p-4 flex flex-col justify-between gap-3 border ${prog.completed && !claimed ? 'border-emerald-400/50' : 'border-white/10'}">
             <div class="space-y-1.5">
               <div class="flex items-center justify-between gap-2">
-                ${tag}
-                <span class="text-xs font-bold text-slate-300 tabular-nums">${capped} / ${q.cantidad_requerida}</span>
+                <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded ${q.source === 'auto' ? 'bg-cyan-500/15 text-cyan-300' : 'bg-amber-500/15 text-amber-300'}">
+                  ${q.source === 'auto' ? `Auto · ${q.tipo}` : 'Objetivo Global'}
+                </span>
+                <span class="text-xs font-bold text-amber-300">+${q.recompensa_monedas.toLocaleString('es-ES')} ${currency}</span>
               </div>
-              <h4 class="font-display text-lg font-bold uppercase text-white">${q.titulo}</h4>
+              <h4 class="font-display text-lg font-bold text-white">${q.titulo}</h4>
               <p class="text-xs text-slate-400">${q.descripcion}</p>
             </div>
-            <div class="space-y-3">
-              <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
-                <div class="h-full rounded-full transition-all duration-500 ${q.completed ? 'bg-emerald-400' : 'bg-blue-500'}" style="width: ${pct}%"></div>
+
+            <div class="space-y-2">
+              <div class="flex justify-between text-xs font-semibold">
+                <span class="text-slate-400">Progreso</span>
+                <span class="${prog.completed ? 'text-emerald-400' : 'text-slate-200'}">${Math.min(prog.current, prog.required)} / ${prog.required}</span>
               </div>
-              <div class="flex items-center justify-end">${actionBtn}</div>
+              <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                <div class="h-full rounded-full transition-all duration-300 ${prog.completed ? 'bg-emerald-400' : 'bg-amber-400'}" style="width:${pct}%"></div>
+              </div>
+              <div class="flex justify-end pt-1">${actionBtn}</div>
             </div>
           </div>
         `;
       }).join('');
     }
 
-    function claimQuest(questId, reward) {
+    function claimQuestReward(questId) {
       if (state.claimedQuests[questId]) return;
+      const quest = buildAllQuests().find(q => q.id === questId);
+      if (!quest) return;
+      const prog = evaluateQuestProgress(quest);
+      if (!prog.completed) return;
+
       state.claimedQuests[questId] = true;
-      state.coins += Number(reward) || 0;
+      state.coins += Number(quest.recompensa_monedas) || 250;
       saveState();
       updateHeaderStats();
       renderQuests();
-      SoundFX.playFlip(8);
-      showToast(`Objetivo completado: +${reward} ${db.config.nombre_moneda || 'Monedas'}.`, 'success');
+      showToast(`Recompensa reclamada: +${quest.recompensa_monedas} ${db.config.nombre_moneda || 'Monedas'}.`, 'success');
     }
 
     /* ==========================================================================
-       11B. TALLER DE CARTAS (ADRENALYN MODE & 3D PREVIEW)
+       12. MINIJUEGO: ADIVINA LA CARTA (SOLO COMÚN + PISTAS EN ORDEN EXACTO)
+       Orden de desbloqueo:
+       - Estado inicial (step 0): Solo silueta
+       - Step 1: 1 de las 3 puntuaciones (DEF, CON o ATA) al azar
+       - Step 2: Bandera (nacionalidad)
+       - Step 3: Todas las puntuaciones restantes (incluyendo suma PTS)
+       - Step 4: Posición
+       - Step 5: Club (equipo)
        ========================================================================== */
-    function populateWorkshopSelectors() {
+    function getMinigamePool() {
+      let basePool = [...db.cartas];
+      if (state.minigame.poolMode === 'collection') {
+        basePool = basePool.filter(c => isCardOwnedInCollection(c.id));
+      }
+      if (state.minigame.selectedLeagues.length > 0) {
+        const allowedLeagues = new Set(state.minigame.selectedLeagues.map(x => x.toLowerCase()));
+        basePool = basePool.filter(c => allowedLeagues.has(String(c.liga || '').toLowerCase()));
+      }
+      if (state.minigame.selectedSections.length > 0) {
+        const allowedSections = new Set(state.minigame.selectedSections.map(x => x.toLowerCase()));
+        basePool = basePool.filter(c => allowedSections.has(String(c.seccion || '').toLowerCase()));
+      }
+      return basePool;
+    }
+
+    function renderMinigameSetup() {
+      const ownedPlayersCount = db.cartas.filter(c => isCardOwnedInCollection(c.id)).length;
+      document.getElementById('mg-collection-count-label').textContent = `${ownedPlayersCount} jugadores conseguidos`;
+      document.getElementById('mg-all-count-label').textContent = `${db.cartas.length} jugadores disponibles`;
+
+      const isCol = state.minigame.poolMode === 'collection';
+      const btnCol = document.getElementById('mg-pool-btn-collection');
+      const btnAll = document.getElementById('mg-pool-btn-all');
+      btnCol.className = isCol
+        ? 'p-3 rounded-xl border text-left transition flex items-center justify-between bg-emerald-500/15 border-emerald-400 text-emerald-200'
+        : 'p-3 rounded-xl border text-left transition flex items-center justify-between bg-slate-950/70 border-white/10 text-slate-300 hover:bg-white/5';
+      btnAll.className = !isCol
+        ? 'p-3 rounded-xl border text-left transition flex items-center justify-between bg-emerald-500/15 border-emerald-400 text-emerald-200'
+        : 'p-3 rounded-xl border text-left transition flex items-center justify-between bg-slate-950/70 border-white/10 text-slate-300 hover:bg-white/5';
+
+      document.getElementById('mg-pool-check-collection').innerHTML = isCol ? svgIcon('check', 'w-4 h-4 text-emerald-400') : '';
+      document.getElementById('mg-pool-check-all').innerHTML = !isCol ? svgIcon('check', 'w-4 h-4 text-emerald-400') : '';
+
+      const leagues = [...new Set([
+        ...db.cartas.map(c => c.liga).filter(Boolean),
+        ...db.equipos.map(e => e.liga).filter(Boolean)
+      ])];
+      const sections = [...new Set(db.cartas.map(c => c.seccion).filter(Boolean))];
+
+      document.getElementById('mg-leagues-list').innerHTML = leagues.map(liga => {
+        const active = state.minigame.selectedLeagues.includes(liga);
+        const safeVal = encodeURIComponent(liga);
+        return `
+          <button type="button" onclick="toggleMinigameLeague('${safeVal}')"
+            class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${active ? 'bg-emerald-500 text-slate-950 border-emerald-300 shadow' : 'bg-slate-950/80 text-slate-300 border-white/10 hover:bg-white/10'}">
+            ${liga}
+          </button>
+        `;
+      }).join('') || `<span class="text-xs text-slate-500">Sin ligas registradas</span>`;
+
+      document.getElementById('mg-sections-list').innerHTML = sections.map(sec => {
+        const active = state.minigame.selectedSections.includes(sec);
+        const safeVal = encodeURIComponent(sec);
+        return `
+          <button type="button" onclick="toggleMinigameSection('${safeVal}')"
+            class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${active ? 'bg-amber-400 text-slate-950 border-amber-300 shadow' : 'bg-slate-950/80 text-slate-300 border-white/10 hover:bg-white/10'}">
+            ${sec}
+          </button>
+        `;
+      }).join('') || `<span class="text-xs text-slate-500">Sin secciones registradas</span>`;
+
+      const eligible = getMinigamePool();
+      document.getElementById('mg-eligible-count').textContent = eligible.length;
+      document.getElementById('btn-mg-start').disabled = eligible.length === 0;
+    }
+
+    function setMinigamePoolMode(mode) {
+      state.minigame.poolMode = mode === 'collection' ? 'collection' : 'all';
+      saveState();
+      renderMinigameSetup();
+    }
+
+    function toggleMinigameLeague(encodedLiga) {
+      const liga = decodeURIComponent(encodedLiga);
+      const idx = state.minigame.selectedLeagues.indexOf(liga);
+      if (idx >= 0) state.minigame.selectedLeagues.splice(idx, 1);
+      else state.minigame.selectedLeagues.push(liga);
+      renderMinigameSetup();
+    }
+
+    function clearMinigameLeagues() {
+      state.minigame.selectedLeagues = [];
+      renderMinigameSetup();
+    }
+
+    function toggleMinigameSection(encodedSec) {
+      const sec = decodeURIComponent(encodedSec);
+      const idx = state.minigame.selectedSections.indexOf(sec);
+      if (idx >= 0) state.minigame.selectedSections.splice(idx, 1);
+      else state.minigame.selectedSections.push(sec);
+      renderMinigameSetup();
+    }
+
+    function clearMinigameSections() {
+      state.minigame.selectedSections = [];
+      renderMinigameSetup();
+    }
+
+    function backToMinigameSetup() {
+      state.minigame.active = false;
+      state.minigame.round = null;
+      document.getElementById('mg-setup-panel').classList.remove('hidden');
+      document.getElementById('mg-play-panel').classList.add('hidden');
+      document.getElementById('btn-mg-setup').classList.add('hidden');
+      renderMinigameSetup();
+    }
+
+    function startMinigameSession() {
+      const pool = getMinigamePool();
+      if (pool.length === 0) {
+        showToast('No hay cartas disponibles con esos filtros.', 'error');
+        return;
+      }
+      state.minigame.active = true;
+      document.getElementById('mg-setup-panel').classList.add('hidden');
+      document.getElementById('mg-play-panel').classList.remove('hidden');
+      document.getElementById('btn-mg-setup').classList.remove('hidden');
+      nextMinigameRound();
+    }
+
+    function nextMinigameRound() {
+      const pool = getMinigamePool();
+      if (pool.length === 0) {
+        backToMinigameSetup();
+        return;
+      }
+      let candidates = pool;
+      if (pool.length > 1 && state.minigame.round?.card) {
+        candidates = pool.filter(c => c.id !== state.minigame.round.card.id);
+      }
+      const chosenCard = candidates[Math.floor(Math.random() * candidates.length)];
+      const statKeys = ['def', 'con', 'ata'];
+      const randomFirstStat = statKeys[Math.floor(Math.random() * statKeys.length)];
+
+      state.minigame.round = {
+        card: chosenCard,
+        step: 0, // 0: solo silueta | 1: 1 stat al azar | 2: bandera | 3: resto stats + PTS | 4: posicion | 5: club
+        randomFirstStat,
+        solved: false,
+        ended: false
+      };
+
+      document.getElementById('mg-guess-input').value = '';
+      document.getElementById('mg-feedback-msg').textContent = '';
+      document.getElementById('mg-round-result').classList.add('hidden');
+      document.getElementById('mg-guess-controls').classList.remove('hidden');
+      document.getElementById('btn-mg-next-clue').disabled = false;
+      document.getElementById('btn-mg-give-up').disabled = false;
+
+      const dl = document.getElementById('mg-players-datalist');
+      dl.innerHTML = pool.map(c => `<option value="${c.jugador.replace(/"/g, '&quot;')}"></option>`).join('');
+
+      renderMinigameRound();
+    }
+
+    function renderMinigameStats() {
+      document.getElementById('mg-streak').textContent = state.minigame.streak;
+      document.getElementById('mg-wins').textContent = state.minigame.wins;
+    }
+
+    function renderMinigameRound() {
+      renderMinigameStats();
+      const round = state.minigame.round;
+      if (!round) return;
+
+      const card = round.card;
+      const step = round.step;
+      const adr = getAdrenalynRatings(card);
+      const fallbackPortrait = card.fallback_svg || FALLBACK_PLAYER_IMG;
+      const playerImg = card.imagen_jugador || fallbackPortrait;
+      const crestUrl = getTeamCrest(card.equipo);
+      const flagUrl = getCountryFlag(card.nacionalidad);
+
+      document.getElementById('mg-clue-step-badge').textContent = round.ended
+        ? 'Carta Revelada'
+        : `Pista ${step} / 5`;
+
+      const visualSlot = document.getElementById('mg-card-visual-slot');
+
+      if (round.ended) {
+        visualSlot.innerHTML = renderCardHTML(card, 'comun', { flippable: true });
+      } else {
+        const showFlag = step >= 2;
+        const showPos = step >= 4;
+        const showClub = step >= 5;
+
+        visualSlot.innerHTML = `
+          <div class="card-stage">
+            <div class="card-tilt-shell">
+              <div class="tcg-outer-frame" style="background: linear-gradient(145deg, #475569, #1e293b); --sec-glow: 0px;">
+                <div class="tcg-inner-surface" style="background: linear-gradient(165deg, #1e293b 0%, #0f172a 58%, #060a14 100%);">
+                  <svg viewBox="0 0 300 420" class="tcg-bevel-svg" preserveAspectRatio="none">
+                    <rect x="5" y="5" width="290" height="410" rx="18" fill="none" stroke="#94a3b8" stroke-width="1.3" opacity="0.5"/>
+                  </svg>
+
+                  <!-- Silueta del jugador (siempre presente) -->
+                  <div class="tcg-el" style="left:50%; top:50%; z-index:12; --el-z:12px; --el-scale:1.85;">
+                    <img src="${playerImg}" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${fallbackPortrait}'" alt="Silueta" style="width:48cqw; height:56cqw;" class="object-cover object-top rounded-t-[4cqw] portrait-fade-mask minigame-silhouette-img" />
+                  </div>
+
+                  <!-- Pista 4: Posición -->
+                  ${showPos ? `
+                    <div class="tcg-el" style="left:19%; top:18%; z-index:22; --el-z:20px; --el-scale:1.15;">
+                      <div style="background:rgba(15,23,42,0.9); border:1px solid rgba(52,211,153,0.5); color:#6ee7b7; font-size:3.5cqw; padding:0.7cqw 2cqw;" class="font-black uppercase rounded-[1.5cqw] shadow">${card.posicion}</div>
+                    </div>
+                  ` : ''}
+
+                  <!-- Pista 5: Club -->
+                  ${showClub ? `
+                    <div class="tcg-el" style="left:82%; top:16%; z-index:22; --el-z:20px; --el-scale:1.45;">
+                      <div style="background:rgba(15,23,42,0.85); border:1px solid rgba(255,255,255,0.25); padding:0.7cqw;" class="rounded-[2cqw]">
+                        <img src="${crestUrl}" referrerpolicy="no-referrer" onerror="this.src='${FALLBACK_CREST_IMG}'" alt="${card.equipo}" style="width:8.5cqw; height:8.5cqw;" class="object-contain" />
+                      </div>
+                    </div>
+                  ` : ''}
+
+                  <!-- Pista 2: Bandera -->
+                  ${showFlag ? `
+                    <div class="tcg-el" style="left:82%; top:28%; z-index:22; --el-z:20px; --el-scale:1.35;">
+                      <div style="background:rgba(15,23,42,0.85); border:1px solid rgba(255,255,255,0.25); padding:0.5cqw;" class="rounded-[1.5cqw]">
+                        <img src="${flagUrl}" referrerpolicy="no-referrer" onerror="this.src='${FALLBACK_FLAG_IMG}'" alt="${card.nacionalidad}" style="width:8.5cqw; height:5.6cqw;" class="object-cover rounded-[0.8cqw]" />
+                      </div>
+                    </div>
+                  ` : ''}
+
+                  <!-- Nombre oculto -->
+                  <div class="tcg-el" style="left:50%; top:82%; z-index:22; --el-z:18px; --el-scale:1.1;">
+                    <div style="background:rgba(7,11,20,0.88); border:1px solid rgba(255,255,255,0.16); font-size:3.8cqw; padding:0.7cqw 3.2cqw;" class="font-black uppercase tracking-widest text-slate-300 rounded-full">
+                      ¿QUIÉN ES? · COMÚN
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      const statMap = {
+        def: { label: adr.l1, val: adr.def },
+        con: { label: adr.l2, val: adr.con },
+        ata: { label: adr.l3, val: adr.ata }
+      };
+      const firstStatObj = statMap[round.randomFirstStat] || statMap.def;
+
+      const clueCards = [
+        {
+          stepReq: 0,
+          unlocked: true,
+          title: '1. Silueta (Inicial)',
+          content: `<span class="text-emerald-300 font-bold">Silueta visible en la carta</span>`
+        },
+        {
+          stepReq: 1,
+          unlocked: step >= 1 || round.ended,
+          title: '2. Puntuación Aleatoria',
+          content: (step >= 1 || round.ended)
+            ? `<span class="text-amber-300 font-black text-base tabular-nums">${firstStatObj.label}: ${firstStatObj.val}</span>`
+            : `<span class="text-slate-500">Bloqueada (1 de DEF / CON / ATA al azar)</span>`
+        },
+        {
+          stepReq: 2,
+          unlocked: step >= 2 || round.ended,
+          title: '3. Bandera',
+          content: (step >= 2 || round.ended)
+            ? `<span class="inline-flex items-center gap-2 font-bold text-white"><img src="${flagUrl}" referrerpolicy="no-referrer" onerror="this.src='${FALLBACK_FLAG_IMG}'" class="w-6 h-4 object-cover rounded border border-white/20" />${card.nacionalidad}</span>`
+            : `<span class="text-slate-500">Bloqueada</span>`
+        },
+        {
+          stepReq: 3,
+          unlocked: step >= 3 || round.ended,
+          title: `4. Resto de Stats + ${adr.lTotal}`,
+          content: (step >= 3 || round.ended)
+            ? `<div class="flex flex-wrap items-center gap-2 text-xs font-black tabular-nums">
+                <span class="px-2 py-0.5 rounded bg-white/10 text-slate-200">${adr.l1}: ${adr.def}</span>
+                <span class="px-2 py-0.5 rounded bg-white/10 text-slate-200">${adr.l2}: ${adr.con}</span>
+                <span class="px-2 py-0.5 rounded bg-white/10 text-slate-200">${adr.l3}: ${adr.ata}</span>
+                <span class="px-2.5 py-0.5 rounded bg-amber-400/20 text-amber-300 border border-amber-400/40">${adr.lTotal}: ${adr.pts}</span>
+              </div>`
+            : `<span class="text-slate-500">Bloqueada</span>`
+        },
+        {
+          stepReq: 4,
+          unlocked: step >= 4 || round.ended,
+          title: '5. Posición',
+          content: (step >= 4 || round.ended)
+            ? `<span class="font-black text-emerald-300 text-sm">${card.posicion}</span>`
+            : `<span class="text-slate-500">Bloqueada</span>`
+        },
+        {
+          stepReq: 5,
+          unlocked: step >= 5 || round.ended,
+          title: '6. Club',
+          content: (step >= 5 || round.ended)
+            ? `<span class="inline-flex items-center gap-2 font-bold text-white"><img src="${crestUrl}" referrerpolicy="no-referrer" onerror="this.src='${FALLBACK_CREST_IMG}'" class="w-5 h-5 object-contain" />${card.equipo}</span>`
+            : `<span class="text-slate-500">Bloqueada</span>`
+        }
+      ];
+
+      document.getElementById('mg-clues-board').innerHTML = clueCards.map(c => `
+        <div class="rounded-2xl p-3.5 border ${c.unlocked ? 'bg-slate-900/90 border-emerald-500/30' : 'bg-slate-950/60 border-white/5 opacity-65'} space-y-1">
+          <div class="flex items-center justify-between text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
+            <span>${c.title}</span>
+            <span>${c.unlocked ? svgIcon('check', 'w-3.5 h-3.5 text-emerald-400') : svgIcon('lock', 'w-3.5 h-3.5 text-slate-500')}</span>
+          </div>
+          <div>${c.content}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('btn-mg-next-clue').disabled = round.ended || step >= 5;
+      renderMinigameSuggestions();
+    }
+
+    function normalizePlayerGuess(str) {
+      return String(str || '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function renderMinigameSuggestions() {
+      const box = document.getElementById('mg-suggestions');
+      const round = state.minigame.round;
+      if (!box || !round || round.ended) {
+        if (box) box.innerHTML = '';
+        return;
+      }
+      const q = normalizePlayerGuess(document.getElementById('mg-guess-input')?.value || '');
+      if (!q || q.length < 2) {
+        box.innerHTML = '';
+        return;
+      }
+      const pool = getMinigamePool();
+      const matches = pool
+        .filter(c => normalizePlayerGuess(c.jugador).includes(q))
+        .slice(0, 6);
+
+      box.innerHTML = matches.map(m => `
+        <button type="button" onclick="selectMinigameSuggestion('${encodeURIComponent(m.jugador)}')"
+          class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 hover:bg-emerald-500 hover:text-slate-950 text-slate-200 border border-white/10 transition">
+          ${m.jugador}
+        </button>
+      `).join('');
+    }
+
+    function selectMinigameSuggestion(encodedName) {
+      const input = document.getElementById('mg-guess-input');
+      if (input) input.value = decodeURIComponent(encodedName);
+      submitMinigameGuess();
+    }
+
+    function revealNextMinigameClue() {
+      const round = state.minigame.round;
+      if (!round || round.ended) return;
+      if (round.step < 5) {
+        round.step += 1;
+        renderMinigameRound();
+        const labels = {
+          1: 'Pista desbloqueada: 1 puntuación aleatoria (DEF / CON / ATA).',
+          2: 'Pista desbloqueada: Bandera.',
+          3: 'Pista desbloqueada: Puntuaciones restantes + suma PTS.',
+          4: 'Pista desbloqueada: Posición.',
+          5: 'Pista desbloqueada: Club.'
+        };
+        document.getElementById('mg-feedback-msg').textContent = labels[round.step] || '';
+      }
+    }
+
+    function finishMinigameRound(won, reasonText = '') {
+      const round = state.minigame.round;
+      if (!round || round.ended) return;
+      round.ended = true;
+      round.solved = won;
+
+      document.getElementById('mg-guess-controls').classList.add('hidden');
+      document.getElementById('mg-round-result').classList.remove('hidden');
+
+      const currency = db.config.nombre_moneda || 'Monedas';
+      const resBox = document.getElementById('mg-result-text');
+
+      if (won) {
+        const reward = Math.max(25, 150 - round.step * 22);
+        state.coins += reward;
+        state.minigame.streak += 1;
+        state.minigame.wins += 1;
+        saveState();
+        updateHeaderStats();
+        SoundFX.playFlip(2);
+        resBox.innerHTML = `<span class="text-emerald-400">¡Correcto! Era <u>${round.card.jugador}</u> (Común). Ganaste +${reward} ${currency} (pistas usadas: ${round.step}/5).</span>`;
+      } else {
+        state.minigame.streak = 0;
+        saveState();
+        resBox.innerHTML = `<span class="text-rose-300">${reasonText || 'Ronda terminada.'} La carta común era <u>${round.card.jugador}</u> (${round.card.equipo}).</span>`;
+      }
+
+      renderMinigameRound();
+    }
+
+    function submitMinigameGuess() {
+      const round = state.minigame.round;
+      if (!round || round.ended) return;
+      const input = document.getElementById('mg-guess-input');
+      const rawGuess = (input?.value || '').trim();
+      if (!rawGuess) {
+        document.getElementById('mg-feedback-msg').textContent = 'Escribe el nombre de un jugador antes de adivinar.';
+        return;
+      }
+
+      const normGuess = normalizePlayerGuess(rawGuess);
+      const normTarget = normalizePlayerGuess(round.card.jugador);
+
+      if (normGuess === normTarget) {
+        finishMinigameRound(true);
+        return;
+      }
+
+      if (round.step < 5) {
+        round.step += 1;
+        renderMinigameRound();
+        document.getElementById('mg-feedback-msg').textContent = `No es "${rawGuess}". Se ha desbloqueado la siguiente pista (${round.step}/5).`;
+      } else {
+        finishMinigameRound(false, `Fallaste ("${rawGuess}") y ya no quedan más pistas.`);
+      }
+    }
+
+    function giveUpMinigameRound() {
+      finishMinigameRound(false, 'Te has rendido en esta ronda.');
+    }
+
+    /* ==========================================================================
+       13. WORKSHOP LAB (3D CARD, ADRENALYN TOGGLE & BACKSIDE INSPECTION)
+       ========================================================================== */
+    function populateWorkshopControls() {
       const pSel = document.getElementById('taller-player-select');
       const rSel = document.getElementById('taller-rarity-select');
       const sSel = document.getElementById('taller-section-select');
       if (!pSel || !rSel || !sSel) return;
 
       const curP = pSel.value;
-      pSel.innerHTML = db.cartas.map(c => `<option value="${c.id}">[${c.id}] ${c.jugador} (OVR ${c.media})</option>`).join('');
+      pSel.innerHTML = db.cartas.map(c => `<option value="${c.id}">${c.id} · ${c.jugador} (${c.equipo})</option>`).join('');
       if (db.cartas.some(c => c.id === curP)) pSel.value = curP;
 
       const curR = rSel.value;
       rSel.innerHTML = getOrderedRarities().map(r => `<option value="${r.id}">${r.tier}. ${r.name}</option>`).join('');
-      rSel.value = curR || 'eter';
+      if (db.rarities[curR]) rSel.value = curR;
 
-      const allSections = [...new Set([...Object.keys(db.sections), ...db.cartas.map(c => c.seccion).filter(Boolean)])];
+      const sectionNames = [...new Set([...db.cartas.map(c => c.seccion), ...Object.keys(db.sections)])].filter(Boolean);
       const curS = sSel.value;
-      sSel.innerHTML = allSections.map(s => `<option value="${s}">${s}</option>`).join('');
-      if (allSections.includes(curS)) sSel.value = curS;
+      sSel.innerHTML = sectionNames.map(s => `<option value="${s}">${s}</option>`).join('');
+      if (sectionNames.includes(curS)) sSel.value = curS;
     }
 
     function setAdrenalynMode(mode) {
       db.config.modo_atributos = mode;
-      updateModeButtons();
-      renderAllViews();
-      showToast(mode === 'adrenalyn' ? 'Sistema Adrenalyn (DEF · CON · ATA · PTS) activado.' : 'Sistema Clásico (OVR) activado.', 'info');
+      syncAdrenalynButtonsUI();
+      renderWorkshop();
+      if (!document.getElementById('cardInspectorModal').classList.contains('hidden')) {
+        renderInspectorModal();
+      }
+      if (state.albumViewMode === 'book') {
+        renderAlbum();
+      }
     }
 
-    function updateModeButtons() {
-      const adrBtn = document.getElementById('btn-mode-adrenalyn');
-      const stdBtn = document.getElementById('btn-mode-estandar');
-      if (!adrBtn || !stdBtn) return;
-      const activeAdr = isAdrenalynActive();
-      adrBtn.className = activeAdr
+    function syncAdrenalynButtonsUI() {
+      const adrActive = isAdrenalynActive();
+      const bAdr = document.getElementById('btn-mode-adrenalyn');
+      const bEst = document.getElementById('btn-mode-estandar');
+      if (!bAdr || !bEst) return;
+
+      bAdr.className = adrActive
         ? 'px-3.5 py-2 rounded-xl text-xs font-extrabold transition border inline-flex items-center gap-1.5 bg-amber-400 text-slate-950 border-amber-300 shadow'
         : 'px-3.5 py-2 rounded-xl text-xs font-extrabold transition border inline-flex items-center gap-1.5 bg-slate-900 text-slate-300 border-white/10 hover:bg-white/10';
-      stdBtn.className = !activeAdr
+      bEst.className = !adrActive
         ? 'px-3.5 py-2 rounded-xl text-xs font-extrabold transition border inline-flex items-center gap-1.5 bg-emerald-400 text-slate-950 border-emerald-300 shadow'
         : 'px-3.5 py-2 rounded-xl text-xs font-extrabold transition border inline-flex items-center gap-1.5 bg-slate-900 text-slate-300 border-white/10 hover:bg-white/10';
     }
 
     function toggleWorkshopFlip() {
       state.workshopFlipped = !state.workshopFlipped;
-      renderWorkshop();
-    }
-
-    function getSelectedWorkshopData() {
-      const cardId = document.getElementById('taller-player-select')?.value || db.cartas[0]?.id;
-      const rarityId = document.getElementById('taller-rarity-select')?.value || 'eter';
-      const sectionOverride = document.getElementById('taller-section-select')?.value || undefined;
-      const card = db.cartas.find(c => c.id === cardId) || db.cartas[0];
-      return { card, rarityId, sectionOverride };
+      const rot = document.querySelector('#taller-card-slot .card-rotator');
+      if (rot) rot.classList.toggle('is-flipped', state.workshopFlipped);
+      SoundFX.playFlip(getRarityMeta(document.getElementById('taller-rarity-select')?.value || 'comun').tier);
     }
 
     function openWorkshopInMuseum() {
-      const { card, rarityId } = getSelectedWorkshopData();
+      const cardId = document.getElementById('taller-player-select')?.value || db.cartas[0]?.id;
+      const rarityId = document.getElementById('taller-rarity-select')?.value || 'comun';
+      const card = db.cartas.find(c => c.id === cardId) || db.cartas[0];
       if (!card) return;
       openInspectorForCard(card, rarityId);
     }
 
     function renderWorkshop() {
-      updateModeButtons();
-      const { card, rarityId, sectionOverride } = getSelectedWorkshopData();
+      syncAdrenalynButtonsUI();
+      const cardId = document.getElementById('taller-player-select')?.value || db.cartas[0]?.id;
+      const rarityId = document.getElementById('taller-rarity-select')?.value || 'comun';
+      const sectionName = document.getElementById('taller-section-select')?.value || 'Base';
+
+      const card = db.cartas.find(c => c.id === cardId) || db.cartas[0];
       if (!card) return;
       const rarity = getRarityMeta(rarityId);
       const adr = getAdrenalynRatings(card);
 
-      const summaryBox = document.getElementById('taller-adrenalyn-summary');
-      if (summaryBox) {
-        summaryBox.innerHTML = `
-          <div class="flex items-center justify-between font-extrabold text-slate-300">
-            <span>Código: <span class="font-mono text-emerald-300">${card.id}</span></span>
-            <span>Media: <span class="text-white">${card.media}</span></span>
-          </div>
-          <div class="grid grid-cols-4 gap-1.5 pt-1 text-center">
-            <div class="bg-black/40 rounded-lg p-1.5 border border-white/10">
-              <span class="block text-[10px] text-slate-400">${adr.l1}</span>
-              <strong class="text-white text-sm">${adr.def}</strong>
-            </div>
-            <div class="bg-black/40 rounded-lg p-1.5 border border-white/10">
-              <span class="block text-[10px] text-slate-400">${adr.l2}</span>
-              <strong class="text-white text-sm">${adr.con}</strong>
-            </div>
-            <div class="bg-black/40 rounded-lg p-1.5 border border-white/10">
-              <span class="block text-[10px] text-slate-400">${adr.l3}</span>
-              <strong class="text-white text-sm">${adr.ata}</strong>
-            </div>
-            <div class="bg-amber-500/15 rounded-lg p-1.5 border border-amber-400/35">
-              <span class="block text-[10px] text-amber-300">${adr.lTotal}</span>
-              <strong class="text-amber-200 text-sm">${adr.pts}</strong>
-            </div>
-          </div>
-        `;
-      }
+      document.getElementById('taller-card-slot').innerHTML = renderCardHTML(card, rarity.id, {
+        sectionOverride: sectionName,
+        flipped: state.workshopFlipped,
+        flippable: true
+      });
 
-      const slot = document.getElementById('taller-card-slot');
-      if (slot) {
-        slot.innerHTML = renderCardHTML(card, rarityId, {
-          sectionOverride,
-          flipped: state.workshopFlipped,
-          flippable: true
-        });
-      }
+      const ped = document.getElementById('taller-pedestal');
+      if (ped) ped.style.setProperty('--pedestal-glow', `${rarity.glowC1}77`);
 
-      const pedestal = document.getElementById('taller-pedestal');
-      if (pedestal) {
-        pedestal.style.setProperty('--pedestal-glow', `${rarity.glowC1}77`);
-      }
+      document.getElementById('taller-adrenalyn-summary').innerHTML = `
+        <div class="flex items-center justify-between text-slate-300 font-bold">
+          <span>Código de Carta (Reverso):</span>
+          <span class="font-mono text-emerald-300">${card.id}</span>
+        </div>
+        <div class="grid grid-cols-4 gap-1.5 text-center pt-1">
+          <div class="bg-black/40 rounded-lg p-1.5 border border-white/10">
+            <span class="text-[10px] text-slate-400 block">${adr.l1}</span>
+            <strong class="text-sm text-white tabular-nums">${adr.def}</strong>
+          </div>
+          <div class="bg-black/40 rounded-lg p-1.5 border border-white/10">
+            <span class="text-[10px] text-slate-400 block">${adr.l2}</span>
+            <strong class="text-sm text-white tabular-nums">${adr.con}</strong>
+          </div>
+          <div class="bg-black/40 rounded-lg p-1.5 border border-white/10">
+            <span class="text-[10px] text-slate-400 block">${adr.l3}</span>
+            <strong class="text-sm text-white tabular-nums">${adr.ata}</strong>
+          </div>
+          <div class="bg-amber-500/15 rounded-lg p-1.5 border border-amber-400/35">
+            <span class="text-[10px] text-amber-300 block">${adr.lTotal}</span>
+            <strong class="text-sm text-amber-200 tabular-nums">${adr.pts}</strong>
+          </div>
+        </div>
+      `;
     }
 
     /* ==========================================================================
-       12. IMPORT JSON FROM EDITOR-CARTAS.HTML
+       14. EDITOR JSON IMPORT & EXPORT
        ========================================================================== */
     function openJsonModal() {
+      const payload = {
+        version: '3.0',
+        exportedAt: new Date().toISOString(),
+        sections: db.sections,
+        rarities: db.rarities
+      };
+      document.getElementById('json-editor-input').value = JSON.stringify(payload, null, 2);
       document.getElementById('modal-json-editor').classList.remove('hidden');
     }
 
@@ -3600,49 +4216,29 @@
 
     function applyImportedEditorJSON() {
       const raw = document.getElementById('json-editor-input').value.trim();
-      if (!raw) {
-        showToast('Pega primero el JSON exportado desde el Editor 3D.', 'error');
-        return;
-      }
-
+      if (!raw) return;
       try {
         const parsed = JSON.parse(raw);
-
         if (parsed.sections && typeof parsed.sections === 'object') {
-          Object.entries(parsed.sections).forEach(([secName, secObj]) => {
-            const derived = deriveSectionFromMaster(secName);
-            db.sections[secName] = {
-              ...derived,
-              ...secObj,
-              name: secName,
-              frontElements: Array.isArray(secObj.frontElements) && secObj.frontElements.length
-                ? secObj.frontElements
-                : derived.frontElements,
-              back: { ...derived.back, ...(secObj.back || {}) }
-            };
-          });
+          db.sections = { ...db.sections, ...parsed.sections };
         }
-
         if (parsed.rarities && typeof parsed.rarities === 'object') {
-          Object.entries(parsed.rarities).forEach(([rKey, rObj]) => {
-            const id = (rObj.id || rKey).toLowerCase();
-            if (db.rarities[id]) {
-              db.rarities[id] = { ...db.rarities[id], ...rObj, id };
+          Object.entries(parsed.rarities).forEach(([key, val]) => {
+            if (db.rarities[key]) {
+              db.rarities[key] = { ...db.rarities[key], ...val };
             }
           });
         }
-
         localStorage.setItem(CUSTOM_DESIGN_KEY, JSON.stringify({
           sections: db.sections,
           rarities: db.rarities
         }));
-
         closeJsonModal();
-        populateWorkshopSelectors();
+        populateWorkshopControls();
         renderAllViews();
-        showToast('Diseño 3D del Editor aplicado a todas las cartas.', 'success');
+        showToast('Diseño importado desde el Editor Visual 3D y aplicado.', 'success');
       } catch (err) {
-        showToast('JSON inválido. Verifica que esté bien formateado.', 'error');
+        showToast('JSON inválido: revisa la sintaxis antes de importar.', 'error');
       }
     }
 
@@ -3651,16 +4247,17 @@
       db.sections = JSON.parse(JSON.stringify(DEFAULT_SECTIONS_MAP));
       db.rarities = JSON.parse(JSON.stringify(DEFAULT_RARITIES_MAP));
       closeJsonModal();
-      populateWorkshopSelectors();
+      populateWorkshopControls();
       renderAllViews();
-      showToast('Restaurado el diseño maestro de 10 rarezas.', 'info');
+      showToast('Diseño restaurado a la plantilla maestra Base.', 'info');
     }
 
     /* ==========================================================================
-       13. GOOGLE SHEETS CONNECTOR (6 CORE TABS + 2 OPTIONAL DESIGN TABS)
+       15. GOOGLE SHEETS GVIZ / CSV CONNECTOR (6 CORE TABS + 2 DESIGN TABS)
        ========================================================================== */
     const CORE_SHEET_TABS = ['Config', 'Cartas', 'Equipos', 'Nacionalidades', 'Sobres', 'Objetivos'];
     const OPTIONAL_SHEET_TABS = ['Rarezas', 'Secciones'];
+    const ALL_SHEET_TABS = [...CORE_SHEET_TABS, ...OPTIONAL_SHEET_TABS];
 
     function extractSheetId(input) {
       if (!input) return '';
@@ -3669,217 +4266,100 @@
       return match ? match[1] : trimmed;
     }
 
-    function parseCSV(text) {
-      const rows = [];
-      let row = [];
-      let field = '';
+    function parseCSVLine(line) {
+      const result = [];
+      let current = '';
       let inQuotes = false;
-
-      for (let i = 0; i < text.length; i++) {
-        const c = text[i];
-        const next = text[i + 1];
-
-        if (inQuotes) {
-          if (c === '"' && next === '"') {
-            field += '"';
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQuotes && line[i + 1] === '"') {
+            current += '"';
             i++;
-          } else if (c === '"') {
-            inQuotes = false;
           } else {
-            field += c;
+            inQuotes = !inQuotes;
           }
+        } else if (ch === ',' && !inQuotes) {
+          result.push(current.trim());
+          current = '';
         } else {
-          if (c === '"') {
-            inQuotes = true;
-          } else if (c === ',') {
-            row.push(field.trim());
-            field = '';
-          } else if (c === '\r' && next === '\n') {
-            row.push(field.trim());
-            rows.push(row);
-            row = [];
-            field = '';
-            i++;
-          } else if (c === '\n' || c === '\r') {
-            row.push(field.trim());
-            rows.push(row);
-            row = [];
-            field = '';
-          } else {
-            field += c;
-          }
+          current += ch;
         }
       }
-      if (field.length > 0 || row.length > 0) {
-        row.push(field.trim());
-        rows.push(row);
-      }
-      if (rows.length < 2) return [];
+      result.push(current.trim());
+      return result;
+    }
 
-      const headers = rows[0].map(h => h.toLowerCase().replace(/\s+/g, '_'));
-      return rows.slice(1)
-        .filter(r => r.some(cell => cell !== ''))
-        .map(r => {
-          const obj = {};
-          headers.forEach((h, idx) => {
-            if (h) obj[h] = r[idx] !== undefined ? r[idx] : '';
-          });
-          return obj;
+    function parseCSVToRows(csvText) {
+      const lines = csvText.split(/\r?\n/).filter(l => l.trim().length > 0);
+      if (lines.length < 2) return [];
+      const headers = parseCSVLine(lines[0]).map(h => h.toLowerCase().replace(/\s+/g, '_'));
+      const rows = [];
+      for (let i = 1; i < lines.length; i++) {
+        const vals = parseCSVLine(lines[i]);
+        if (vals.every(v => v === '')) continue;
+        const obj = {};
+        headers.forEach((h, idx) => {
+          obj[h] = vals[idx] !== undefined ? vals[idx] : '';
         });
-    }
-
-    function normalizeSheetKey(str) {
-      return String(str || '')
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .toLowerCase()
-        .replace(/\s+/g, '_')
-        .trim();
-    }
-
-    function parseFlexibleWeightNumber(rawVal) {
-      if (rawVal === undefined || rawVal === null) return null;
-      const cleaned = String(rawVal)
-        .replace(/%/g, '')
-        .replace(/\s+/g, '')
-        .replace(',', '.')
-        .trim();
-      if (!cleaned) return null;
-      const num = Number(cleaned);
-      return Number.isFinite(num) && num >= 0 ? num : null;
-    }
-
-    /**
-     * Extrae un número de una fila normalizada buscando entre distintos alias de columna.
-     * Tolera comas decimales, espacios o texto acompañante y conserva el valor 0 legítimo.
-     */
-    function parseSheetStatValue(normalizedRow, aliases = []) {
-      for (const alias of aliases) {
-        if (!Object.prototype.hasOwnProperty.call(normalizedRow, alias)) continue;
-        const rawVal = normalizedRow[alias];
-        if (rawVal === undefined || rawVal === null) continue;
-        const strVal = String(rawVal).trim();
-        if (!strVal) continue;
-
-        const directNum = Number(strVal.replace(',', '.'));
-        if (Number.isFinite(directNum)) return directNum;
-
-        const match = strVal.match(/-?\d+(?:[.,]\d+)?/);
-        if (match) {
-          const extracted = Number(match[0].replace(',', '.'));
-          if (Number.isFinite(extracted)) return extracted;
-        }
+        rows.push(obj);
       }
-      return null;
+      return rows;
     }
 
-    function parsePackRarityWeights(rawRow) {
-      const defaultWeights = [45, 24, 14, 7, 4.5, 2.5, 1.5, 0.8, 0.5, 0.2];
-      const normalizedRow = {};
-      Object.entries(rawRow || {}).forEach(([k, v]) => {
-        normalizedRow[normalizeSheetKey(k)] = v;
-      });
+    function fetchSheetTabCSV(sheetId, tabName) {
+      return new Promise((resolve, reject) => {
+        const cbName = `__gs_cb_${tabName}_${Date.now()}_${Math.floor(Math.random() * 9999)}`;
+        const script = document.createElement('script');
+        const timeout = setTimeout(() => {
+          cleanup();
+          reject(new Error(`Timeout en "${tabName}"`));
+        }, 7000);
 
-      const rarityKeys = [
-        ['p_comun', 'prob_comun', 'comun'],
-        ['p_plata', 'prob_plata', 'plata'],
-        ['p_oro', 'prob_oro', 'oro'],
-        ['p_zafiro', 'prob_zafiro', 'zafiro'],
-        ['p_esmeralda', 'prob_esmeralda', 'esmeralda'],
-        ['p_rubi', 'prob_rubi', 'rubi'],
-        ['p_diamante', 'prob_diamante', 'diamante'],
-        ['p_obsidiana', 'prob_obsidiana', 'obsidiana'],
-        ['p_opalo', 'prob_opalo', 'opalo'],
-        ['p_eter', 'prob_eter', 'eter']
-      ];
+        function cleanup() {
+          clearTimeout(timeout);
+          delete window[cbName];
+          if (script.parentNode) script.parentNode.removeChild(script);
+        }
 
-      let foundIndividualColumns = false;
-      const individualWeights = rarityKeys.map((aliases, idx) => {
-        for (const alias of aliases) {
-          if (Object.prototype.hasOwnProperty.call(normalizedRow, alias)) {
-            const parsed = parseFlexibleWeightNumber(normalizedRow[alias]);
-            if (parsed !== null) {
-              foundIndividualColumns = true;
-              return parsed;
+        window[cbName] = (resp) => {
+          cleanup();
+          if (!resp || resp.status === 'error') {
+            reject(new Error(resp?.errors?.[0]?.detailed_message || `Error en pestaña "${tabName}"`));
+            return;
+          }
+          const cols = (resp.table?.cols || []).map(c => (c.label || c.id || '').toLowerCase().replace(/\s+/g, '_'));
+          const rawRows = resp.table?.rows || [];
+          const parsedRows = rawRows.map(r => {
+            const obj = {};
+            (r.c || []).forEach((cell, idx) => {
+              const key = cols[idx] || `col_${idx}`;
+              obj[key] = cell && cell.v !== null && cell.v !== undefined ? String(cell.v) : '';
+            });
+            return obj;
+          }).filter(o => Object.values(o).some(v => v !== ''));
+          resolve({ mode: 'gviz', rows: parsedRows });
+        };
+
+        script.src = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(sheetId)}/gviz/tq?sheet=${encodeURIComponent(tabName)}&tqx=responseHandler:${cbName}`;
+        script.onerror = async () => {
+          cleanup();
+          try {
+            const csvUrl = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(sheetId)}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(tabName)}`;
+            const res = await fetch(csvUrl);
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const text = await res.text();
+            if (text.trim().startsWith('<!DOCTYPE') || text.includes('<html')) {
+              throw new Error('Documento no público o archivo .XLSX no convertido');
             }
+            resolve({ mode: 'csv', rows: parseCSVToRows(text) });
+          } catch (err) {
+            reject(err);
           }
-        }
-        return defaultWeights[idx];
+        };
+
+        document.body.appendChild(script);
       });
-
-      let chosenWeights = null;
-      if (foundIndividualColumns) {
-        chosenWeights = individualWeights;
-      } else if (normalizedRow.pesos_rareza) {
-        const rawStr = String(normalizedRow.pesos_rareza).trim();
-        const parts = rawStr.includes(';')
-          ? rawStr.split(';')
-          : rawStr.split(',').map(s => s.trim());
-
-        if (parts.length === 10) {
-          const parsedList = parts.map(p => parseFlexibleWeightNumber(p));
-          if (parsedList.every(v => v !== null)) {
-            chosenWeights = parsedList;
-          }
-        }
-      }
-
-      if (!chosenWeights) return defaultWeights;
-
-      const total = chosenWeights.reduce((acc, val) => acc + val, 0);
-      if (total <= 0) return defaultWeights;
-
-      // Soporta escalas en tanto por uno (0.45, 0.24...) convirtiéndolas a 0-100
-      if (total > 0 && total <= 1.05) {
-        return chosenWeights.map(w => Number((w * 100).toFixed(4)));
-      }
-      return chosenWeights;
-    }
-
-    async function fetchSheetTabCSV(sheetId, tabName) {
-      const url = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(sheetId)}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(tabName)}&_cb=${Date.now()}`;
-      const res = await fetch(url);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const csvText = await res.text();
-      if (csvText.trim().startsWith('<!DOCTYPE') || csvText.includes('google-signin')) {
-        throw new Error('Acceso restringido o pestaña inexistente');
-      }
-      return parseCSV(csvText);
-    }
-
-    function openSheetModal() {
-      document.getElementById('input-sheet-id').value = state.sheetId || '';
-      renderSheetDiagnostics();
-      document.getElementById('modal-sheets').classList.remove('hidden');
-    }
-
-    function closeSheetModal() {
-      document.getElementById('modal-sheets').classList.add('hidden');
-    }
-
-    function renderSheetDiagnostics() {
-      const container = document.getElementById('sheet-tabs-diagnostics');
-      const allTabs = [...CORE_SHEET_TABS, ...OPTIONAL_SHEET_TABS];
-      container.innerHTML = allTabs.map(tab => {
-        const isOpt = OPTIONAL_SHEET_TABS.includes(tab);
-        const diag = state.tabDiagnostics[tab];
-        let badge = isOpt
-          ? `<span class="text-slate-500">Opcional</span>`
-          : `<span class="text-slate-400">Pendiente</span>`;
-
-        if (diag) {
-          badge = diag.ok
-            ? `<span class="text-emerald-400 font-bold">${diag.count} filas</span>`
-            : `<span class="${isOpt ? 'text-slate-400' : 'text-rose-400'} font-semibold">${isOpt ? 'Opcional' : 'Error'}</span>`;
-        }
-
-        return `
-          <div class="bg-slate-900/90 border border-white/10 rounded-xl px-3 py-2 flex items-center justify-between">
-            <span class="font-semibold text-slate-200">${tab}</span>
-            ${badge}
-          </div>
-        `;
-      }).join('');
     }
 
     async function connectGoogleSheet() {
@@ -3894,182 +4374,166 @@
       btn.disabled = true;
       btn.textContent = 'Sincronizando...';
       state.tabDiagnostics = {};
+      renderSheetDiagnostics();
 
-      const nextDb = JSON.parse(JSON.stringify(DEMO_DATABASE));
-      let coreSuccessCount = 0;
-
-      for (const tab of CORE_SHEET_TABS) {
+      const results = {};
+      for (const tab of ALL_SHEET_TABS) {
         try {
-          const rows = await fetchSheetTabCSV(sheetId, tab);
-          state.tabDiagnostics[tab] = { ok: true, count: rows.length };
-          coreSuccessCount++;
-
-          if (tab === 'Config' && rows.length > 0) {
-            rows.forEach(r => {
-              const key = (r.clave || r.config || r.key || '').toLowerCase().trim();
-              const val = r.valor ?? r.value ?? '';
-              if (key) nextDb.config[key] = val;
-            });
-            if (rows[0].titulo_juego) {
-              Object.assign(nextDb.config, rows[0]);
-            }
-          }
-
-          if (tab === 'Equipos' && rows.length > 0) {
-            nextDb.equipos = rows
-              .filter(r => r.equipo || r.nombre)
-              .map(r => ({
-                equipo: r.equipo || r.nombre,
-                liga: r.liga || 'Liga Oficial',
-                escudo_url: r.escudo_url || r.escudo || FALLBACK_CREST_IMG
-              }));
-          }
-
-          if (tab === 'Nacionalidades' && rows.length > 0) {
-            nextDb.nacionalidades = rows
-              .filter(r => r.nacionalidad || r.pais || r.nombre)
-              .map(r => ({
-                nacionalidad: r.nacionalidad || r.pais || r.nombre,
-                bandera_url: r.bandera_url || r.bandera || FALLBACK_FLAG_IMG
-              }));
-          }
-
-          if (tab === 'Cartas' && rows.length > 0) {
-            nextDb.cartas = rows
-              .filter(r => r.jugador || r.nombre)
-              .map((r, i) => {
-                // Normaliza claves de la fila para aceptar mayúsculas, tildes y variaciones de encabezado
-                const normRow = {};
-                Object.entries(r).forEach(([k, v]) => {
-                  const cleanKey = normalizeSheetKey(k);
-                  if (cleanKey && !Object.prototype.hasOwnProperty.call(normRow, cleanKey)) {
-                    normRow[cleanKey] = v;
-                  }
-                });
-
-                const parsedDef = parseSheetStatValue(normRow, ['def', 'defensa_pts', 'defensa', 'def_pts']);
-                const parsedCon = parseSheetStatValue(normRow, ['con', 'control_pts', 'control', 'con_pts']);
-                const parsedAta = parseSheetStatValue(normRow, ['ata', 'ataque_pts', 'ataque', 'ata_pts']);
-                const parsedPts = parseSheetStatValue(normRow, ['pts', 'puntos_totales', 'puntos', 'total_pts', 'puntuacion']);
-
-                const def = parsedDef !== null ? parsedDef : 70;
-                const con = parsedCon !== null ? parsedCon : 75;
-                const ata = parsedAta !== null ? parsedAta : 75;
-                // Calcula PTS desde DEF + CON + ATA únicamente cuando no existe valor explícito de PTS
-                const pts = parsedPts !== null ? parsedPts : (def + con + ata);
-
-                const mediaVal = parseSheetStatValue(normRow, ['media', 'ovr', 'valoracion', 'rating']);
-
-                return {
-                  id: normRow.id || normRow.codigo || `SH-${String(i + 1).padStart(3, '0')}`,
-                  jugador: normRow.jugador || normRow.nombre,
-                  seccion: normRow.seccion || 'Base',
-                  posicion: String(normRow.posicion || normRow.pos || 'MED').toUpperCase(),
-                  dorsal: Number(parseSheetStatValue(normRow, ['dorsal', 'numero', 'num']) ?? 10),
-                  equipo: normRow.equipo || normRow.club || 'Club Oficial',
-                  liga: normRow.liga || 'Liga Oficial',
-                  nacionalidad: normRow.nacionalidad || normRow.pais || 'España',
-                  media: mediaVal !== null ? mediaVal : 85,
-                  defensa: def,
-                  control: con,
-                  ataque: ata,
-                  puntos: pts,
-                  imagen_jugador: normRow.imagen_jugador || normRow.imagen || normRow.foto || FALLBACK_PLAYER_IMG,
-                  fallback_svg: createPlayerPortraitSVG('#10b981', '#065f46', '#e0ac69', '#1e293b')
-                };
-              });
-          }
-
-          if (tab === 'Sobres' && rows.length > 0) {
-            nextDb.sobres = rows
-              .filter(r => r.nombre || r.id)
-              .map((r, i) => {
-                const weights = parsePackRarityWeights(r);
-                return {
-                  id: r.id || `PACK-${String(i + 1).padStart(2, '0')}`,
-                  nombre: r.nombre || `Sobre ${i + 1}`,
-                  descripcion: r.descripcion || 'Sobre oficial sincronizado desde Google Sheets.',
-                  precio: Number(parseFlexibleWeightNumber(r.precio) ?? 250),
-                  cantidad_cartas: Number(parseFlexibleWeightNumber(r.cantidad_cartas ?? r.cartas) ?? 4),
-                  color_sobre: r.color_sobre || '#10b981',
-                  filtro_seccion: r.filtro_seccion || 'TODAS',
-                  pesos_rareza: weights
-                };
-              });
-          }
-
-          if (tab === 'Objetivos' && rows.length > 0) {
-            nextDb.objetivos = rows
-              .filter(r => r.titulo || r.id)
-              .map((r, i) => ({
-                id: r.id || `OBJ-${String(i + 1).padStart(2, '0')}`,
-                titulo: r.titulo || `Objetivo ${i + 1}`,
-                descripcion: r.descripcion || '',
-                tipo: r.tipo || 'total_cartas',
-                objetivo_valor: r.objetivo_valor || '',
-                cantidad_requerida: Number(r.cantidad_requerida || 1),
-                recompensa_monedas: Number(r.recompensa_monedas || 500)
-              }));
-          }
+          const data = await fetchSheetTabCSV(sheetId, tab);
+          results[tab] = data.rows;
+          state.tabDiagnostics[tab] = { ok: true, count: data.rows.length };
         } catch (err) {
-          state.tabDiagnostics[tab] = { ok: false, count: 0 };
+          const isOptional = OPTIONAL_SHEET_TABS.includes(tab);
+          state.tabDiagnostics[tab] = { ok: false, error: err.message, optional: isOptional };
         }
-      }
-
-      for (const optTab of OPTIONAL_SHEET_TABS) {
-        try {
-          const rows = await fetchSheetTabCSV(sheetId, optTab);
-          state.tabDiagnostics[optTab] = { ok: true, count: rows.length };
-          if (optTab === 'Rarezas' && rows.length > 0) {
-            rows.forEach(r => {
-              const id = (r.id || r.rareza || '').toLowerCase().trim();
-              if (id && nextDb.rarities[id]) {
-                if (r.nombre) nextDb.rarities[id].name = r.nombre;
-                if (r.probabilidad !== undefined && r.probabilidad !== '') nextDb.rarities[id].prob = Number(r.probabilidad);
-                if (r.multiplicador_venta !== undefined && r.multiplicador_venta !== '') nextDb.rarities[id].mult = Number(r.multiplicador_venta);
-                if (r.color_primario || r.glow_c1) nextDb.rarities[id].glowC1 = r.color_primario || r.glow_c1;
-                if (r.color_secundario || r.glow_c2) nextDb.rarities[id].glowC2 = r.color_secundario || r.glow_c2;
-              }
-            });
-          }
-          if (optTab === 'Secciones' && rows.length > 0) {
-            rows.forEach(r => {
-              const secName = (r.seccion || r.nombre || '').trim();
-              if (!secName) return;
-              const accent = r.color_acento || r.color_primario || '';
-              const derived = deriveSectionFromMaster(secName, accent);
-              if (r.color_primario) derived.gradC1 = r.color_primario;
-              if (r.color_secundario) derived.gradC2 = r.color_secundario;
-              if (r.color_borde) derived.frameC1 = r.color_borde;
-              nextDb.sections[secName] = derived;
-            });
-          }
-        } catch (err) {
-          state.tabDiagnostics[optTab] = { ok: false, count: 0 };
-        }
+        renderSheetDiagnostics();
       }
 
       btn.disabled = false;
       btn.textContent = 'Sincronizar Ahora';
-      renderSheetDiagnostics();
 
-      if (coreSuccessCount === 0) {
-        showToast('No se pudo leer el Google Sheet. Revisa que sea público y de tipo Google Sheets.', 'error');
+      const coreOkCount = CORE_SHEET_TABS.filter(t => state.tabDiagnostics[t]?.ok).length;
+      if (coreOkCount === 0) {
+        showToast('No se pudo leer el Sheet. Verifica que sea Google Sheets nativo y público.', 'error');
         return;
       }
 
-      db = nextDb;
+      applySheetDataToDatabase(results);
       state.sheetId = sheetId;
-      applyThemeConfig();
-      populateAlbumFilters();
-      populateWorkshopSelectors();
       saveState();
+      applyThemeConfig();
+      updateHeaderStats();
+      populateAlbumFilters();
+      populateWorkshopControls();
       renderAllViews();
-      showToast(`Sincronizado (${coreSuccessCount}/6 pestañas principales cargadas).`, 'success');
+      showToast(`Sincronizadas ${coreOkCount}/${CORE_SHEET_TABS.length} pestañas principales.`, 'success');
     }
 
-    function useDemoDataset() {
-      db = JSON.parse(JSON.stringify(DEMO_DATABASE));
+    function applySheetDataToDatabase(results) {
+      const nextDb = JSON.parse(JSON.stringify(DEMO_DATABASE));
+
+      if (results.Config && results.Config.length > 0) {
+        results.Config.forEach(row => {
+          const k = (row.clave || row.key || row.parametro || '').trim().toLowerCase();
+          const v = (row.valor || row.value || '').trim();
+          if (k && v !== '') nextDb.config[k] = v;
+        });
+      }
+
+      if (results.Equipos && results.Equipos.length > 0) {
+        nextDb.equipos = results.Equipos.map(r => ({
+          equipo: r.equipo || r.nombre || '',
+          liga: r.liga || 'Liga Oficial',
+          escudo_url: r.escudo_url || r.escudo || createCrestSVG('#1e293b', '#f8fafc', (r.equipo || 'FC').slice(0, 2).toUpperCase())
+        })).filter(e => e.equipo);
+      }
+
+      if (results.Nacionalidades && results.Nacionalidades.length > 0) {
+        nextDb.nacionalidades = results.Nacionalidades.map(r => ({
+          nacionalidad: r.nacionalidad || r.pais || r.nombre || '',
+          bandera_url: r.bandera_url || r.bandera || FALLBACK_FLAG_IMG
+        })).filter(n => n.nacionalidad);
+      }
+
+      if (results.Cartas && results.Cartas.length > 0) {
+        nextDb.cartas = results.Cartas.map((r, idx) => {
+          const equipo = r.equipo || r.club || 'Club Oficial';
+          const eqObj = nextDb.equipos.find(e => e.equipo.toLowerCase() === equipo.toLowerCase());
+          const defVal = Number(r.defensa ?? r.def ?? r.ritmo ?? r.rit ?? 75);
+          const conVal = Number(r.control ?? r.con ?? r.pase ?? r.pas ?? r.regate ?? r.reg ?? 78);
+          const ataVal = Number(r.ataque ?? r.ata ?? r.tiro ?? r.tir ?? 77);
+          const ptsVal = (r.puntos !== undefined && r.puntos !== '' && !isNaN(Number(r.puntos)))
+            ? Number(r.puntos)
+            : (defVal + conVal + ataVal);
+          return {
+            id: r.id || r.codigo || `CRD-${String(idx + 1).padStart(3, '0')}`,
+            jugador: r.jugador || r.nombre || `Jugador ${idx + 1}`,
+            seccion: r.seccion || 'Base',
+            posicion: r.posicion || r.pos || 'MED',
+            dorsal: Number(r.dorsal || r.numero || ((idx % 25) + 1)),
+            equipo,
+            liga: r.liga || eqObj?.liga || 'Liga Oficial',
+            nacionalidad: r.nacionalidad || r.pais || 'España',
+            media: Number(r.media || r.ovr || 85),
+            defensa: defVal,
+            control: conVal,
+            ataque: ataVal,
+            puntos: ptsVal,
+            imagen_jugador: r.imagen_jugador || r.imagen || r.foto || createPlayerPortraitSVG('#10b981', '#065f46', '#e0ac69', '#1e293b'),
+            fallback_svg: createPlayerPortraitSVG('#10b981', '#065f46', '#e0ac69', '#1e293b')
+          };
+        });
+      }
+
+      if (results.Sobres && results.Sobres.length > 0) {
+        nextDb.sobres = results.Sobres.map((r, idx) => {
+          let weights = [45, 24, 14, 7, 4.5, 2.5, 1.5, 0.8, 0.5, 0.2];
+          if (r.pesos_rareza) {
+            const parts = String(r.pesos_rareza).split(/[;,|]/).map(n => parseFloat(n.trim())).filter(n => !isNaN(n));
+            if (parts.length > 0) {
+              while (parts.length < 10) parts.push(0);
+              weights = parts.slice(0, 10);
+            }
+          }
+          return {
+            id: r.id || `PACK-${idx + 1}`,
+            nombre: r.nombre || `Sobre ${idx + 1}`,
+            descripcion: r.descripcion || 'Sobre oficial sincronizado desde Google Sheets.',
+            precio: Number(r.precio || 200),
+            cantidad_cartas: Math.max(1, Math.min(8, Number(r.cantidad_cartas || r.cartas || 5))),
+            color_sobre: r.color_sobre || r.color || '#10b981',
+            filtro_seccion: r.filtro_seccion || r.seccion || 'TODAS',
+            pesos_rareza: weights
+          };
+        });
+      }
+
+      if (results.Objetivos && results.Objetivos.length > 0) {
+        nextDb.objetivos = results.Objetivos.map((r, idx) => ({
+          id: r.id || `OBJ-${idx + 1}`,
+          titulo: r.titulo || r.nombre || `Objetivo ${idx + 1}`,
+          descripcion: r.descripcion || '',
+          tipo: r.tipo || 'total_cartas',
+          objetivo_valor: r.objetivo_valor || r.valor || '',
+          cantidad_requerida: Math.max(1, Number(r.cantidad_requerida || r.cantidad || 1)),
+          recompensa_monedas: Number(r.recompensa_monedas || r.recompensa || 300)
+        }));
+      }
+
+      if (results.Secciones && results.Secciones.length > 0) {
+        results.Secciones.forEach(r => {
+          const secName = (r.seccion || r.nombre || '').trim();
+          if (!secName) return;
+          const accent = (r.color_acento || r.color || '').trim();
+          nextDb.sections[secName] = deriveSectionFromMaster(secName, accent);
+        });
+      }
+
+      const uniqueSectionsFromCards = [...new Set(nextDb.cartas.map(c => c.seccion).filter(Boolean))];
+      uniqueSectionsFromCards.forEach(secName => {
+        const exists = Object.keys(nextDb.sections).some(k => k.toLowerCase() === secName.toLowerCase());
+        if (!exists) {
+          nextDb.sections[secName] = deriveSectionFromMaster(secName);
+        }
+      });
+
+      if (results.Rarezas && results.Rarezas.length > 0) {
+        results.Rarezas.forEach(r => {
+          const key = (r.id || r.rareza || r.nombre || '').trim().toLowerCase();
+          if (!key || !nextDb.rarities[key]) return;
+          if (r.probabilidad !== undefined && r.probabilidad !== '' && !isNaN(Number(r.probabilidad))) {
+            nextDb.rarities[key].prob = Number(r.probabilidad);
+          }
+          if (r.multiplicador !== undefined && r.multiplicador !== '' && !isNaN(Number(r.multiplicador))) {
+            nextDb.rarities[key].mult = Number(r.multiplicador);
+          }
+          if (r.color_glow || r.glow_c1) nextDb.rarities[key].glowC1 = r.color_glow || r.glow_c1;
+          if (r.glow_c2) nextDb.rarities[key].glowC2 = r.glow_c2;
+        });
+      }
+
+      db = nextDb;
+
       try {
         const customRaw = localStorage.getItem(CUSTOM_DESIGN_KEY);
         if (customRaw) {
@@ -4082,61 +4546,78 @@
           }
         }
       } catch (e) {}
+    }
 
+    function useDemoDataset() {
       state.sheetId = '';
       state.tabDiagnostics = {};
-      applyThemeConfig();
-      populateAlbumFilters();
-      populateWorkshopSelectors();
+      db = JSON.parse(JSON.stringify(DEMO_DATABASE));
       saveState();
-      renderAllViews();
+      applyThemeConfig();
+      updateHeaderStats();
+      populateAlbumFilters();
+      populateWorkshopControls();
       renderSheetDiagnostics();
-      showToast('Datos demo cargados (24 jugadores, 10 rarezas).', 'info');
+      renderAllViews();
+      showToast('Modo Demo activado con 24 jugadores y 10 rarezas.', 'info');
+    }
+
+    function renderSheetDiagnostics() {
+      const container = document.getElementById('sheet-tabs-diagnostics');
+      if (!container) return;
+      container.innerHTML = ALL_SHEET_TABS.map(tab => {
+        const diag = state.tabDiagnostics[tab];
+        const isOpt = OPTIONAL_SHEET_TABS.includes(tab);
+        if (!diag) {
+          return `<div class="bg-slate-900/70 border border-white/5 rounded-xl p-2.5 flex items-center justify-between"><span class="font-semibold text-slate-300">${tab}</span><span class="text-slate-500">${isOpt ? 'Opcional' : 'Pendiente'}</span></div>`;
+        }
+        if (diag.ok) {
+          return `<div class="bg-emerald-950/50 border border-emerald-500/30 rounded-xl p-2.5 flex items-center justify-between"><span class="font-semibold text-emerald-300">${tab}</span><span class="text-emerald-400 font-bold">${diag.count} filas</span></div>`;
+        }
+        return `<div class="bg-slate-900/70 border ${isOpt ? 'border-white/10' : 'border-amber-500/30'} rounded-xl p-2.5 flex items-center justify-between"><span class="font-semibold text-slate-300">${tab}</span><span class="${isOpt ? 'text-slate-400' : 'text-amber-300'} text-[11px]">${isOpt ? 'Por defecto' : 'Revisar'}</span></div>`;
+      }).join('');
+    }
+
+    function openSheetModal() {
+      document.getElementById('input-sheet-id').value = state.sheetId || '';
+      renderSheetDiagnostics();
+      document.getElementById('modal-sheets').classList.remove('hidden');
+    }
+
+    function closeSheetModal() {
+      document.getElementById('modal-sheets').classList.add('hidden');
     }
 
     function resetPlayerProgress() {
+      if (!confirm('¿Seguro que quieres borrar tus cartas, monedas y objetivos completados?')) return;
       localStorage.removeItem(STORAGE_KEY);
+      state.coins = Number(db.config.monedas_iniciales) || 2500;
       state.inventory = {};
       state.packsOpened = 0;
       state.claimedQuests = {};
-      state.coins = Number(db.config.monedas_iniciales) || 2500;
+      state.albumBookPage = 0;
+      state.minigame.streak = 0;
+      state.minigame.wins = 0;
       saveState();
+      updateHeaderStats();
       renderAllViews();
-      showToast('Tu progreso local se ha reiniciado.', 'info');
+      showToast('Progreso local reiniciado.', 'info');
     }
 
     /* ==========================================================================
-       14. NAVIGATION, THEME & UI HELPERS
+       16. UI NAVIGATION, THEME & INITIALIZATION
        ========================================================================== */
     function applyThemeConfig() {
-      const cfg = db.config || {};
-      const root = document.documentElement;
-      if (cfg.color_primario) root.style.setProperty('--primary', cfg.color_primario);
-      if (cfg.color_secundario) root.style.setProperty('--secondary', cfg.color_secundario);
-      if (cfg.color_fondo) {
-        root.style.setProperty('--bg-dark', cfg.color_fondo);
-        document.body.style.backgroundColor = cfg.color_fondo;
-      }
+      const cfg = db.config;
+      document.documentElement.style.setProperty('--primary', cfg.color_primario || '#10b981');
+      document.documentElement.style.setProperty('--secondary', cfg.color_secundario || '#f59e0b');
+      document.documentElement.style.setProperty('--bg-dark', cfg.color_fondo || '#090d16');
 
-      if (cfg.titulo_juego) {
-        document.getElementById('ui-game-title').textContent = cfg.titulo_juego;
-        document.title = `${cfg.titulo_juego} — Colección Oficial`;
-      }
-      if (cfg.subtitulo_juego) {
-        document.getElementById('ui-game-subtitle').textContent = cfg.subtitulo_juego;
-      }
+      document.title = `${cfg.titulo_juego || 'FUTBOL TCG STUDIO'} — Colección Oficial`;
+      document.getElementById('ui-game-title').textContent = cfg.titulo_juego || 'FUTBOL TCG STUDIO';
+      document.getElementById('ui-game-subtitle').textContent = cfg.subtitulo_juego || 'Colección Oficial · 10 Rarezas Ópticas';
       document.getElementById('ui-currency-name').textContent = cfg.nombre_moneda || 'Monedas';
-      document.getElementById('ui-trade-req').textContent = db.config.repetidas_para_intercambio || 3;
-
-      const dot = document.getElementById('sheet-status-dot');
-      const label = document.getElementById('sheet-status-label');
-      if (state.sheetId) {
-        dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
-        label.textContent = 'Sheets Conectado';
-      } else {
-        dot.className = 'w-2 h-2 rounded-full bg-amber-400';
-        label.textContent = 'Modo Demo';
-      }
+      document.getElementById('ui-trade-req').textContent = Math.max(2, Number(cfg.repetidas_para_intercambio) || 3);
     }
 
     function updateHeaderStats() {
@@ -4154,32 +4635,26 @@
       document.getElementById('badge-album-count').textContent = `${ownedUniquePlayers}/${db.cartas.length}`;
       document.getElementById('badge-dupes-count').textContent = totalDupes;
 
-      const claimableCount = buildAllQuests().filter(q => q.completed && !q.claimed).length;
-      const qBadge = document.getElementById('badge-quests-ready');
-      if (claimableCount > 0) {
-        qBadge.textContent = claimableCount;
-        qBadge.classList.remove('hidden');
+      const dot = document.getElementById('sheet-status-dot');
+      const label = document.getElementById('sheet-status-label');
+      if (state.sheetId) {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+        label.textContent = 'Sheets Conectado';
       } else {
-        qBadge.classList.add('hidden');
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        label.textContent = 'Modo Demo';
       }
     }
 
-    function addBonusCoins(amount) {
-      state.coins += amount;
-      saveState();
-      updateHeaderStats();
-      showToast(`+${amount} ${db.config.nombre_moneda || 'Monedas'} añadidas.`, 'success');
-    }
-
     function switchTab(tabName) {
-      const tabs = ['album', 'tienda', 'intercambio', 'objetivos', 'taller'];
+      const tabs = ['album', 'tienda', 'intercambio', 'objetivos', 'minijuego', 'taller'];
       tabs.forEach(t => {
         document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tabName);
         const btn = document.getElementById(`tab-btn-${t}`);
         if (t === tabName) {
-          btn.className = 'nav-tab flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition bg-emerald-500 text-slate-950 shadow-md shadow-emerald-500/20';
+          btn.className = 'nav-tab flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition bg-gradient-to-r from-emerald-500/25 to-amber-500/20 text-white border border-emerald-400/40 shadow-sm';
         } else {
-          btn.className = 'nav-tab flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition text-slate-300 hover:text-white hover:bg-white/5';
+          btn.className = 'nav-tab flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition text-slate-400 hover:text-white hover:bg-white/5 border border-transparent';
         }
       });
 
@@ -4187,55 +4662,82 @@
       if (tabName === 'tienda') renderPacksStore();
       if (tabName === 'intercambio') renderExchange();
       if (tabName === 'objetivos') renderQuests();
-      if (tabName === 'taller') {
-        populateWorkshopSelectors();
-        renderWorkshop();
+      if (tabName === 'minijuego') {
+        if (state.minigame.active && state.minigame.round) renderMinigameRound();
+        else renderMinigameSetup();
       }
+      if (tabName === 'taller') renderWorkshop();
     }
 
-    function renderAllViews() {
+    function addBonusCoins(amount) {
+      state.coins += amount;
+      saveState();
       updateHeaderStats();
-      renderAlbum();
-      renderPacksStore();
-      renderExchange();
-      renderQuests();
-      renderWorkshop();
+      showToast(`+${amount} ${db.config.nombre_moneda || 'Monedas'} de prueba añadidas.`, 'info');
     }
 
     function showToast(message, type = 'info') {
       const container = document.getElementById('toast-container');
-      const colors = {
-        success: 'bg-emerald-500 text-slate-950 border-emerald-300',
-        error: 'bg-rose-600 text-white border-rose-400',
-        info: 'bg-slate-800 text-white border-white/20'
-      };
-      const iconName = type === 'success' ? 'check' : (type === 'error' ? 'close' : 'bolt');
       const toast = document.createElement('div');
-      toast.className = `px-4 py-3 rounded-2xl border shadow-2xl text-xs sm:text-sm font-bold flex items-center gap-2 transition-all duration-300 ${colors[type] || colors.info}`;
-      toast.innerHTML = `${svgIcon(iconName, 'w-4 h-4 shrink-0')}<span>${message}</span>`;
+      const palette = {
+        success: 'bg-emerald-950/95 border-emerald-400/50 text-emerald-200',
+        error: 'bg-rose-950/95 border-rose-400/50 text-rose-200',
+        info: 'bg-slate-900/95 border-sky-400/40 text-slate-100'
+      };
+      toast.className = `px-4 py-3 rounded-2xl border backdrop-blur-md shadow-2xl text-xs sm:text-sm font-semibold max-w-sm transition-all duration-300 ${palette[type] || palette.info}`;
+      toast.textContent = message;
       container.appendChild(toast);
-
       setTimeout(() => {
         toast.style.opacity = '0';
-        toast.style.transform = 'translateY(10px)';
+        toast.style.transform = 'translateY(8px)';
         setTimeout(() => toast.remove(), 300);
       }, 3200);
     }
 
-    /* ==========================================================================
-       15. BOOTSTRAP
-       ========================================================================== */
-    (function initApp() {
+    function renderAllViews() {
+      renderAlbum();
+      renderPacksStore();
+      renderExchange();
+      renderQuests();
+      if (state.minigame.active && state.minigame.round) renderMinigameRound();
+      else renderMinigameSetup();
+      renderWorkshop();
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
       hydrateStaticIcons();
       loadSavedState();
+      setAlbumZoom(state.albumZoomMin || 185);
       applyThemeConfig();
       populateAlbumFilters();
-      populateWorkshopSelectors();
-      setAlbumZoom(state.albumZoomMin || 185);
-      syncAlbumViewModeUI();
+      populateWorkshopControls();
+      updateHeaderStats();
       switchTab('album');
       renderAllViews();
-    })();
+
+      if (state.sheetId) {
+        try {
+          const results = {};
+          for (const tab of ALL_SHEET_TABS) {
+            try {
+              const data = await fetchSheetTabCSV(state.sheetId, tab);
+              results[tab] = data.rows;
+              state.tabDiagnostics[tab] = { ok: true, count: data.rows.length };
+            } catch (err) {
+              state.tabDiagnostics[tab] = { ok: false, error: err.message, optional: OPTIONAL_SHEET_TABS.includes(tab) };
+            }
+          }
+          if (CORE_SHEET_TABS.some(t => state.tabDiagnostics[t]?.ok)) {
+            applySheetDataToDatabase(results);
+            applyThemeConfig();
+            populateAlbumFilters();
+            populateWorkshopControls();
+            updateHeaderStats();
+            renderAllViews();
+          }
+        } catch (e) { console.warn(e); }
+      }
+    });
   </script>
 </body>
 </html>
