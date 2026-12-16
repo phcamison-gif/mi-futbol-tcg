@@ -3958,57 +3958,72 @@
         ? `${rnd.remainingStats.map(s => `${s.label} ${s.value}`).join(' · ')} · ${rnd.adr.lTotal} ${rnd.adr.pts}`
         : `Resto Stats ??`;
 
+      const bgCSS = `linear-gradient(${sec.gradAngle}deg, ${sec.gradC1} 0%, transparent 60%), linear-gradient(${(sec.gradAngle + 90) % 360}deg, ${sec.gradC2} 0%, ${sec.gradC3} 100%)`;
+
       return `
         <div class="card-stage" onmousemove="handleCardOpticalTilt(event, this)" onmouseleave="resetCardOpticalTilt(this)">
           <div class="card-tilt-shell">
             <div class="tcg-outer-frame" style="background:linear-gradient(${sec.gradAngle}deg, ${sec.frameC1}, ${sec.frameC2});">
-              <div class="tcg-inner-surface" style="background:linear-gradient(165deg, #1e293b, #0f172a 55%, #060a14 100%);">
+              <div class="tcg-inner-surface" style="background:${bgCSS};">
                 <svg viewBox="0 0 300 420" class="tcg-bevel-svg" preserveAspectRatio="none">
-                  <rect x="5" y="5" width="290" height="410" rx="18" fill="none" stroke="#f8fafc" stroke-width="1.3" opacity="0.45"/>
+                  <rect x="5" y="5" width="290" height="410" rx="18" fill="none" stroke="${sec.bevelC}" stroke-width="1.3" opacity="0.62"/>
                 </svg>
 
-                <div class="tcg-el font-montserrat" style="left:19%; top:12.5%; z-index:22;">
-                  <div style="font-size:6.2cqw; padding:0.5cqw 1.6cqw;" class="font-black text-slate-400 bg-black/50 rounded-[1.8cqw] border border-white/10">??</div>
+                <!-- Retrato / Silueta con el mismo tamaño y posición que una carta normal -->
+                <div class="tcg-el" style="left:50%; top:49%; z-index:12; --el-z:14px; --el-scale:1.85;">
+                  <img src="${playerImg}" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${fallbackPortrait}'" alt="Silueta" style="width:48cqw; height:56cqw;" class="object-cover object-top rounded-t-[4cqw] portrait-fade-mask minigame-silhouette-img" />
                 </div>
 
-                <div class="tcg-el font-montserrat" style="left:19%; top:21%; z-index:22;">
-                  <div style="font-size:3.2cqw; padding:0.55cqw 1.7cqw;" class="font-extrabold uppercase rounded-[1.4cqw] ${step >= 4 ? 'bg-emerald-500/25 text-emerald-200 border border-emerald-400/50' : 'bg-black/50 text-slate-500 border border-white/10'}">
+                <!-- OVR oculto (??) en la misma esquina superior izquierda -->
+                <div class="tcg-el font-montserrat" style="left:19%; top:12.5%; z-index:22; --el-z:28px; --el-scale:1.5;">
+                  <div style="font-size:7cqw; padding:0.6cqw 1.8cqw; background:rgba(7,11,20,0.76);" class="font-black leading-none text-slate-400 rounded-[2cqw] border border-white/15">??</div>
+                </div>
+
+                <!-- Posición (Pista 4) -->
+                <div class="tcg-el font-montserrat" style="left:19%; top:20.5%; z-index:22; --el-z:33px; --el-scale:1.15;">
+                  <div style="font-size:3.3cqw; padding:0.6cqw 1.8cqw;" class="font-extrabold uppercase tracking-wider rounded-[1.5cqw] ${step >= 4 ? 'bg-emerald-500/25 text-emerald-200 border border-emerald-400/50' : 'bg-slate-900/80 text-slate-400 border border-white/15'}">
                     ${step >= 4 ? card.posicion : 'POS'}
                   </div>
                 </div>
 
-                <div class="tcg-el" style="left:82%; top:13.5%; z-index:22;">
+                <!-- Escudo del club (Pista 5) -->
+                <div class="tcg-el" style="left:82%; top:13.5%; z-index:22; --el-z:24px; --el-scale:1.55;">
                   ${step >= 5
                     ? `<img src="${crestUrl}" referrerpolicy="no-referrer" onerror="this.src='${FALLBACK_CREST_IMG}'" style="width:8.2cqw; height:8.2cqw;" class="object-contain drop-shadow" />`
-                    : `<div style="width:8cqw; height:8cqw; font-size:3.6cqw;" class="rounded-full bg-black/50 border border-white/15 flex items-center justify-center font-black text-slate-400">?</div>`}
+                    : `<div style="width:8.2cqw; height:8.2cqw; font-size:3.8cqw; background:rgba(7,11,20,0.76);" class="rounded-full border border-white/15 flex items-center justify-center font-black text-slate-400">?</div>`}
                 </div>
 
-                <div class="tcg-el" style="left:82%; top:24.5%; z-index:22;">
+                <!-- Bandera / País (Pista 2) -->
+                <div class="tcg-el" style="left:82%; top:24%; z-index:22; --el-z:24px; --el-scale:1.45;">
                   ${step >= 2
                     ? `<img src="${flagUrl}" referrerpolicy="no-referrer" onerror="this.src='${FALLBACK_FLAG_IMG}'" style="width:8.2cqw; height:5.4cqw;" class="object-cover rounded-[0.8cqw] border border-white/30 shadow" />`
-                    : `<div style="width:8cqw; height:5.2cqw; font-size:2.8cqw;" class="rounded-[0.8cqw] bg-black/50 border border-white/15 flex items-center justify-center font-black text-slate-400">?</div>`}
+                    : `<div style="width:8.2cqw; height:5.4cqw; font-size:3cqw; background:rgba(7,11,20,0.76);" class="rounded-[0.8cqw] border border-white/15 flex items-center justify-center font-black text-slate-400">?</div>`}
                 </div>
 
-                <div class="tcg-el" style="left:50%; top:49%; z-index:12;">
-                  <img src="${playerImg}" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${fallbackPortrait}'" alt="Silueta" style="width:48cqw; height:56cqw;" class="object-cover object-top rounded-t-[4cqw] portrait-fade-mask minigame-silhouette-img" />
+                <!-- Dorsal oculto -->
+                <div class="tcg-el font-montserrat" style="left:82%; top:31%; z-index:22; --el-z:20px; --el-scale:1.15;">
+                  <div style="font-size:3.2cqw; padding:0.3cqw 1.2cqw;" class="font-extrabold rounded text-slate-400">#??</div>
                 </div>
 
-                <div class="tcg-el font-montserrat" style="left:50%; top:76.5%; z-index:24;">
-                  <div style="font-size:4.1cqw; padding:0.75cqw 3cqw; background:rgba(7,11,20,0.88);" class="font-extrabold uppercase tracking-widest rounded-[2.2cqw] border border-white/15 text-slate-300">
+                <!-- Nombre oculto -->
+                <div class="tcg-el font-montserrat" style="left:50%; top:76.5%; z-index:24; --el-z:28px; --el-scale:1.35;">
+                  <div style="font-size:4.4cqw; padding:0.75cqw 3cqw; max-width:86cqw; background:rgba(7,11,20,0.85);" class="font-extrabold uppercase tracking-tight whitespace-nowrap truncate rounded-[2.2cqw] border border-white/15 text-slate-200 shadow-lg">
                     ¿QUIÉN ES?
                   </div>
                 </div>
 
-                <div class="tcg-el font-montserrat" style="left:50%; top:86.2%; z-index:25;">
-                  <div style="width:88cqw; padding:0.85cqw 1.4cqw; background:rgba(7,11,20,0.9);" class="rounded-[2cqw] border border-white/15 flex items-center justify-between gap-[1cqw] text-white">
-                    <span style="font-size:2.7cqw;" class="font-black ${step >= 1 ? 'text-emerald-300' : 'text-slate-500'}">${s1Text}</span>
-                    <span class="w-px h-[3.8cqw] bg-white/15"></span>
-                    <span style="font-size:2.4cqw;" class="font-extrabold truncate ${step >= 3 ? 'text-amber-300' : 'text-slate-500'}">${s2Text}</span>
+                <!-- Franja inferior de stats (Pista 1 y Pista 3) -->
+                <div class="tcg-el font-montserrat" style="left:50%; top:86.2%; z-index:25; --el-z:30px; --el-scale:1.0;">
+                  <div style="width:88cqw; padding:0.9cqw 1.4cqw; background:rgba(7,11,20,0.88);" class="rounded-[2cqw] border border-white/15 flex items-center justify-between gap-[1cqw] text-white shadow-lg">
+                    <span style="font-size:2.9cqw;" class="font-black ${step >= 1 ? 'text-emerald-300' : 'text-slate-400'}">${s1Text}</span>
+                    <span class="w-px h-[4.2cqw] bg-white/15"></span>
+                    <span style="font-size:2.6cqw;" class="font-extrabold truncate ${step >= 3 ? 'text-amber-300' : 'text-slate-400'}">${s2Text}</span>
                   </div>
                 </div>
 
-                <div class="tcg-el font-montserrat" style="left:50%; top:94.5%; z-index:24;">
-                  <div style="font-size:2.6cqw; padding:0.5cqw 2.4cqw; background:rgba(7,11,20,0.82);" class="font-black uppercase tracking-widest rounded-full text-slate-300 border border-white/10">
+                <!-- Etiqueta inferior -->
+                <div class="tcg-el font-montserrat" style="left:50%; top:94.5%; z-index:24; --el-z:26px; --el-scale:0.95;">
+                  <div style="font-size:2.7cqw; padding:0.55cqw 2.4cqw; background:rgba(7,11,20,0.78);" class="font-black uppercase tracking-widest rounded-full text-amber-300 border border-white/10 shadow">
                     ${rar.name} · Silueta
                   </div>
                 </div>
@@ -4018,7 +4033,7 @@
         </div>
       `;
     }
-
+    
     function renderMinigameRoundUI() {
       const rnd = state.minigame.round;
       if (!rnd) return;
