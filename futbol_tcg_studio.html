@@ -1,0 +1,2124 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ÉTER FUTBOL TCG — Coleccionables &amp; Google Sheets Engine</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Oswald:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #3b82f6;
+      --secondary: #f59e0b;
+      --bg-dark: #090d16;
+      --card-mx: 50%;
+      --card-my: 50%;
+      --card-rx: 0deg;
+      --card-ry: 0deg;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: #f8fafc;
+      font-family: 'Inter', sans-serif;
+      background-image: 
+        radial-gradient(circle at 15% 15%, color-mix(in srgb, var(--primary) 16%, transparent), transparent 40%),
+        radial-gradient(circle at 85% 20%, color-mix(in srgb, var(--secondary) 12%, transparent), transparent 40%),
+        radial-gradient(circle at 50% 90%, rgba(16, 185, 129, 0.08), transparent 50%);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .font-display {
+      font-family: 'Oswald', sans-serif;
+      letter-spacing: 0.03em;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.8);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.3);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.5);
+    }
+
+    /* Glassmorphism panels */
+    .glass-panel {
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+    }
+
+    /* ============================================================
+       FUTBOL CARD BASE & 10 RARITY SHADERS
+       ============================================================ */
+    .tcg-card {
+      position: relative;
+      border-radius: 16px;
+      aspect-ratio: 2.5 / 3.5;
+      user-select: none;
+      overflow: hidden;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+      transform-style: preserve-3d;
+      box-shadow: 0 12px 24px -8px rgba(0, 0, 0, 0.75);
+    }
+
+    .tcg-card:hover {
+      transform: translateY(-6px) scale(1.02);
+    }
+
+    .tcg-card.interactive-tilt {
+      transform: perspective(900px) rotateX(var(--card-rx)) rotateY(var(--card-ry)) scale(1.03);
+      transition: transform 0.06s linear;
+    }
+
+    .tcg-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      z-index: 2;
+    }
+
+    /* Sheen / Foil Overlay Layer */
+    .tcg-foil {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 4;
+      mix-blend-mode: overlay;
+      opacity: 0.65;
+      transition: opacity 0.3s ease;
+    }
+
+    .tcg-glare {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 5;
+      background: radial-gradient(
+        circle at var(--card-mx) var(--card-my),
+        rgba(255, 255, 255, 0.45) 0%,
+        rgba(255, 255, 255, 0.1) 35%,
+        transparent 70%
+      );
+      mix-blend-mode: soft-light;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .tcg-card:hover .tcg-glare,
+    .tcg-card.interactive-tilt .tcg-glare {
+      opacity: 1;
+    }
+
+    /* 1. COMUN - Slate Matte */
+    .rarity-comun {
+      background: linear-gradient(145deg, #475569, #1e293b);
+      padding: 3px;
+      border: 1px solid #64748b;
+    }
+    .rarity-comun .tcg-card-inner {
+      background: linear-gradient(165deg, #334155 0%, #1e293b 55%, #0f172a 100%);
+    }
+    .rarity-comun .tcg-foil {
+      background: linear-gradient(125deg, transparent 30%, rgba(255,255,255,0.08) 50%, transparent 70%);
+    }
+
+    /* 2. PLATA - Brushed Silver Metallic */
+    .rarity-plata {
+      background: linear-gradient(135deg, #f1f5f9, #94a3b8, #e2e8f0, #64748b);
+      padding: 3px;
+      box-shadow: 0 10px 25px -5px rgba(203, 213, 225, 0.25);
+    }
+    .rarity-plata .tcg-card-inner {
+      background: linear-gradient(160deg, #64748b 0%, #334155 45%, #1e293b 100%);
+    }
+    .rarity-plata .tcg-foil {
+      background: repeating-linear-gradient(
+        115deg,
+        rgba(255,255,255,0.05) 0px,
+        rgba(255,255,255,0.28) 12px,
+        rgba(148,163,184,0.05) 24px
+      );
+    }
+
+    /* 3. ORO - Rich Metallic Gold Foil */
+    .rarity-oro {
+      background: linear-gradient(135deg, #fef08a, #eab308, #ca8a04, #fde047);
+      padding: 3px;
+      box-shadow: 0 10px 28px -4px rgba(234, 179, 8, 0.35);
+    }
+    .rarity-oro .tcg-card-inner {
+      background: linear-gradient(160deg, #854d0e 0%, #422006 48%, #1c1917 100%);
+    }
+    .rarity-oro .tcg-foil {
+      background: linear-gradient(125deg, transparent 20%, rgba(254, 240, 138, 0.48) 45%, rgba(234, 179, 8, 0.2) 55%, transparent 80%);
+    }
+
+    /* 4. ZAFIRO - Royal Blue Crystal Facets */
+    .rarity-zafiro {
+      background: linear-gradient(135deg, #93c5fd, #2563eb, #1d4ed8, #60a5fa);
+      padding: 3.5px;
+      box-shadow: 0 12px 30px -4px rgba(37, 99, 235, 0.5);
+    }
+    .rarity-zafiro .tcg-card-inner {
+      background: radial-gradient(circle at 50% 25%, #1e40af 0%, #172554 55%, #090d16 100%);
+    }
+    .rarity-zafiro .tcg-foil {
+      background: 
+        linear-gradient(60deg, rgba(147,197,253,0.3) 25%, transparent 25.5%, transparent 75%, rgba(59,130,246,0.3) 75.5%),
+        linear-gradient(120deg, rgba(96,165,250,0.25) 25%, transparent 25.5%, transparent 75%, rgba(37,99,235,0.25) 75.5%);
+      background-size: 28px 48px;
+    }
+
+    /* 5. ESMERALDA - Vibrant Emerald Faceted Shimmer */
+    .rarity-esmeralda {
+      background: linear-gradient(135deg, #6ee7b7, #10b981, #047857, #34d399);
+      padding: 3.5px;
+      box-shadow: 0 12px 30px -4px rgba(16, 185, 129, 0.5);
+    }
+    .rarity-esmeralda .tcg-card-inner {
+      background: radial-gradient(circle at 50% 25%, #065f46 0%, #022c22 58%, #071310 100%);
+    }
+    .rarity-esmeralda .tcg-foil {
+      background: 
+        linear-gradient(45deg, rgba(110, 231, 183, 0.35) 0%, transparent 45%, rgba(16, 185, 129, 0.4) 70%, transparent 100%),
+        repeating-linear-gradient(-45deg, rgba(255,255,255,0.08) 0 6px, transparent 6px 14px);
+    }
+
+    /* 6. RUBI - Deep Crimson Fiery Glow */
+    .rarity-rubi {
+      background: linear-gradient(135deg, #fda4af, #e11d48, #9f1239, #fb7185);
+      padding: 3.5px;
+      box-shadow: 0 12px 32px -4px rgba(225, 29, 72, 0.55);
+    }
+    .rarity-rubi .tcg-card-inner {
+      background: radial-gradient(circle at 50% 20%, #9f1239 0%, #4c0519 55%, #120409 100%);
+    }
+    .rarity-rubi .tcg-foil {
+      background: linear-gradient(130deg, transparent 15%, rgba(253, 164, 175, 0.55) 45%, rgba(244, 63, 94, 0.3) 55%, transparent 85%);
+      animation: sheenSweep 4.5s ease-in-out infinite;
+    }
+
+    /* 7. DIAMANTE - Prismatic Rainbow Refraction & Glitter */
+    .rarity-diamante {
+      background: linear-gradient(135deg, #ffffff, #bae6fd, #e0f2fe, #c7d2fe, #ffffff);
+      padding: 4px;
+      box-shadow: 0 0 28px rgba(186, 230, 253, 0.65), 0 14px 34px -4px rgba(56, 189, 248, 0.55);
+    }
+    .rarity-diamante .tcg-card-inner {
+      background: radial-gradient(circle at 50% 25%, #0c4a6e 0%, #1e1b4b 55%, #090d16 100%);
+    }
+    .rarity-diamante .tcg-foil {
+      background: 
+        linear-gradient(125deg, rgba(255,0,128,0.28), rgba(0,255,255,0.35), rgba(255,255,0,0.28), rgba(128,0,255,0.32)),
+        radial-gradient(circle, rgba(255,255,255,0.85) 1px, transparent 1.5px);
+      background-size: 200% 200%, 16px 16px;
+      animation: holoShift 4s linear infinite;
+      opacity: 0.8;
+    }
+
+    /* 8. OBSIDIANA - Volcanic Dark Glass & Magma/Violet Veins */
+    .rarity-obsidiana {
+      background: linear-gradient(135deg, #a855f7, #18181b, #ec4899, #3b0764, #9333ea);
+      background-size: 300% 300%;
+      animation: borderFlow 5s ease infinite;
+      padding: 4px;
+      box-shadow: 0 0 32px rgba(168, 85, 247, 0.65), inset 0 0 15px rgba(236, 72, 153, 0.5);
+    }
+    .rarity-obsidiana .tcg-card-inner {
+      background: radial-gradient(circle at 50% 30%, #2e1065 0%, #09090b 65%, #000000 100%);
+    }
+    .rarity-obsidiana .tcg-foil {
+      background:
+        repeating-linear-gradient(35deg, rgba(192, 132, 252, 0.25) 0px, transparent 2px, transparent 18px),
+        repeating-linear-gradient(-55deg, rgba(244, 114, 182, 0.22) 0px, transparent 2px, transparent 22px),
+        radial-gradient(circle at var(--card-mx) var(--card-my), rgba(216, 180, 254, 0.55), transparent 60%);
+      opacity: 0.9;
+    }
+
+    /* 9. OPALO - Iridescent Pearlescent Rainbow Opal */
+    .rarity-opalo {
+      background: linear-gradient(135deg, #fbcfe8, #a5f3fc, #fef08a, #ddd6fe, #bbf7d0, #fbcfe8);
+      background-size: 300% 300%;
+      animation: borderFlow 4s linear infinite;
+      padding: 4px;
+      box-shadow: 0 0 35px rgba(165, 243, 252, 0.7), 0 0 20px rgba(244, 114, 182, 0.5);
+    }
+    .rarity-opalo .tcg-card-inner {
+      background: linear-gradient(155deg, #312e81 0%, #1e1b4b 45%, #134e4a 100%);
+    }
+    .rarity-opalo .tcg-foil {
+      background: linear-gradient(
+        115deg,
+        rgba(255, 182, 193, 0.55) 0%,
+        rgba(173, 216, 230, 0.55) 25%,
+        rgba(255, 255, 180, 0.55) 50%,
+        rgba(216, 191, 216, 0.55) 75%,
+        rgba(152, 251, 152, 0.55) 100%
+      );
+      background-size: 250% 250%;
+      animation: holoShift 3.2s ease infinite;
+      mix-blend-mode: color-dodge;
+      opacity: 0.75;
+    }
+
+    /* 10. ETER - Transcendent Celestial Cosmic Plasma Aura */
+    .rarity-eter {
+      background: conic-gradient(from 0deg, #fde047, #22d3ee, #f472b6, #a855f7, #34d399, #fde047);
+      animation: eterPulse 3s ease-in-out infinite;
+      padding: 4.5px;
+      box-shadow: 
+        0 0 35px rgba(34, 211, 238, 0.8),
+        0 0 60px rgba(250, 204, 21, 0.55);
+    }
+    .rarity-eter .tcg-card-inner {
+      background: 
+        radial-gradient(circle at 50% 20%, rgba(34, 211, 238, 0.45) 0%, transparent 55%),
+        radial-gradient(circle at 20% 80%, rgba(250, 204, 21, 0.35) 0%, transparent 50%),
+        linear-gradient(165deg, #0f172a 0%, #1e1b4b 50%, #090d16 100%);
+    }
+    .rarity-eter .tcg-foil {
+      background:
+        conic-gradient(from 45deg at 50% 35%, rgba(253, 224, 71, 0.35), rgba(34, 211, 238, 0.35), rgba(232, 121, 249, 0.35), rgba(253, 224, 71, 0.35)),
+        radial-gradient(circle, rgba(255,255,255,0.95) 1.2px, transparent 2px);
+      background-size: 100% 100%, 14px 14px;
+      animation: holoShift 2.5s linear infinite;
+      mix-blend-mode: screen;
+      opacity: 0.7;
+    }
+
+    /* Floating particles specifically for ETER cards */
+    .eter-particles {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 3;
+      overflow: hidden;
+    }
+    .eter-particles span {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: #fef08a;
+      box-shadow: 0 0 8px #22d3ee, 0 0 12px #fde047;
+      animation: floatSparkle 3s infinite ease-in-out;
+    }
+    .eter-particles span:nth-child(1) { left: 15%; bottom: 10%; animation-delay: 0s; }
+    .eter-particles span:nth-child(2) { left: 35%; bottom: 20%; animation-delay: 0.7s; background: #67e8f9; }
+    .eter-particles span:nth-child(3) { left: 65%; bottom: 15%; animation-delay: 1.4s; }
+    .eter-particles span:nth-child(4) { left: 82%; bottom: 25%; animation-delay: 2.1s; background: #f0abfc; }
+    .eter-particles span:nth-child(5) { left: 50%; bottom: 5%; animation-delay: 1.1s; }
+
+    @keyframes floatSparkle {
+      0% { transform: translateY(0) scale(0.6); opacity: 0; }
+      50% { opacity: 1; transform: translateY(-45px) scale(1.2); }
+      100% { transform: translateY(-95px) scale(0.4); opacity: 0; }
+    }
+
+    @keyframes sheenSweep {
+      0%, 100% { transform: translateX(-30%); opacity: 0.4; }
+      50% { transform: translateX(30%); opacity: 0.85; }
+    }
+
+    @keyframes holoShift {
+      0% { background-position: 0% 50%, 0 0; }
+      50% { background-position: 100% 50%, 14px 14px; }
+      100% { background-position: 0% 50%, 28px 28px; }
+    }
+
+    @keyframes borderFlow {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    @keyframes eterPulse {
+      0%, 100% {
+        box-shadow: 0 0 28px rgba(34, 211, 238, 0.75), 0 0 50px rgba(250, 204, 21, 0.45);
+      }
+      50% {
+        box-shadow: 0 0 42px rgba(250, 204, 21, 0.9), 0 0 70px rgba(168, 85, 247, 0.7);
+      }
+    }
+
+    /* 3D Flip Animation for Pack Opening */
+    .flip-scene {
+      perspective: 1100px;
+      aspect-ratio: 2.5 / 3.5;
+    }
+    .flip-card {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transition: transform 0.75s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transform-style: preserve-3d;
+      cursor: pointer;
+    }
+    .flip-card.is-flipped {
+      transform: rotateY(180deg);
+      cursor: default;
+    }
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 16px;
+    }
+    .flip-back {
+      background: linear-gradient(145deg, #1e293b, #0f172a);
+      border: 2px solid rgba(255,255,255,0.18);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .flip-front {
+      transform: rotateY(180deg);
+    }
+
+    /* Pack Shake Animation */
+    @keyframes packShake {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      20% { transform: rotate(-4deg) scale(1.04); }
+      40% { transform: rotate(4deg) scale(1.06); }
+      60% { transform: rotate(-3deg) scale(1.08); }
+      80% { transform: rotate(3deg) scale(1.05); }
+    }
+    .animate-pack-shake {
+      animation: packShake 0.65s ease-in-out;
+    }
+
+    /* Unowned card silhouette style in Album */
+    .card-unowned {
+      filter: grayscale(1) brightness(0.42) contrast(0.9);
+      opacity: 0.65;
+    }
+    .card-unowned:hover {
+      filter: grayscale(0.75) brightness(0.55);
+      transform: translateY(-2px);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-blue-500 selection:text-white">
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="sticky top-0 z-40 glass-panel border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand / Dynamic Title -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl flex items-center justify-center shadow-lg" style="background: linear-gradient(135deg, var(--primary), var(--secondary));">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="10"/>
+            <polygon points="12 7 16.5 10.5 14.8 16 9.2 16 7.5 10.5 12 7"/>
+          </svg>
+        </div>
+        <div>
+          <h1 id="ui-game-title" class="font-display text-xl sm:text-2xl font-bold tracking-wide text-white leading-none">
+            ÉTER FUTBOL TCG
+          </h1>
+          <p id="ui-game-subtitle" class="text-xs text-slate-400 mt-0.5">
+            Motor Dinámico Conectado a Google Sheets
+          </p>
+        </div>
+      </div>
+
+      <!-- Right Controls: Coins + Google Sheet Status -->
+      <div class="flex items-center gap-2.5 sm:gap-3">
+        <!-- Coins Pill -->
+        <div class="flex items-center gap-2 bg-slate-900/90 border border-amber-500/30 px-3.5 py-1.5 rounded-full shadow-inner">
+          <span class="w-5 h-5 rounded-full bg-gradient-to-tr from-amber-500 to-yellow-300 flex items-center justify-center text-[11px] font-black text-slate-950 shadow">
+            $
+          </span>
+          <span id="ui-coins" class="font-bold text-amber-300 text-sm sm:text-base tabular-nums">1,500</span>
+          <span id="ui-currency-name" class="text-xs text-slate-400 hidden sm:inline">Monedas</span>
+          <button onclick="addBonusCoins(500)" title="Añadir +500 monedas de prueba" class="ml-1 w-5 h-5 rounded-full bg-white/10 hover:bg-amber-500/30 text-amber-300 text-xs flex items-center justify-center transition">
+            +
+          </button>
+        </div>
+
+        <!-- Google Sheets Connect Button -->
+        <button onclick="openSheetModal()" class="flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 transition">
+          <span id="sheet-status-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span id="sheet-status-label">Modo Demo</span>
+          <svg class="w-4 h-4 opacity-80" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- MAIN NAVIGATION TABS -->
+    <nav class="max-w-7xl mx-auto px-4 sm:px-6 flex gap-1.5 sm:gap-2 overflow-x-auto pb-2.5 pt-1">
+      <button onclick="switchTab('tienda')" id="tab-btn-tienda" class="nav-tab active flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition">
+        <span>🛒</span> Tienda de Sobres
+      </button>
+      <button onclick="switchTab('album')" id="tab-btn-album" class="nav-tab flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition">
+        <span>📖</span> Álbum <span id="badge-album-count" class="text-xs px-1.5 py-0.5 rounded-md bg-white/10">0/0</span>
+      </button>
+      <button onclick="switchTab('intercambio')" id="tab-btn-intercambio" class="nav-tab flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition">
+        <span>♻️</span> Intercambio Repetidas <span id="badge-dupes-count" class="text-xs px-1.5 py-0.5 rounded-md bg-amber-500/20 text-amber-300">0</span>
+      </button>
+      <button onclick="switchTab('objetivos')" id="tab-btn-objetivos" class="nav-tab flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition">
+        <span>🏆</span> Objetivos <span id="badge-quests-ready" class="hidden text-xs px-1.5 py-0.5 rounded-full bg-emerald-500 text-slate-950 font-bold">!</span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- MAIN CONTENT CONTAINER -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 pb-20">
+
+    <!-- ============================================================
+         VIEW 1: TIENDA DE SOBRES
+         ============================================================ -->
+    <section id="view-tienda" class="space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold uppercase tracking-wide">Tienda de Sobres</h2>
+          <p class="text-slate-400 text-sm mt-1">
+            Abre sobres configurados desde Google Sheets. Cada carta puede aparecer en cualquiera de las <strong class="text-slate-200">10 rarezas</strong>.
+          </p>
+        </div>
+        <!-- Rarity Legend Strip -->
+        <div class="flex flex-wrap gap-1.5 text-[11px] font-semibold">
+          <span class="px-2 py-0.5 rounded bg-slate-700 text-slate-200">1. Común</span>
+          <span class="px-2 py-0.5 rounded bg-slate-500 text-white">2. Plata</span>
+          <span class="px-2 py-0.5 rounded bg-yellow-600/80 text-yellow-100">3. Oro</span>
+          <span class="px-2 py-0.5 rounded bg-blue-600/80 text-blue-100">4. Zafiro</span>
+          <span class="px-2 py-0.5 rounded bg-emerald-600/80 text-emerald-100">5. Esmeralda</span>
+          <span class="px-2 py-0.5 rounded bg-rose-600/80 text-rose-100">6. Rubí</span>
+          <span class="px-2 py-0.5 rounded bg-sky-400/30 border border-sky-300/50 text-sky-100">7. Diamante</span>
+          <span class="px-2 py-0.5 rounded bg-purple-900 border border-purple-400/60 text-purple-200">8. Obsidiana</span>
+          <span class="px-2 py-0.5 rounded bg-gradient-to-r from-pink-400/40 via-cyan-300/40 to-amber-200/40 border border-white/40 text-white">9. Ópalo</span>
+          <span class="px-2 py-0.5 rounded bg-gradient-to-r from-amber-400 via-cyan-400 to-fuchsia-500 text-slate-950 font-extrabold">10. Éter</span>
+        </div>
+      </div>
+
+      <!-- Packs Grid -->
+      <div id="packs-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Rendered dynamically -->
+      </div>
+    </section>
+
+    <!-- ============================================================
+         VIEW 2: ÁLBUM COLECCIONABLE
+         ============================================================ -->
+    <section id="view-album" class="hidden space-y-6">
+      <!-- Album Header & Global Progress -->
+      <div class="glass-panel rounded-2xl p-5 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold uppercase tracking-wide">Álbum Oficial</h2>
+            <p class="text-slate-400 text-sm">Haz clic en cualquier carta conseguida para inspeccionar su brillo y efecto holográfico en 3D.</p>
+          </div>
+          <div class="w-full md:w-80 space-y-1.5">
+            <div class="flex justify-between text-xs font-semibold">
+              <span class="text-slate-300">Progreso Base (Jugadores)</span>
+              <span id="album-progress-text" class="text-blue-400">0 / 0 (0%)</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+              <div id="album-progress-bar" class="h-full rounded-full transition-all duration-500" style="width: 0%; background: linear-gradient(90deg, var(--primary), var(--secondary));"></div>
+            </div>
+            <div class="flex justify-between text-[11px] text-slate-400">
+              <span>Variantes de rareza únicas:</span>
+              <span id="album-variants-text" class="text-amber-300 font-semibold">0 / 0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dynamic Filters -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 pt-2 border-t border-white/10">
+          <input id="filter-search" oninput="renderAlbum()" type="text" placeholder="Buscar jugador..." class="bg-slate-900/90 border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500" />
+          <select id="filter-seccion" onchange="renderAlbum()" class="bg-slate-900/90 border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-blue-500">
+            <option value="">Todas las Secciones</option>
+          </select>
+          <select id="filter-equipo" onchange="renderAlbum()" class="bg-slate-900/90 border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-blue-500">
+            <option value="">Todos los Equipos</option>
+          </select>
+          <select id="filter-nacionalidad" onchange="renderAlbum()" class="bg-slate-900/90 border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-blue-500">
+            <option value="">Todas las Nacionalidades</option>
+          </select>
+          <select id="filter-rareza" onchange="renderAlbum()" class="bg-slate-900/90 border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-blue-500">
+            <option value="best">Mejor Rareza Obtenida</option>
+            <option value="all_variants">Ver Todas las Variantes</option>
+          </select>
+          <select id="filter-estado" onchange="renderAlbum()" class="bg-slate-900/90 border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-blue-500">
+            <option value="all">Estado: Todas</option>
+            <option value="owned">Solo Conseguidas</option>
+            <option value="missing">Solo Faltantes</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Cards Grid -->
+      <div id="album-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-5">
+        <!-- Rendered dynamically -->
+      </div>
+    </section>
+
+    <!-- ============================================================
+         VIEW 3: INTERCAMBIO DE REPETIDAS (VENTA Y FUSIÓN)
+         ============================================================ -->
+    <section id="view-intercambio" class="hidden space-y-6">
+      <div class="glass-panel rounded-2xl p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold uppercase tracking-wide">Centro de Intercambio y Fusión</h2>
+          <p class="text-slate-400 text-sm mt-1">
+            Vende tus cartas repetidas por monedas o fusiona <strong id="ui-trade-req" class="text-amber-300">3</strong> repetidas de la misma rareza para obtener una carta garantizada de la <strong class="text-cyan-300">siguiente rareza superior</strong>.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <button onclick="sellAllDuplicates()" id="btn-sell-all-dupes" class="px-4 py-2.5 rounded-xl text-sm font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-lg shadow-amber-500/20 transition disabled:opacity-40 disabled:cursor-not-allowed">
+            Vender Todas las Repetidas (<span id="sell-all-value">0</span>)
+          </button>
+        </div>
+      </div>
+
+      <!-- Trade-Up Recipes by Rarity -->
+      <div class="space-y-3">
+        <h3 class="font-display text-lg uppercase tracking-wider text-slate-300">Fusión de Rareza (Trade-Up)</h3>
+        <div id="tradeup-tiers-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- Rendered dynamically -->
+        </div>
+      </div>
+
+      <!-- Duplicate Cards Inventory -->
+      <div class="space-y-3">
+        <h3 class="font-display text-lg uppercase tracking-wider text-slate-300">Tus Cartas Repetidas Disponibles</h3>
+        <div id="duplicates-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+          <!-- Rendered dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         VIEW 4: OBJETIVOS (GLOBALES + AUTO-GENERADOS)
+         ============================================================ -->
+    <section id="view-objetivos" class="hidden space-y-6">
+      <div class="glass-panel rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold uppercase tracking-wide">Objetivos y Desafíos</h2>
+          <p class="text-slate-400 text-sm mt-1">
+            Completa desafíos globales y colecciones generadas automáticamente por cada <strong class="text-white">Equipo, Nacionalidad y Sección</strong> de tu Google Sheet.
+          </p>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="setQuestFilter('all')" id="qfilter-all" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white">Todos</button>
+          <button onclick="setQuestFilter('global')" id="qfilter-global" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">Globales</button>
+          <button onclick="setQuestFilter('auto')" id="qfilter-auto" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">Auto-Generados</button>
+        </div>
+      </div>
+
+      <div id="quests-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Rendered dynamically -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ============================================================
+       MODAL: PACK OPENING ARENA
+       ============================================================ -->
+  <div id="modal-pack-opening" class="fixed inset-0 z-50 hidden bg-slate-950/92 backdrop-blur-xl flex flex-col items-center justify-center p-4 overflow-y-auto">
+    <div class="max-w-6xl w-full flex flex-col items-center space-y-6 my-auto">
+      <div class="text-center space-y-1">
+        <span id="opening-pack-badge" class="text-xs font-bold uppercase tracking-widest px-3 py-1 rounded-full bg-white/10 text-amber-300">Sobre Abierto</span>
+        <h3 id="opening-pack-title" class="font-display text-2xl sm:text-4xl font-bold uppercase text-white">¡Haz clic en las cartas para revelarlas!</h3>
+      </div>
+
+      <!-- Pulled Cards Container -->
+      <div id="opening-cards-container" class="w-full grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 sm:gap-5 justify-center">
+        <!-- Cards injected here -->
+      </div>
+
+      <!-- Actions -->
+      <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+        <button id="btn-flip-all" onclick="flipAllPulledCards()" class="px-6 py-3 rounded-xl font-bold text-sm bg-gradient-to-r from-blue-500 to-cyan-400 text-slate-950 shadow-lg hover:brightness-110 transition">
+          ✨ Voltear Todas
+        </button>
+        <button id="btn-close-opening" onclick="closePackOpening()" class="hidden px-6 py-3 rounded-xl font-bold text-sm bg-emerald-500 text-slate-950 shadow-lg hover:bg-emerald-400 transition">
+          Guardar en el Álbum y Continuar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       MODAL: 3D HOLOGRAPHIC CARD INSPECTOR
+       ============================================================ -->
+  <div id="modal-inspector" onclick="if(event.target===this) closeInspector()" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="max-w-md w-full glass-panel rounded-3xl p-6 flex flex-col items-center space-y-5 relative">
+      <button onclick="closeInspector()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-slate-300">✕</button>
+      
+      <div class="text-center">
+        <span id="inspector-rarity-pill" class="text-xs font-extrabold uppercase tracking-widest px-3 py-1 rounded-full">RAREZA</span>
+        <p class="text-[11px] text-slate-400 mt-1">Mueve el ratón o el dedo sobre la carta para ver el brillo</p>
+      </div>
+
+      <!-- 3D Tiltable Card Slot -->
+      <div id="inspector-card-slot" class="w-64 sm:w-72"></div>
+
+      <!-- Rarity Selector for Owned Variants of this Player -->
+      <div class="w-full space-y-2">
+        <p class="text-xs text-slate-400 text-center">Variantes de este jugador en tu colección:</p>
+        <div id="inspector-variants-bar" class="flex flex-wrap justify-center gap-1.5"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       MODAL: GOOGLE SHEETS CONFIGURATION & GITHUB GUIDE
+       ============================================================ -->
+  <div id="modal-sheets" onclick="if(event.target===this) closeSheetModal()" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+    <div class="max-w-3xl w-full glass-panel rounded-3xl p-6 sm:p-8 space-y-6 my-auto border border-white/15">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <h3 class="font-display text-2xl font-bold uppercase text-white">Conectar Google Sheets (Sin Servidor)</h3>
+          <p class="text-sm text-slate-400 mt-1">
+            Controla toda la configuración, cartas, equipos, banderas, sobres y objetivos desde tu hoja de cálculo pública.
+          </p>
+        </div>
+        <button onclick="closeSheetModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-slate-300">✕</button>
+      </div>
+
+      <!-- Input Sheet ID -->
+      <div class="bg-slate-900/90 p-4 rounded-2xl border border-white/10 space-y-3">
+        <label class="block text-xs font-bold uppercase tracking-wider text-emerald-400">
+          ID de tu Google Sheet (o pega la URL completa)
+        </label>
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <input id="input-sheet-id" type="text" placeholder="Ej: 1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms" class="flex-1 bg-slate-950 border border-white/15 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400" />
+          <button onclick="connectGoogleSheet()" id="btn-connect-sheet" class="px-5 py-2.5 rounded-xl font-bold text-sm bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition whitespace-nowrap">
+            Cargar Datos en Vivo
+          </button>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400 pt-1">
+          <span>⚠️ La hoja debe tener acceso: <strong>"Cualquier persona con el enlace (Lector)"</strong>.</span>
+          <button onclick="useDemoDataset()" class="text-blue-400 hover:underline">Restaurar datos Demo</button>
+        </div>
+      </div>
+
+      <!-- Schema & CSV Templates Download -->
+      <div class="space-y-3">
+        <div class="flex items-center justify-between">
+          <h4 class="text-sm font-bold text-white">Estructura de las 6 Pestañas en Google Sheets:</h4>
+          <button onclick="downloadTemplateCSVBundle()" class="text-xs px-3 py-1.5 rounded-lg bg-blue-500/20 hover:bg-blue-500/30 text-blue-300 border border-blue-400/30 font-semibold transition">
+            ⬇ Descargar Plantilla Base (.json / .txt)
+          </button>
+        </div>
+        
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+          <div class="bg-slate-900/70 p-3 rounded-xl border border-white/5">
+            <p class="font-bold text-amber-300">1. Pestaña: <code>Config</code></p>
+            <p class="text-slate-400 mt-0.5">Columnas: <code>clave</code> | <code>valor</code></p>
+            <p class="text-slate-500 mt-1">titulo_juego, subtitulo_juego, monedas_iniciales, nombre_moneda, color_primario, color_secundario, color_fondo, repetidas_para_intercambio, recompensa_objetivo_equipo, recompensa_objetivo_nacionalidad, recompensa_objetivo_seccion, valor_venta_base</p>
+          </div>
+          <div class="bg-slate-900/70 p-3 rounded-xl border border-white/5">
+            <p class="font-bold text-blue-300">2. Pestaña: <code>Cartas</code></p>
+            <p class="text-slate-400 mt-0.5">Columnas: <code>id</code> | <code>jugador</code> | <code>seccion</code> | <code>posicion</code> | <code>equipo</code> | <code>liga</code> | <code>nacionalidad</code> | <code>imagen_jugador</code> | <code>media</code></p>
+          </div>
+          <div class="bg-slate-900/70 p-3 rounded-xl border border-white/5">
+            <p class="font-bold text-emerald-300">3. Pestaña: <code>Equipos</code></p>
+            <p class="text-slate-400 mt-0.5">Columnas: <code>equipo</code> | <code>liga</code> | <code>escudo_url</code></p>
+          </div>
+          <div class="bg-slate-900/70 p-3 rounded-xl border border-white/5">
+            <p class="font-bold text-cyan-300">4. Pestaña: <code>Nacionalidades</code></p>
+            <p class="text-slate-400 mt-0.5">Columnas: <code>nacionalidad</code> | <code>bandera_url</code></p>
+          </div>
+          <div class="bg-slate-900/70 p-3 rounded-xl border border-white/5">
+            <p class="font-bold text-purple-300">5. Pestaña: <code>Sobres</code></p>
+            <p class="text-slate-400 mt-0.5">Columnas: <code>id</code> | <code>nombre</code> | <code>descripcion</code> | <code>precio</code> | <code>cantidad_cartas</code> | <code>color_sobre</code> | <code>filtro_seccion</code> | <code>pesos_rareza</code> (10 números separados por coma)</p>
+          </div>
+          <div class="bg-slate-900/70 p-3 rounded-xl border border-white/5">
+            <p class="font-bold text-rose-300">6. Pestaña: <code>Objetivos</code></p>
+            <p class="text-slate-400 mt-0.5">Columnas: <code>id</code> | <code>titulo</code> | <code>descripcion</code> | <code>tipo</code> | <code>objetivo_valor</code> | <code>cantidad_requerida</code> | <code>recompensa_monedas</code></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer Save Reset -->
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-white/10 text-xs">
+        <span class="text-slate-400">Listo para subir como <code>index.html</code> a GitHub Pages.</span>
+        <button onclick="resetPlayerProgress()" class="px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 font-semibold">
+          Reiniciar Mi Progreso Guardado
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       1. CONSTANTS & 10 RARITIES DEFINITION
+       ========================================================================== */
+    const RARITIES = [
+      { id: 'comun',     name: 'Común',     tier: 1, mult: 1,   badgeBg: 'bg-slate-700 text-slate-200',     textGlow: 'text-slate-300' },
+      { id: 'plata',     name: 'Plata',     tier: 2, mult: 2,   badgeBg: 'bg-slate-400 text-slate-950',     textGlow: 'text-slate-200' },
+      { id: 'oro',       name: 'Oro',       tier: 3, mult: 4,   badgeBg: 'bg-amber-400 text-slate-950',     textGlow: 'text-amber-300' },
+      { id: 'zafiro',    name: 'Zafiro',    tier: 4, mult: 7,   badgeBg: 'bg-blue-500 text-white',          textGlow: 'text-blue-300' },
+      { id: 'esmeralda', name: 'Esmeralda', tier: 5, mult: 11,  badgeBg: 'bg-emerald-500 text-slate-950',   textGlow: 'text-emerald-300' },
+      { id: 'rubi',      name: 'Rubí',      tier: 6, mult: 16,  badgeBg: 'bg-rose-600 text-white',          textGlow: 'text-rose-300' },
+      { id: 'diamante',  name: 'Diamante',  tier: 7, mult: 25,  badgeBg: 'bg-sky-300 text-slate-950',       textGlow: 'text-sky-200' },
+      { id: 'obsidiana', name: 'Obsidiana', tier: 8, mult: 40,  badgeBg: 'bg-purple-600 text-white',        textGlow: 'text-purple-300' },
+      { id: 'opalo',     name: 'Ópalo',     tier: 9, mult: 65,  badgeBg: 'bg-gradient-to-r from-pink-300 via-cyan-200 to-amber-200 text-slate-950', textGlow: 'text-pink-200' },
+      { id: 'eter',      name: 'Éter',      tier: 10, mult: 120, badgeBg: 'bg-gradient-to-r from-amber-300 via-cyan-300 to-fuchsia-400 text-slate-950 font-black', textGlow: 'text-amber-200' }
+    ];
+
+    /* ==========================================================================
+       2. INLINE SVG GENERATORS (ZERO BROKEN ASSETS OUT OF THE BOX)
+       ========================================================================== */
+    function svgDataUri(svgStr) {
+      return 'data:image/svg+xml;utf8,' + encodeURIComponent(svgStr.trim());
+    }
+
+    function createCrestSVG(primary, secondary, letters) {
+      return svgDataUri(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 110">
+          <path d="M50 5 L90 20 L90 55 C90 82 50 105 50 105 C50 105 10 82 10 55 L10 20 Z" fill="${primary}" stroke="${secondary}" stroke-width="6"/>
+          <path d="M50 14 L81 26 L81 54 C81 75 50 94 50 94 Z" fill="rgba(255,255,255,0.12)"/>
+          <text x="50" y="63" font-family="Arial, sans-serif" font-weight="900" font-size="26" fill="${secondary}" text-anchor="middle">${letters}</text>
+        </svg>
+      `);
+    }
+
+    function createFlagSVG(type) {
+      const flags = {
+        'España': `<rect width="90" height="60" fill="#aa151b"/><rect y="15" width="90" height="30" fill="#f1bf00"/>`,
+        'Argentina': `<rect width="90" height="60" fill="#74acdf"/><rect y="20" width="90" height="20" fill="#ffffff"/><circle cx="45" cy="30" r="6" fill="#f6b40e"/>`,
+        'Francia': `<rect width="30" height="60" fill="#002395"/><rect x="30" width="30" height="60" fill="#ffffff"/><rect x="60" width="30" height="60" fill="#ed2939"/>`,
+        'Brasil': `<rect width="90" height="60" fill="#009c3b"/><polygon points="45,8 82,30 45,52 8,30" fill="#ffdf00"/><circle cx="45" cy="30" r="11" fill="#002776"/>`,
+        'Inglaterra': `<rect width="90" height="60" fill="#ffffff"/><rect x="38" width="14" height="60" fill="#ce1124"/><rect y="23" width="90" height="14" fill="#ce1124"/>`,
+        'Alemania': `<rect width="90" height="20" fill="#000000"/><rect y="20" width="90" height="20" fill="#dd0000"/><rect y="40" width="90" height="20" fill="#ffce00"/>`,
+        'Portugal': `<rect width="36" height="60" fill="#006600"/><rect x="36" width="54" height="60" fill="#ff0000"/><circle cx="36" cy="30" r="9" fill="#ffcc00"/>`,
+        'Noruega': `<rect width="90" height="60" fill="#ba0c2f"/><rect x="24" width="14" height="60" fill="#ffffff"/><rect y="23" width="90" height="14" fill="#ffffff"/><rect x="27" width="8" height="60" fill="#00205b"/><rect y="26" width="90" height="8" fill="#00205b"/>`
+      };
+      const inner = flags[type] || `<rect width="90" height="60" fill="#334155"/><circle cx="45" cy="30" r="14" fill="#94a3b8"/>`;
+      return svgDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 60">${inner}</svg>`);
+    }
+
+    function createPlayerPortraitSVG(jerseyMain, jerseyAccent, skin, hair) {
+      return svgDataUri(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 220">
+          <defs>
+            <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="${jerseyMain}"/>
+              <stop offset="100%" stop-color="${jerseyAccent}"/>
+            </linearGradient>
+          </defs>
+          <!-- Shoulders / Jersey -->
+          <path d="M25 220 C28 162 55 145 100 145 C145 145 172 162 175 220 Z" fill="url(#g)" stroke="rgba(255,255,255,0.25)" stroke-width="3"/>
+          <path d="M76 146 L100 172 L124 146" fill="none" stroke="rgba(255,255,255,0.6)" stroke-width="4"/>
+          <!-- Neck -->
+          <rect x="86" y="118" width="28" height="32" rx="10" fill="${skin}"/>
+          <!-- Head -->
+          <ellipse cx="100" cy="88" rx="34" ry="42" fill="${skin}"/>
+          <!-- Hair -->
+          <path d="M66 80 C64 42 136 42 134 80 C130 60 70 60 66 80 Z" fill="${hair}"/>
+          <!-- Subtle Facial Features -->
+          <ellipse cx="87" cy="86" rx="4" ry="2.5" fill="#1e293b"/>
+          <ellipse cx="113" cy="86" rx="4" ry="2.5" fill="#1e293b"/>
+          <path d="M92 108 Q100 114 108 108" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+      `);
+    }
+
+    const FALLBACK_PLAYER_IMG = createPlayerPortraitSVG('#3b82f6', '#1e3a8a', '#e0ac69', '#1e293b');
+    const FALLBACK_CREST_IMG = createCrestSVG('#1e293b', '#f8fafc', 'FC');
+    const FALLBACK_FLAG_IMG = createFlagSVG('Default');
+
+    /* ==========================================================================
+       3. DEFAULT RICH DEMO DATASET (MIRRORS THE 6 GOOGLE SHEET TABS)
+       ========================================================================== */
+    const DEMO_DATABASE = {
+      config: {
+        titulo_juego: 'ÉTER FUTBOL TCG',
+        subtitulo_juego: 'Colección Oficial · Motor Google Sheets',
+        monedas_iniciales: 2000,
+        nombre_moneda: 'Monedas',
+        color_primario: '#3b82f6',
+        color_secundario: '#f59e0b',
+        color_fondo: '#090d16',
+        repetidas_para_intercambio: 3,
+        recompensa_objetivo_equipo: 500,
+        recompensa_objetivo_nacionalidad: 450,
+        recompensa_objetivo_seccion: 900,
+        valor_venta_base: 25
+      },
+      equipos: [
+        { equipo: 'Real Madrid', liga: 'LaLiga', escudo_url: createCrestSVG('#ffffff', '#f59e0b', 'RM') },
+        { equipo: 'FC Barcelona', liga: 'LaLiga', escudo_url: createCrestSVG('#a50044', '#004d98', 'FCB') },
+        { equipo: 'Manchester City', liga: 'Premier League', escudo_url: createCrestSVG('#6cabdd', '#1c2c5b', 'MCI') },
+        { equipo: 'Arsenal FC', liga: 'Premier League', escudo_url: createCrestSVG('#ef0107', '#ffffff', 'ARS') },
+        { equipo: 'Bayern Múnich', liga: 'Bundesliga', escudo_url: createCrestSVG('#dc052d', '#0066b2', 'FCB') },
+        { equipo: 'Inter Miami', liga: 'MLS', escudo_url: createCrestSVG('#f7b5cd', '#231f20', 'IM') }
+      ],
+      nacionalidades: [
+        { nacionalidad: 'España', bandera_url: createFlagSVG('España') },
+        { nacionalidad: 'Argentina', bandera_url: createFlagSVG('Argentina') },
+        { nacionalidad: 'Francia', bandera_url: createFlagSVG('Francia') },
+        { nacionalidad: 'Brasil', bandera_url: createFlagSVG('Brasil') },
+        { nacionalidad: 'Inglaterra', bandera_url: createFlagSVG('Inglaterra') },
+        { nacionalidad: 'Alemania', bandera_url: createFlagSVG('Alemania') },
+        { nacionalidad: 'Noruega', bandera_url: createFlagSVG('Noruega') }
+      ],
+      cartas: [
+        { id: 'C01', jugador: 'Kylian Mbappé', seccion: 'Estrellas Base', posicion: 'DC', equipo: 'Real Madrid', liga: 'LaLiga', nacionalidad: 'Francia', media: 92, imagen_jugador: createPlayerPortraitSVG('#ffffff', '#e2e8f0', '#8d5524', '#090d16') },
+        { id: 'C02', jugador: 'Vinícius Jr.', seccion: 'Estrellas Base', posicion: 'EI', equipo: 'Real Madrid', liga: 'LaLiga', nacionalidad: 'Brasil', media: 91, imagen_jugador: createPlayerPortraitSVG('#ffffff', '#cbd5e1', '#6b4423', '#090d16') },
+        { id: 'C03', jugador: 'Jude Bellingham', seccion: 'Estrellas Base', posicion: 'MCO', equipo: 'Real Madrid', liga: 'LaLiga', nacionalidad: 'Inglaterra', media: 90, imagen_jugador: createPlayerPortraitSVG('#ffffff', '#94a3b8', '#c68642', '#1c1917') },
+        { id: 'C04', jugador: 'Lamine Yamal', seccion: 'Jóvenes Promesas', posicion: 'ED', equipo: 'FC Barcelona', liga: 'LaLiga', nacionalidad: 'España', media: 88, imagen_jugador: createPlayerPortraitSVG('#a50044', '#004d98', '#c68642', '#090d16') },
+        { id: 'C05', jugador: 'Pedri González', seccion: 'Jóvenes Promesas', posicion: 'MC', equipo: 'FC Barcelona', liga: 'LaLiga', nacionalidad: 'España', media: 88, imagen_jugador: createPlayerPortraitSVG('#a50044', '#004d98', '#f1c27d', '#292524') },
+        { id: 'C06', jugador: 'Raphinha', seccion: 'Estrellas Base', posicion: 'ED', equipo: 'FC Barcelona', liga: 'LaLiga', nacionalidad: 'Brasil', media: 87, imagen_jugador: createPlayerPortraitSVG('#a50044', '#004d98', '#c68642', '#1c1917') },
+        { id: 'C07', jugador: 'Erling Haaland', seccion: 'Estrellas Base', posicion: 'DC', equipo: 'Manchester City', liga: 'Premier League', nacionalidad: 'Noruega', media: 92, imagen_jugador: createPlayerPortraitSVG('#6cabdd', '#0284c7', '#ffdbac', '#fde047') },
+        { id: 'C08', jugador: 'Rodri Hernández', seccion: 'Estrellas Base', posicion: 'MCD', equipo: 'Manchester City', liga: 'Premier League', nacionalidad: 'España', media: 91, imagen_jugador: createPlayerPortraitSVG('#6cabdd', '#0369a1', '#f1c27d', '#292524') },
+        { id: 'C09', jugador: 'Bukayo Saka', seccion: 'Jóvenes Promesas', posicion: 'ED', equipo: 'Arsenal FC', liga: 'Premier League', nacionalidad: 'Inglaterra', media: 88, imagen_jugador: createPlayerPortraitSVG('#ef0107', '#991b1b', '#6b4423', '#090d16') },
+        { id: 'C10', jugador: 'Jamal Musiala', seccion: 'Jóvenes Promesas', posicion: 'MCO', equipo: 'Bayern Múnich', liga: 'Bundesliga', nacionalidad: 'Alemania', media: 89, imagen_jugador: createPlayerPortraitSVG('#dc052d', '#7f1d1d', '#c68642', '#1c1917') },
+        { id: 'C11', jugador: 'Harry Kane', seccion: 'Estrellas Base', posicion: 'DC', equipo: 'Bayern Múnich', liga: 'Bundesliga', nacionalidad: 'Inglaterra', media: 90, imagen_jugador: createPlayerPortraitSVG('#dc052d', '#991b1b', '#ffdbac', '#92400e') },
+        { id: 'C12', jugador: 'Lionel Messi', seccion: 'Leyendas Eternas', posicion: 'SD', equipo: 'Inter Miami', liga: 'MLS', nacionalidad: 'Argentina', media: 94, imagen_jugador: createPlayerPortraitSVG('#f7b5cd', '#ec4899', '#f1c27d', '#292524') }
+      ],
+      sobres: [
+        {
+          id: 'P01',
+          nombre: 'Sobre Bronce Inicial',
+          descripcion: 'Ideal para empezar tu álbum. Contiene 4 cartas con probabilidad clásica.',
+          precio: 150,
+          cantidad_cartas: 4,
+          color_sobre: '#64748b',
+          filtro_seccion: 'TODAS',
+          pesos_rareza: [50, 25, 13, 6, 3, 1.5, 0.8, 0.4, 0.2, 0.1]
+        },
+        {
+          id: 'P02',
+          nombre: 'Sobre Estelar Zafiro',
+          descripcion: '5 cartas con alta probabilidad de Plata, Oro, Zafiro y Esmeralda.',
+          precio: 400,
+          cantidad_cartas: 5,
+          color_sobre: '#2563eb',
+          filtro_seccion: 'TODAS',
+          pesos_rareza: [22, 26, 22, 13, 8, 4.5, 2.5, 1.2, 0.5, 0.3]
+        },
+        {
+          id: 'P03',
+          nombre: 'Sobre Promesas Élite',
+          descripcion: 'Exclusivo de la sección "Jóvenes Promesas" con brillos potenciados.',
+          precio: 550,
+          cantidad_cartas: 4,
+          color_sobre: '#10b981',
+          filtro_seccion: 'Jóvenes Promesas',
+          pesos_rareza: [15, 20, 25, 16, 10, 6, 4, 2.2, 1.1, 0.7]
+        },
+        {
+          id: 'P04',
+          nombre: 'Cofre Cósmico ÉTER',
+          descripcion: 'Máxima exclusividad: altísima probabilidad de Diamante, Obsidiana, Ópalo y Éter.',
+          precio: 1200,
+          cantidad_cartas: 5,
+          color_sobre: '#a855f7',
+          filtro_seccion: 'TODAS',
+          pesos_rareza: [5, 10, 15, 18, 16, 13, 10, 6.5, 4, 2.5]
+        }
+      ],
+      objetivos: [
+        { id: 'Q01', titulo: 'Primeros Pasos', descripcion: 'Abre tus primeros 3 sobres en la tienda.', tipo: 'abrir_sobres', objetivo_valor: '', cantidad_requerida: 3, recompensa_monedas: 350 },
+        { id: 'Q02', titulo: 'Coleccionista Novato', descripcion: 'Consigue 6 jugadores distintos en tu álbum.', tipo: 'total_cartas', objetivo_valor: '', cantidad_requerida: 6, recompensa_monedas: 500 },
+        { id: 'Q03', titulo: 'Cazador de Joyas', descripcion: 'Obtén al menos 1 carta de rareza Diamante o superior.', tipo: 'rareza_minima', objetivo_valor: 'diamante', cantidad_requerida: 1, recompensa_monedas: 800 },
+        { id: 'Q04', titulo: 'Tocado por el Éter', descripcion: 'Consigue una legendaria carta de rareza ÉTER.', tipo: 'rareza_minima', objetivo_valor: 'eter', cantidad_requerida: 1, recompensa_monedas: 2500 }
+      ]
+    };
+
+    /* ==========================================================================
+       4. APPLICATION STATE & LOCALSTORAGE PERSISTENCE
+       ========================================================================== */
+    const STORAGE_KEY = 'futbol_tcg_studio_save_v1';
+
+    let db = JSON.parse(JSON.stringify(DEMO_DATABASE));
+    let state = {
+      sheetId: '',
+      coins: 2000,
+      inventory: {}, // Key: `${cardId}__${rarityId}` => count (integer)
+      packsOpened: 0,
+      claimedQuests: {}, // Key: questId => true
+      questFilter: 'all',
+      currentPulledCards: []
+    };
+
+    function loadSavedState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = { ...state, ...parsed };
+        } else {
+          state.coins = Number(db.config.monedas_iniciales) || 2000;
+        }
+      } catch (e) {
+        console.warn('No se pudo cargar progreso guardado:', e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          sheetId: state.sheetId,
+          coins: state.coins,
+          inventory: state.inventory,
+          packsOpened: state.packsOpened,
+          claimedQuests: state.claimedQuests
+        }));
+      } catch (e) {
+        console.warn('Error guardando progreso:', e);
+      }
+    }
+
+    /* ==========================================================================
+       5. GOOGLE SHEETS LIVE CONNECTOR (GVIZ JSON ENDPOINT)
+       ========================================================================== */
+    function extractSheetId(input) {
+      const trimmed = (input || '').trim();
+      const match = trimmed.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+      return match ? match[1] : trimmed;
+    }
+
+    async function fetchSheetTab(sheetId, tabName) {
+      const url = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(sheetId)}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(tabName)}`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`HTTP ${res.status} en pestaña ${tabName}`);
+      const text = await res.text();
+      // Extract JSON payload inside google.visualization.Query.setResponse(...)
+      const jsonMatch = text.match(/google\.visualization\.Query\.setResponse\(([\s\S]*)\);?/);
+      if (!jsonMatch) throw new Error(`Formato inválido en pestaña ${tabName}`);
+      const data = JSON.parse(jsonMatch[1]);
+      if (data.status === 'error') throw new Error(data.errors?.[0]?.message || `Error en ${tabName}`);
+
+      const cols = data.table.cols.map(c => (c.label || c.id || '').trim().toLowerCase());
+      const rows = (data.table.rows || []).map(r => {
+        const obj = {};
+        (r.c || []).forEach((cell, idx) => {
+          const key = cols[idx] || `col_${idx}`;
+          obj[key] = cell ? (cell.v !== null && cell.v !== undefined ? cell.v : '') : '';
+        });
+        return obj;
+      });
+      return rows;
+    }
+
+    async function loadFromGoogleSheets(sheetId, isInitialBoot = false) {
+      const btn = document.getElementById('btn-connect-sheet');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Conectando...';
+      }
+
+      try {
+        const [configRows, cartasRows, equiposRows, nacRows, sobresRows, objRows] = await Promise.all([
+          fetchSheetTab(sheetId, 'Config').catch(() => []),
+          fetchSheetTab(sheetId, 'Cartas'),
+          fetchSheetTab(sheetId, 'Equipos').catch(() => []),
+          fetchSheetTab(sheetId, 'Nacionalidades').catch(() => []),
+          fetchSheetTab(sheetId, 'Sobres').catch(() => []),
+          fetchSheetTab(sheetId, 'Objetivos').catch(() => [])
+        ]);
+
+        // 1. Parse Config
+        const newConfig = { ...DEMO_DATABASE.config };
+        configRows.forEach(r => {
+          const k = String(r.clave || r.key || '').trim().toLowerCase();
+          const v = r.valor !== undefined ? r.valor : r.value;
+          if (k && v !== '') newConfig[k] = v;
+        });
+
+        // 2. Parse Equipos
+        const newEquipos = equiposRows.filter(r => r.equipo).map(r => ({
+          equipo: String(r.equipo).trim(),
+          liga: String(r.liga || '').trim(),
+          escudo_url: String(r.escudo_url || '').trim()
+        }));
+
+        // 3. Parse Nacionalidades
+        const newNac = nacRows.filter(r => r.nacionalidad).map(r => ({
+          nacionalidad: String(r.nacionalidad).trim(),
+          bandera_url: String(r.bandera_url || '').trim()
+        }));
+
+        // 4. Parse Cartas
+        const newCartas = cartasRows.filter(r => r.jugador).map((r, idx) => ({
+          id: String(r.id || `CARD_${idx + 1}`).trim(),
+          jugador: String(r.jugador).trim(),
+          seccion: String(r.seccion || 'General').trim(),
+          posicion: String(r.posicion || 'JUG').trim().toUpperCase(),
+          equipo: String(r.equipo || 'Agente Libre').trim(),
+          liga: String(r.liga || '').trim(),
+          nacionalidad: String(r.nacionalidad || '').trim(),
+          imagen_jugador: String(r.imagen_jugador || '').trim(),
+          media: r.media ? Number(r.media) : ''
+        }));
+
+        if (newCartas.length === 0) {
+          throw new Error('La pestaña "Cartas" está vacía o no tiene la columna "jugador".');
+        }
+
+        // 5. Parse Sobres
+        const newSobres = sobresRows.filter(r => r.nombre).map((r, idx) => {
+          let weights = [45, 25, 14, 7, 4, 2.5, 1.3, 0.7, 0.3, 0.2];
+          if (r.pesos_rareza) {
+            const parsedW = String(r.pesos_rareza)
+              .replace(/[\[\]]/g, '')
+              .split(/[,;|]/)
+              .map(n => parseFloat(n.trim()))
+              .filter(n => !isNaN(n));
+            if (parsedW.length > 0) {
+              while (parsedW.length < 10) parsedW.push(0);
+              weights = parsedW.slice(0, 10);
+            }
+          }
+          return {
+            id: String(r.id || `PACK_${idx + 1}`).trim(),
+            nombre: String(r.nombre).trim(),
+            descripcion: String(r.descripcion || 'Sobre oficial de la colección').trim(),
+            precio: Number(r.precio) || 200,
+            cantidad_cartas: Math.max(1, Math.min(10, Number(r.cantidad_cartas) || 4)),
+            color_sobre: String(r.color_sobre || '#3b82f6').trim(),
+            filtro_seccion: String(r.filtro_seccion || 'TODAS').trim(),
+            pesos_rareza: weights
+          };
+        });
+
+        // 6. Parse Objetivos
+        const newObjetivos = objRows.filter(r => r.titulo).map((r, idx) => ({
+          id: String(r.id || `OBJ_${idx + 1}`).trim(),
+          titulo: String(r.titulo).trim(),
+          descripcion: String(r.descripcion || '').trim(),
+          tipo: String(r.tipo || 'total_cartas').trim().toLowerCase(),
+          objetivo_valor: String(r.objetivo_valor || '').trim(),
+          cantidad_requerida: Number(r.cantidad_requerida) || 1,
+          recompensa_monedas: Number(r.recompensa_monedas) || 300
+        }));
+
+        db = {
+          config: newConfig,
+          cartas: newCartas,
+          equipos: newEquipos.length ? newEquipos : DEMO_DATABASE.equipos,
+          nacionalidades: newNac.length ? newNac : DEMO_DATABASE.nacionalidades,
+          sobres: newSobres.length ? newSobres : DEMO_DATABASE.sobres,
+          objetivos: newObjetivos
+        };
+
+        state.sheetId = sheetId;
+        if (!isInitialBoot && !localStorage.getItem(STORAGE_KEY)) {
+          state.coins = Number(newConfig.monedas_iniciales) || 1500;
+        }
+        saveState();
+        applyConfigTheme();
+        populateAlbumFilters();
+        renderAllViews();
+        updateSheetStatusUI(true);
+        if (!isInitialBoot) {
+          closeSheetModal();
+          showToast(`¡Conectado! ${newCartas.length} cartas cargadas desde Google Sheets.`, 'success');
+        }
+      } catch (err) {
+        console.error(err);
+        updateSheetStatusUI(false);
+        showToast(`Error conectando Google Sheet: ${err.message}`, 'error');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = 'Cargar Datos en Vivo';
+        }
+      }
+    }
+
+    function connectGoogleSheet() {
+      const raw = document.getElementById('input-sheet-id').value;
+      const id = extractSheetId(raw);
+      if (!id) {
+        showToast('Por favor introduce un ID o enlace válido de Google Sheets.', 'error');
+        return;
+      }
+      loadFromGoogleSheets(id, false);
+    }
+
+    function useDemoDataset() {
+      state.sheetId = '';
+      db = JSON.parse(JSON.stringify(DEMO_DATABASE));
+      saveState();
+      applyConfigTheme();
+      populateAlbumFilters();
+      renderAllViews();
+      updateSheetStatusUI(false);
+      closeSheetModal();
+      showToast('Base de datos Demo restaurada.', 'info');
+    }
+
+    function updateSheetStatusUI(connected) {
+      const dot = document.getElementById('sheet-status-dot');
+      const label = document.getElementById('sheet-status-label');
+      if (connected) {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+        label.textContent = 'Sheet Conectado';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        label.textContent = 'Modo Demo';
+      }
+    }
+
+    /* ==========================================================================
+       6. APPLY DYNAMIC CONFIG FROM SHEET (COLORS, TEXTS, ECONOMY)
+       ========================================================================== */
+    function applyConfigTheme() {
+      const cfg = db.config;
+      document.documentElement.style.setProperty('--primary', cfg.color_primario || '#3b82f6');
+      document.documentElement.style.setProperty('--secondary', cfg.color_secundario || '#f59e0b');
+      document.documentElement.style.setProperty('--bg-dark', cfg.color_fondo || '#090d16');
+
+      document.getElementById('ui-game-title').textContent = cfg.titulo_juego || 'ÉTER FUTBOL TCG';
+      document.getElementById('ui-game-subtitle').textContent = cfg.subtitulo_juego || 'Coleccionables';
+      document.getElementById('ui-currency-name').textContent = cfg.nombre_moneda || 'Monedas';
+      document.getElementById('ui-trade-req').textContent = Number(cfg.repetidas_para_intercambio) || 3;
+      document.title = cfg.titulo_juego || 'Futbol TCG Studio';
+      updateHeaderStats();
+    }
+
+    function updateHeaderStats() {
+      document.getElementById('ui-coins').textContent = state.coins.toLocaleString('es-ES');
+
+      // Owned unique players count
+      const ownedPlayerIds = new Set();
+      let totalDupes = 0;
+      Object.entries(state.inventory).forEach(([key, count]) => {
+        if (count > 0) {
+          const cardId = key.split('__')[0];
+          ownedPlayerIds.add(cardId);
+          if (count > 1) totalDupes += (count - 1);
+        }
+      });
+
+      document.getElementById('badge-album-count').textContent = `${ownedPlayerIds.size}/${db.cartas.length}`;
+      document.getElementById('badge-dupes-count').textContent = totalDupes;
+
+      // Check claimable quests
+      const allQuests = buildAllQuests();
+      const readyCount = allQuests.filter(q => q.completed && !q.claimed).length;
+      const qBadge = document.getElementById('badge-quests-ready');
+      if (readyCount > 0) {
+        qBadge.textContent = readyCount;
+        qBadge.classList.remove('hidden');
+      } else {
+        qBadge.classList.add('hidden');
+      }
+    }
+
+    /* ==========================================================================
+       7. CARD COMPONENT RENDERER (AUTOMATICALLY READS PLAYER, CREST, FLAG & RARITY)
+       ========================================================================== */
+    function getTeamCrest(teamName) {
+      const found = db.equipos.find(e => e.equipo.toLowerCase() === (teamName || '').toLowerCase());
+      return found && found.escudo_url ? found.escudo_url : FALLBACK_CREST_IMG;
+    }
+
+    function getCountryFlag(countryName) {
+      const found = db.nacionalidades.find(n => n.nacionalidad.toLowerCase() === (countryName || '').toLowerCase());
+      return found && found.bandera_url ? found.bandera_url : FALLBACK_FLAG_IMG;
+    }
+
+    function getRarityMeta(rarityId) {
+      return RARITIES.find(r => r.id === rarityId) || RARITIES[0];
+    }
+
+    function renderCardHTML(card, rarityId, options = {}) {
+      const rarity = getRarityMeta(rarityId);
+      const crestUrl = getTeamCrest(card.equipo);
+      const flagUrl = getCountryFlag(card.nacionalidad);
+      const playerImg = card.imagen_jugador || FALLBACK_PLAYER_IMG;
+      const unownedClass = options.unowned ? 'card-unowned' : '';
+      const countBadge = options.count && options.count > 1
+        ? `<div class="absolute top-2 right-2 z-20 bg-amber-400 text-slate-950 font-black text-[11px] px-2 py-0.5 rounded-full shadow-md">x${options.count}</div>`
+        : '';
+      const statusPill = options.pullStatus
+        ? `<div class="absolute top-2 left-2 z-20 ${options.pullStatus === 'NUEVA' ? 'bg-emerald-400 text-slate-950' : 'bg-slate-900/90 text-amber-300 border border-amber-400/50'} font-extrabold text-[10px] px-2 py-0.5 rounded-full shadow">${options.pullStatus}</div>`
+        : '';
+
+      const eterParticles = rarity.id === 'eter'
+        ? `<div class="eter-particles"><span></span><span></span><span></span><span></span><span></span></div>`
+        : '';
+
+      return `
+        <div class="tcg-card rarity-${rarity.id} ${unownedClass}" 
+             ${options.onClick ? `onclick="${options.onClick}"` : ''}
+             onmousemove="handleCardTilt(event, this)" 
+             onmouseleave="resetCardTilt(this)">
+          ${countBadge}
+          ${statusPill}
+          <div class="tcg-foil"></div>
+          <div class="tcg-glare"></div>
+          ${eterParticles}
+
+          <div class="tcg-card-inner p-2.5 text-white">
+            <!-- Top Row: Rating/Position + Rarity Gem -->
+            <div class="flex items-start justify-between z-10">
+              <div class="flex flex-col items-center bg-black/45 backdrop-blur-sm px-2 py-1 rounded-lg border border-white/15">
+                ${card.media ? `<span class="font-display text-base sm:text-lg font-bold leading-none text-white">${card.media}</span>` : ''}
+                <span class="text-[10px] font-extrabold tracking-wider text-amber-300 leading-tight">${card.posicion}</span>
+              </div>
+
+              <!-- Crest & Flag Stack -->
+              <div class="flex flex-col items-center gap-1 bg-black/40 backdrop-blur-sm p-1 rounded-lg border border-white/10">
+                <img src="${crestUrl}" onerror="this.src='${FALLBACK_CREST_IMG}'" alt="${card.equipo}" class="w-6 h-6 object-contain drop-shadow" />
+                <img src="${flagUrl}" onerror="this.src='${FALLBACK_FLAG_IMG}'" alt="${card.nacionalidad}" class="w-6 h-4 object-cover rounded-[2px] shadow-sm" />
+              </div>
+            </div>
+
+            <!-- Center: Player Portrait -->
+            <div class="relative flex-1 flex items-end justify-center overflow-hidden my-1">
+              <img src="${playerImg}" onerror="this.src='${FALLBACK_PLAYER_IMG}'" alt="${card.jugador}" class="max-h-full w-auto object-contain drop-shadow-[0_8px_12px_rgba(0,0,0,0.85)] transform transition-transform duration-300 group-hover:scale-105" />
+            </div>
+
+            <!-- Bottom Info Plate -->
+            <div class="z-10 bg-black/65 backdrop-blur-md rounded-xl p-2 border border-white/15 text-center space-y-1">
+              <div class="flex items-center justify-center gap-1">
+                <span class="text-[9px] uppercase tracking-wider font-bold px-1.5 py-0.2 rounded ${rarity.badgeBg}">
+                  ${rarity.id === 'eter' ? '✦ ÉTER ✦' : rarity.name}
+                </span>
+              </div>
+              <p class="font-display text-sm sm:text-base font-bold uppercase tracking-wide truncate leading-tight text-white">
+                ${card.jugador}
+              </p>
+              <div class="flex items-center justify-between text-[9px] text-slate-300 border-t border-white/10 pt-1 px-0.5">
+                <span class="truncate max-w-[55%]">${card.equipo}</span>
+                <span class="truncate max-w-[42%] text-amber-200/90 font-semibold">${card.seccion}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function handleCardTilt(e, el) {
+      const rect = el.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      const px = (x / rect.width) * 100;
+      const py = (y / rect.height) * 100;
+      const rx = ((py - 50) / 50) * -10;
+      const ry = ((px - 50) / 50) * 10;
+
+      el.style.setProperty('--card-mx', `${px}%`);
+      el.style.setProperty('--card-my', `${py}%`);
+      el.style.setProperty('--card-rx', `${rx}deg`);
+      el.style.setProperty('--card-ry', `${ry}deg`);
+    }
+
+    function resetCardTilt(el) {
+      el.style.setProperty('--card-mx', '50%');
+      el.style.setProperty('--card-my', '50%');
+      el.style.setProperty('--card-rx', '0deg');
+      el.style.setProperty('--card-ry', '0deg');
+    }
+
+    /* ==========================================================================
+       8. PACK STORE & WEIGHTED PROBABILITY ENGINE
+       ========================================================================== */
+    function renderPacksStore() {
+      const grid = document.getElementById('packs-grid');
+      const currency = db.config.nombre_moneda || 'Monedas';
+
+      grid.innerHTML = db.sobres.map(pack => {
+        const totalWeight = pack.pesos_rareza.reduce((a, b) => a + b, 0) || 100;
+        const probTags = RARITIES.map((r, idx) => {
+          const pct = ((pack.pesos_rareza[idx] || 0) / totalWeight) * 100;
+          if (pct <= 0) return '';
+          return `
+            <div class="flex items-center justify-between text-[11px] py-0.5 px-2 rounded bg-black/30">
+              <span class="font-semibold ${r.textGlow}">${r.name}</span>
+              <span class="text-slate-300 tabular-nums">${pct >= 1 ? pct.toFixed(1) : pct.toFixed(2)}%</span>
+            </div>
+          `;
+        }).join('');
+
+        const sectionLabel = (!pack.filtro_seccion || pack.filtro_seccion.toUpperCase() === 'TODAS')
+          ? 'Todas las Secciones'
+          : `Sección: ${pack.filtro_seccion}`;
+
+        return `
+          <div class="glass-panel rounded-3xl p-5 flex flex-col justify-between space-y-5 border border-white/10 hover:border-white/25 transition group">
+            <div class="space-y-4">
+              <!-- Visual Pack Foil Header -->
+              <div class="relative h-44 rounded-2xl flex flex-col items-center justify-center p-4 text-center overflow-hidden shadow-inner"
+                   style="background: linear-gradient(135deg, ${pack.color_sobre}, #0f172a 85%);">
+                <div class="absolute inset-0 opacity-20 bg-[radial-gradient(circle_at_30%_20%,white,transparent_60%)]"></div>
+                <span class="relative z-10 text-[10px] font-extrabold uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-black/40 text-white border border-white/20 mb-2">
+                  ${sectionLabel}
+                </span>
+                <h3 class="relative z-10 font-display text-2xl font-bold uppercase text-white drop-shadow">
+                  ${pack.nombre}
+                </h3>
+                <p class="relative z-10 text-xs text-white/80 mt-1 font-semibold">
+                  Contiene ${pack.cantidad_cartas} cartas
+                </p>
+              </div>
+
+              <p class="text-xs text-slate-300 leading-relaxed">${pack.descripcion}</p>
+
+              <!-- Drop Rates Accordion / Box -->
+              <details class="bg-slate-900/70 rounded-xl border border-white/5 p-2.5">
+                <summary class="text-xs font-semibold text-slate-300 cursor-pointer select-none flex items-center justify-between">
+                  <span>📊 Ver probabilidades (10 rarezas)</span>
+                  <span class="text-[10px] text-slate-500">Desplegar</span>
+                </summary>
+                <div class="grid grid-cols-2 gap-1.5 mt-2.5 pt-2 border-t border-white/10">
+                  ${probTags}
+                </div>
+              </details>
+            </div>
+
+            <button onclick="buyAndOpenPack('${pack.id}')"
+              class="w-full py-3 px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 text-slate-950 shadow-lg shadow-amber-500/20 transition transform active:scale-95">
+              <span>Abrir Sobre</span>
+              <span class="px-2 py-0.5 rounded-md bg-black/20 font-black">${pack.precio.toLocaleString('es-ES')} ${currency}</span>
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function rollRarity(weights) {
+      const total = weights.reduce((acc, w) => acc + Math.max(0, w), 0);
+      if (total <= 0) return RARITIES[0].id;
+      let roll = Math.random() * total;
+      for (let i = 0; i < RARITIES.length; i++) {
+        roll -= Math.max(0, weights[i] || 0);
+        if (roll <= 0) return RARITIES[i].id;
+      }
+      return RARITIES[0].id;
+    }
+
+    function buyAndOpenPack(packId) {
+      const pack = db.sobres.find(p => p.id === packId);
+      if (!pack) return;
+
+      if (state.coins < pack.precio) {
+        showToast(`No tienes suficientes ${db.config.nombre_moneda || 'Monedas'}.`, 'error');
+        return;
+      }
+
+      // Filter eligible cards by section if configured
+      let pool = db.cartas;
+      if (pack.filtro_seccion && pack.filtro_seccion.toUpperCase() !== 'TODAS') {
+        const filtered = db.cartas.filter(c => c.seccion.toLowerCase() === pack.filtro_seccion.toLowerCase());
+        if (filtered.length > 0) pool = filtered;
+      }
+
+      if (pool.length === 0) {
+        showToast('No hay cartas disponibles para este sobre.', 'error');
+        return;
+      }
+
+      // Deduct coins & increment pack counter
+      state.coins -= pack.precio;
+      state.packsOpened += 1;
+
+      const pulled = [];
+      for (let i = 0; i < pack.cantidad_cartas; i++) {
+        const randomCard = pool[Math.floor(Math.random() * pool.length)];
+        const rarityId = rollRarity(pack.pesos_rareza);
+        const invKey = `${randomCard.id}__${rarityId}`;
+        const prevCount = state.inventory[invKey] || 0;
+        state.inventory[invKey] = prevCount + 1;
+
+        pulled.push({
+          card: randomCard,
+          rarityId,
+          status: prevCount === 0 ? 'NUEVA' : '+1 REPETIDA',
+          flipped: false
+        });
+      }
+
+      state.currentPulledCards = pulled;
+      saveState();
+      updateHeaderStats();
+      openPackOpeningModal(pack, pulled);
+    }
+
+    function openPackOpeningModal(pack, pulled) {
+      const modal = document.getElementById('modal-pack-opening');
+      const container = document.getElementById('opening-cards-container');
+      document.getElementById('opening-pack-badge').textContent = pack.nombre;
+      document.getElementById('opening-pack-title').textContent = '¡Haz clic en las cartas para revelarlas!';
+      document.getElementById('btn-flip-all').classList.remove('hidden');
+      document.getElementById('btn-close-opening').classList.add('hidden');
+
+      container.innerHTML = pulled.map((item, idx) => {
+        const r = getRarityMeta(item.rarityId);
+        const highTierGlow = r.tier >= 7
+          ? 'ring-2 ring-amber-300 shadow-[0_0_30px_rgba(251,191,36,0.65)]'
+          : r.tier >= 4
+            ? 'ring-1 ring-cyan-400/70 shadow-[0_0_20px_rgba(56,189,248,0.4)]'
+            : '';
+
+        return `
+          <div class="flip-scene">
+            <div id="pull-flip-${idx}" onclick="flipSinglePulledCard(${idx})" class="flip-card">
+              <!-- Back of Card -->
+              <div class="flip-face flip-back ${highTierGlow} p-4 text-center">
+                <div class="w-12 h-12 rounded-full bg-white/10 flex items-center justify-center mb-2 border border-white/20">
+                  <span class="font-display font-bold text-lg text-amber-300">?</span>
+                </div>
+                <p class="font-display text-sm uppercase tracking-wider text-slate-300">Toca para revelar</p>
+                ${r.tier >= 7 ? `<span class="mt-2 text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300">¡Destello Épico!</span>` : ''}
+              </div>
+              <!-- Front of Card -->
+              <div class="flip-face flip-front">
+                ${renderCardHTML(item.card, item.rarityId, { pullStatus: item.status })}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      modal.classList.remove('hidden');
+    }
+
+    function flipSinglePulledCard(idx) {
+      const item = state.currentPulledCards[idx];
+      if (!item || item.flipped) return;
+      item.flipped = true;
+      const el = document.getElementById(`pull-flip-${idx}`);
+      if (el) el.classList.add('is-flipped');
+
+      const r = getRarityMeta(item.rarityId);
+      if (r.tier >= 8) {
+        showToast(`🌟 ¡INCREÍBLE! Has obtenido a ${item.card.jugador} en rareza ${r.name.toUpperCase()}!`, 'success');
+      }
+      checkAllFlipped();
+    }
+
+    function flipAllPulledCards() {
+      state.currentPulledCards.forEach((_, idx) => {
+        setTimeout(() => flipSinglePulledCard(idx), idx * 140);
+      });
+    }
+
+    function checkAllFlipped() {
+      const allDone = state.currentPulledCards.every(c => c.flipped);
+      if (allDone) {
+        document.getElementById('opening-pack-title').textContent = '¡Cartas añadidas a tu colección!';
+        document.getElementById('btn-flip-all').classList.add('hidden');
+        document.getElementById('btn-close-opening').classList.remove('hidden');
+      }
+    }
+
+    function closePackOpening() {
+      document.getElementById('modal-pack-opening').classList.add('hidden');
+      renderAllViews();
+    }
+
+    /* ==========================================================================
+       9. ALBUM VIEW & 3D CARD INSPECTOR
+       ========================================================================== */
+    function populateAlbumFilters() {
+      const secciones = [...new Set(db.cartas.map(c => c.seccion).filter(Boolean))];
+      const equipos = [...new Set(db.cartas.map(c => c.equipo).filter(Boolean))];
+      const nacionalidades = [...new Set(db.cartas.map(c => c.nacionalidad).filter(Boolean))];
+
+      fillSelect('filter-seccion', 'Todas las Secciones', secciones);
+      fillSelect('filter-equipo', 'Todos los Equipos', equipos);
+      fillSelect('filter-nacionalidad', 'Todas las Nacionalidades', nacionalidades);
+    }
+
+    function fillSelect(id, defaultLabel, items) {
+      const sel = document.getElementById(id);
+      const current = sel.value;
+      sel.innerHTML = `<option value="">${defaultLabel}</option>` +
+        items.map(v => `<option value="${v}">${v}</option>`).join('');
+      if (items.includes(current)) sel.value = current;
+    }
+
+    function getOwnedRaritiesForCard(cardId) {
+      const owned = [];
+      RARITIES.forEach(r => {
+        const count = state.inventory[`${cardId}__${r.id}`] || 0;
+        if (count > 0) owned.push({ rarity: r, count });
+      });
+      return owned;
+    }
+
+    function renderAlbum() {
+      const search = document.getElementById('filter-search').value.trim().toLowerCase();
+      const fSeccion = document.getElementById('filter-seccion').value;
+      const fEquipo = document.getElementById('filter-equipo').value;
+      const fNac = document.getElementById('filter-nacionalidad').value;
+      const fRarezaMode = document.getElementById('filter-rareza').value;
+      const fEstado = document.getElementById('filter-estado').value;
+
+      // Update global progress bars
+      let ownedUniquePlayers = 0;
+      let ownedUniqueVariants = 0;
+      db.cartas.forEach(c => {
+        const variants = getOwnedRaritiesForCard(c.id);
+        if (variants.length > 0) ownedUniquePlayers++;
+        ownedUniqueVariants += variants.length;
+      });
+
+      const totalPlayers = db.cartas.length || 1;
+      const pct = Math.round((ownedUniquePlayers / totalPlayers) * 100);
+      document.getElementById('album-progress-text').textContent = `${ownedUniquePlayers} / ${db.cartas.length} (${pct}%)`;
+      document.getElementById('album-progress-bar').style.width = `${pct}%`;
+      document.getElementById('album-variants-text').textContent = `${ownedUniqueVariants} / ${db.cartas.length * RARITIES.length}`;
+
+      // Filter base cards
+      const filteredCards = db.cartas.filter(c => {
+        if (search && !c.jugador.toLowerCase().includes(search) && !c.equipo.toLowerCase().includes(search)) return false;
+        if (fSeccion && c.seccion !== fSeccion) return false;
+        if (fEquipo && c.equipo !== fEquipo) return false;
+        if (fNac && c.nacionalidad !== fNac) return false;
+        return true;
+      });
+
+      const grid = document.getElementById('album-grid');
+      const cardsHtml = [];
+
+      filteredCards.forEach(card => {
+        const ownedVariants = getOwnedRaritiesForCard(card.id);
+        const isOwned = ownedVariants.length > 0;
+
+        if (fEstado === 'owned' && !isOwned) return;
+        if (fEstado === 'missing' && isOwned) return;
+
+        if (fRarezaMode === 'all_variants') {
+          if (!isOwned) {
+            cardsHtml.push(renderCardHTML(card, 'comun', { unowned: true }));
+          } else {
+            ownedVariants.forEach(v => {
+              cardsHtml.push(renderCardHTML(card, v.rarity.id, {
+                count: v.count,
+                onClick: `openInspector('${card.id}', '${v.rarity.id}')`
+              }));
+            });
+          }
+        } else {
+          // Best rarity mode
+          if (!isOwned) {
+            cardsHtml.push(renderCardHTML(card, 'comun', { unowned: true }));
+          } else {
+            const best = ownedVariants[ownedVariants.length - 1];
+            const totalCopies = ownedVariants.reduce((sum, v) => sum + v.count, 0);
+            cardsHtml.push(renderCardHTML(card, best.rarity.id, {
+              count: totalCopies,
+              onClick: `openInspector('${card.id}', '${best.rarity.id}')`
+            }));
+          }
+        }
+      });
+
+      grid.innerHTML = cardsHtml.length > 0
+        ? cardsHtml.join('')
+        : `<div class="col-span-full text-center py-12 text-slate-400">No se encontraron cartas con los filtros actuales.</div>`;
+    }
+
+    function openInspector(cardId, rarityId) {
+      const card = db.cartas.find(c => c.id === cardId);
+      if (!card) return;
+      const rarity = getRarityMeta(rarityId);
+
+      const pill = document.getElementById('inspector-rarity-pill');
+      pill.textContent = `Rareza ${rarity.name}`;
+      pill.className = `text-xs font-extrabold uppercase tracking-widest px-3.5 py-1 rounded-full ${rarity.badgeBg}`;
+
+      document.getElementById('inspector-card-slot').innerHTML = renderCardHTML(card, rarityId);
+
+      // Show all owned variants for this player so user can switch between them
+      const variants = getOwnedRaritiesForCard(cardId);
+      document.getElementById('inspector-variants-bar').innerHTML = variants.map(v => `
+        <button onclick="openInspector('${cardId}', '${v.rarity.id}')"
+          class="text-xs px-2.5 py-1 rounded-lg font-bold transition ${v.rarity.id === rarityId ? 'ring-2 ring-white scale-105' : 'opacity-75 hover:opacity-100'} ${v.rarity.badgeBg}">
+          ${v.rarity.name} (x${v.count})
+        </button>
+      `).join('');
+
+      document.getElementById('modal-inspector').classList.remove('hidden');
+    }
+
+    function closeInspector() {
+      document.getElementById('modal-inspector').classList.add('hidden');
+    }
+
+    /* ==========================================================================
+       10. DUPLICATE EXCHANGE (QUICK SELL & RARITY TRADE-UP FUSION)
+       ========================================================================== */
+    function getSellValue(rarityId) {
+      const base = Number(db.config.valor_venta_base) || 25;
+      const r = getRarityMeta(rarityId);
+      return base * r.mult;
+    }
+
+    function renderExchange() {
+      const reqCount = Math.max(2, Number(db.config.repetidas_para_intercambio) || 3);
+      const currency = db.config.nombre_moneda || 'Monedas';
+
+      // Collect all duplicates
+      const dupesList = [];
+      let totalSellCoins = 0;
+      const dupesByRarity = {};
+      RARITIES.forEach(r => dupesByRarity[r.id] = 0);
+
+      Object.entries(state.inventory).forEach(([key, count]) => {
+        if (count > 1) {
+          const [cardId, rarityId] = key.split('__');
+          const card = db.cartas.find(c => c.id === cardId);
+          if (!card) return;
+          const extra = count - 1;
+          const unitVal = getSellValue(rarityId);
+          totalSellCoins += extra * unitVal;
+          dupesByRarity[rarityId] = (dupesByRarity[rarityId] || 0) + extra;
+          dupesList.push({ key, card, rarityId, extra, unitVal });
+        }
+      });
+
+      document.getElementById('sell-all-value').textContent = `${totalSellCoins.toLocaleString('es-ES')} ${currency}`;
+      document.getElementById('btn-sell-all-dupes').disabled = totalSellCoins <= 0;
+
+      // Render Trade-Up Tiers (Tier 1..9 -> Next Tier)
+      const tradeGrid = document.getElementById('tradeup-tiers-grid');
+      tradeGrid.innerHTML = RARITIES.slice(0, RARITIES.length - 1).map((r, idx) => {
+        const nextR = RARITIES[idx + 1];
+        const available = dupesByRarity[r.id] || 0;
+        const canFuse = available >= reqCount;
+
+        return `
+          <div class="glass-panel rounded-2xl p-4 flex flex-col justify-between gap-3 border border-white/10">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold px-2.5 py-1 rounded-lg ${r.badgeBg}">${reqCount}x ${r.name}</span>
+              <span class="text-slate-400 font-bold">➔</span>
+              <span class="text-xs font-bold px-2.5 py-1 rounded-lg ${nextR.badgeBg}">1x ${nextR.name}</span>
+            </div>
+            <div class="flex items-center justify-between text-xs text-slate-400">
+              <span>Repetidas disponibles:</span>
+              <span class="font-bold ${canFuse ? 'text-emerald-400' : 'text-slate-300'}">${available} / ${reqCount}</span>
+            </div>
+            <button onclick="executeRarityTradeUp('${r.id}')" ${canFuse ? '' : 'disabled'}
+              class="w-full py-2 rounded-xl text-xs font-bold transition ${canFuse ? 'bg-gradient-to-r from-cyan-400 to-blue-500 text-slate-950 hover:brightness-110 shadow' : 'bg-slate-800 text-slate-500 cursor-not-allowed'}">
+              ${canFuse ? `Fusionar a ${nextR.name}` : `Faltan ${reqCount - available} repetidas`}
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      // Render Duplicate Cards Grid
+      const dupesGrid = document.getElementById('duplicates-grid');
+      if (dupesList.length === 0) {
+        dupesGrid.innerHTML = `<div class="col-span-full glass-panel rounded-2xl p-8 text-center text-slate-400 text-sm">No tienes cartas repetidas todavía. ¡Abre más sobres en la tienda!</div>`;
+      } else {
+        dupesGrid.innerHTML = dupesList.map(d => `
+          <div class="flex flex-col gap-2">
+            ${renderCardHTML(d.card, d.rarityId, { count: d.extra + 1 })}
+            <button onclick="sellSingleDuplicate('${d.key}')"
+              class="w-full py-2 px-3 rounded-xl text-xs font-bold bg-slate-800 hover:bg-amber-500 hover:text-slate-950 text-amber-300 border border-amber-500/30 transition">
+              Vender 1 (+${d.unitVal} ${currency})
+            </button>
+          </div>
+        `).join('');
+      }
+    }
+
+    function sellSingleDuplicate(invKey) {
+      const count = state.inventory[invKey] || 0;
+      if (count <= 1) return;
+      const [, rarityId] = invKey.split('__');
+      const val = getSellValue(rarityId);
+      state.inventory[invKey] = count - 1;
+      state.coins += val;
+      saveState();
+      updateHeaderStats();
+      renderExchange();
+      showToast(`Carta repetida vendida por +${val} ${db.config.nombre_moneda || 'Monedas'}.`, 'success');
+    }
+
+    function sellAllDuplicates() {
+      let earned = 0;
+      Object.entries(state.inventory).forEach(([key, count]) => {
+        if (count > 1) {
+          const [, rarityId] = key.split('__');
+          const extra = count - 1;
+          earned += extra * getSellValue(rarityId);
+          state.inventory[key] = 1;
+        }
+      });
+      if (earned <= 0) return;
+      state.coins += earned;
+      saveState();
+      updateHeaderStats();
+      renderExchange();
+      showToast(`¡Todas las repetidas vendidas por +${earned.toLocaleString('es-ES')} ${db.config.nombre_moneda || 'Monedas'}!`, 'success');
+    }
+
+    function executeRarityTradeUp(sourceRarityId) {
+      const reqCount = Math.max(2, Number(db.config.repetidas_para_intercambio) || 3);
+      const rIdx = RARITIES.findIndex(r => r.id === sourceRarityId);
+      if (rIdx < 0 || rIdx >= RARITIES.length - 1) return;
+      const targetRarity = RARITIES[rIdx + 1];
+
+      // Gather duplicate slots of sourceRarityId
+      const dupeKeys = Object.entries(state.inventory)
+        .filter(([key, count]) => key.endsWith(`__${sourceRarityId}`) && count > 1)
+        .map(([key]) => key);
+
+      let totalAvailable = dupeKeys.reduce((acc, k) => acc + (state.inventory[k] - 1), 0);
+      if (totalAvailable < reqCount) return;
+
+      // Consume reqCount duplicates
+      let remaining = reqCount;
+      for (const k of dupeKeys) {
+        while (state.inventory[k] > 1 && remaining > 0) {
+          state.inventory[k] -= 1;
+          remaining -= 1;
+        }
+        if (remaining === 0) break;
+      }
+
+      // Grant 1 random card of targetRarity
+      const randomCard = db.cartas[Math.floor(Math.random() * db.cartas.length)];
+      const newKey = `${randomCard.id}__${targetRarity.id}`;
+      state.inventory[newKey] = (state.inventory[newKey] || 0) + 1;
+
+      saveState();
+      updateHeaderStats();
+      renderExchange();
+      showToast(`✨ ¡Fusión exitosa! Obtuviste a ${randomCard.jugador} (${targetRarity.name}).`, 'success');
+    }
+
+    /* ==========================================================================
+       11. OBJECTIVES ENGINE (GLOBAL FROM SHEET + AUTO-GENERATED DYNAMICALLY)
+       ========================================================================== */
+    function buildAllQuests() {
+      const quests = [];
+
+      // 1. Global Objectives from Sheet
+      db.objetivos.forEach(obj => {
+        const progress = evaluateQuestProgress(obj.tipo, obj.objetivo_valor);
+        quests.push({
+          ...obj,
+          category: 'global',
+          progress,
+          completed: progress >= obj.cantidad_requerida,
+          claimed: !!state.claimedQuests[obj.id]
+        });
+      });
+
+      // 2. Auto-Generated Objectives per Team in Sheet
+      const teamReward = Number(db.config.recompensa_objetivo_equipo) || 500;
+      const uniqueTeams = [...new Set(db.cartas.map(c => c.equipo).filter(Boolean))];
+      uniqueTeams.forEach(team => {
+        const teamCards = db.cartas.filter(c => c.equipo === team);
+        if (teamCards.length === 0) return;
+        const id = `AUTO_TEAM_${team}`;
+        const progress = evaluateQuestProgress('equipo', team);
+        quests.push({
+          id,
+          titulo: `Plantilla Completa: ${team}`,
+          descripcion: `Colecciona todos los jugadores del ${team} en cualquier rareza.`,
+          tipo: 'equipo',
+          objetivo_valor: team,
+          cantidad_requerida: teamCards.length,
+          recompensa_monedas: teamReward,
+          category: 'auto',
+          badgeLabel: 'Equipo',
+          progress,
+          completed: progress >= teamCards.length,
+          claimed: !!state.claimedQuests[id]
+        });
+      });
+
+      // 3. Auto-Generated Objectives per Nationality in Sheet
+      const nacReward = Number(db.config.recompensa_objetivo_nacionalidad) || 450;
+      const uniqueNacs = [...new Set(db.cartas.map(c => c.nacionalidad).filter(Boolean))];
+      uniqueNacs.forEach(nac => {
+        const nacCards = db.cartas.filter(c => c.nacionalidad === nac);
+        if (nacCards.length === 0) return;
+        const id = `AUTO_NAC_${nac}`;
+        const progress = evaluateQuestProgress('nacionalidad', nac);
+        quests.push({
+          id,
+          titulo: `Selección Nacional: ${nac}`,
+          descripcion: `Consigue todos los jugadores de ${nac} disponibles en el álbum.`,
+          tipo: 'nacionalidad',
+          objetivo_valor: nac,
+          cantidad_requerida: nacCards.length,
+          recompensa_monedas: nacReward,
+          category: 'auto',
+          badgeLabel: 'Nacionalidad',
+          progress,
+          completed: progress >= nacCards.length,
+          claimed: !!state.claimedQuests[id]
+        });
+      });
+
+      // 4. Auto-Generated Objectives per Section in Sheet
+      const secReward = Number(db.config.recompensa_objetivo_seccion) || 900;
+      const uniqueSecs = [...new Set(db.cartas.map(c => c.seccion).filter(Boolean))];
+      uniqueSecs.forEach(sec => {
+        const secCards = db.cartas.filter(c => c.seccion === sec);
+        if (secCards.length === 0) return;
+        const id = `AUTO_SEC_${sec}`;
+        const progress = evaluateQuestProgress('seccion', sec);
+        quests.push({
+          id,
+          titulo: `Maestro de Sección: ${sec}`,
+          descripcion: `Completa el 100% de las cartas de la sección "${sec}".`,
+          tipo: 'seccion',
+          objetivo_valor: sec,
+          cantidad_requerida: secCards.length,
+          recompensa_monedas: secReward,
+          category: 'auto',
+          badgeLabel: 'Sección',
+          progress,
+          completed: progress >= secCards.length,
+          claimed: !!state.claimedQuests[id]
+        });
+      });
+
+      return quests;
+    }
+
+    function evaluateQuestProgress(tipo, valor) {
+      const ownedPlayerIds = new Set();
+      Object.entries(state.inventory).forEach(([key, count]) => {
+        if (count > 0) ownedPlayerIds.add(key.split('__')[0]);
+      });
+
+      if (tipo === 'abrir_sobres') {
+        return state.packsOpened;
+      }
+      if (tipo === 'total_cartas') {
+        return ownedPlayerIds.size;
+      }
+      if (tipo === 'equipo') {
+        return db.cartas.filter(c => c.equipo.toLowerCase() === valor.toLowerCase() && ownedPlayerIds.has(c.id)).length;
+      }
+      if (tipo === 'nacionalidad') {
+        return db.cartas.filter(c => c.nacionalidad.toLowerCase() === valor.toLowerCase() && ownedPlayerIds.has(c.id)).length;
+      }
+      if (tipo === 'seccion') {
+        return db.cartas.filter(c => c.seccion.toLowerCase() === valor.toLowerCase() && ownedPlayerIds.has(c.id)).length;
+      }
+      if (tipo === 'rareza_minima') {
+        const minR = getRarityMeta(valor.toLowerCase());
+        let matchingCount = 0;
+        Object.entries(state.inventory).forEach(([key, count]) => {
+          if (count > 0) {
+            const rId = key.split('__')[1];
+            if (getRarityMeta(rId).tier >= minR.tier) matchingCount += count;
+          }
+        });
+        return matchingCount;
+      }
+      return 0;
+    }
+
+    function setQuestFilter(filter) {
+      state.questFilter = filter;
+      ['all', 'global', 'auto'].forEach(f => {
+        const btn = document.getElementById(`qfilter-${f}`);
+        btn.className = f === filter
+          ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white'
+          : 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700';
+      });
+      renderQuests();
+    }
+
+    function renderQuests() {
+      const currency = db.config.nombre_moneda || 'Monedas';
+      let quests = buildAllQuests();
+
+      if (state.questFilter !== 'all') {
+        quests = quests.filter(q => q.category === state.questFilter);
+      }
+
+      // Sort: Claimable first, then in-progress, then already claimed
+      quests.sort((a, b) => {
+        const scoreA = a.completed && !a.claimed ? 0 : (!a.completed ? 1 : 2);
+        const scoreB = b.completed && !b.claimed ? 0 : (!b.completed ? 1 : 2);
+        return scoreA - scoreB;
+      });
+
+      const grid = document.getElementById('quests-grid');
+      grid.innerHTML = quests.map(q => {
+        const capped = Math.min(q.progress, q.cantidad_requerida);
+        const pct = Math.round((capped / Math.max(1, q.cantidad_requerida)) * 100);
+        const tag = q.category === 'auto'
+          ? `<span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">Auto · ${q.badgeLabel}</span>`
+          : `<span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 border border-purple-500/30">Global</span>`;
+
+        let actionBtn = '';
+        if (q.claimed) {
+          actionBtn = `<span class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-400">✓ Reclamado</span>`;
+        } else if (q.completed) {
+          actionBtn = `<button onclick="claimQuest('${q.id.replace(/'/g, "\\'")}', ${q.recompensa_monedas})" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-emerald-400 hover:bg-emerald-300 text-slate-950 shadow-lg shadow-emerald-500/20 animate-pulse transition">Reclamar +${q.recompensa_monedas} ${currency}</button>`;
+        } else {
+          actionBtn = `<span class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/5 text-amber-300 border border-amber-500/20">Premio: ${q.recompensa_monedas} ${currency}</span>`;
+        }
+
+        return `
+          <div class="glass-panel rounded-2xl p-4 flex flex-col justify-between gap-3 border ${q.completed && !q.claimed ? 'border-emerald-400/50' : 'border-white/10'}">
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                ${tag}
+                <span class="text-xs font-bold text-slate-300 tabular-nums">${capped} / ${q.cantidad_requerida}</span>
+              </div>
+              <h4 class="font-display text-lg font-bold uppercase text-white">${q.titulo}</h4>
+              <p class="text-xs text-slate-400">${q.descripcion}</p>
+            </div>
+
+            <div class="space-y-3">
+              <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                <div class="h-full rounded-full transition-all duration-500 ${q.completed ? 'bg-emerald-400' : 'bg-blue-500'}" style="width: ${pct}%"></div>
+              </div>
+              <div class="flex items-center justify-end">
+                ${actionBtn}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function claimQuest(questId, reward) {
+      if (state.claimedQuests[questId]) return;
+      state.claimedQuests[questId] = true;
+      state.coins += Number(reward) || 0;
+      saveState();
+      updateHeaderStats();
+      renderQuests();
+      showToast(`🏆 ¡Objetivo completado! Has recibido +${reward} ${db.config.nombre_moneda || 'Monedas'}.`, 'success');
+    }
+
+    /* ==========================================================================
+       12. NAVIGATION, UTILITIES & MODALS
+       ========================================================================== */
+    function switchTab(tabName) {
+      ['tienda', 'album', 'intercambio', 'objetivos'].forEach(t => {
+        const view = document.getElementById(`view-${t}`);
+        const btn = document.getElementById(`tab-btn-${t}`);
+        if (t === tabName) {
+          view.classList.remove('hidden');
+          btn.classList.add('bg-white/15', 'text-white', 'shadow');
+          btn.classList.remove('text-slate-400', 'hover:text-white', 'hover:bg-white/5');
+        } else {
+          view.classList.add('hidden');
+          btn.classList.remove('bg-white/15', 'text-white', 'shadow');
+          btn.classList.add('text-slate-400', 'hover:text-white', 'hover:bg-white/5');
+        }
+      });
+      renderAllViews();
+    }
+
+    function renderAllViews() {
+      renderPacksStore();
+      renderAlbum();
+      renderExchange();
+      renderQuests();
+    }
+
+    function addBonusCoins(amount) {
+      state.coins += amount;
+      saveState();
+      updateHeaderStats();
+      showToast(`+${amount} ${db.config.nombre_moneda || 'Monedas'} añadidas.`, 'info');
+    }
+
+    function openSheetModal() {
+      document.getElementById('input-sheet-id').value = state.sheetId || '';
+      document.getElementById('modal-sheets').classList.remove('hidden');
+    }
+
+    function closeSheetModal() {
+      document.getElementById('modal-sheets').classList.add('hidden');
+    }
+
+    function resetPlayerProgress() {
+      state.coins = Number(db.config.monedas_iniciales) || 2000;
+      state.inventory = {};
+      state.packsOpened = 0;
+      state.claimedQuests = {};
+      saveState();
+      updateHeaderStats();
+      renderAllViews();
+      closeSheetModal();
+      showToast('Progreso reiniciado a los valores iniciales.', 'info');
+    }
+
+    function downloadTemplateCSVBundle() {
+      const payload = JSON.stringify(DEMO_DATABASE, null, 2);
+      const blob = new Blob([payload], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'plantilla_google_sheets_futbol_tcg.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Plantilla descargada. Úsala como referencia para tus 6 pestañas.', 'success');
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-950/95 border-emerald-400/50 text-emerald-200',
+        error: 'bg-rose-950/95 border-rose-400/50 text-rose-200',
+        info: 'bg-slate-900/95 border-blue-400/50 text-blue-200'
+      };
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl border backdrop-blur-md shadow-xl text-xs sm:text-sm font-medium transition-all duration-300 transform translate-y-2 opacity-0 ${colors[type] || colors.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3600);
+    }
+
+    /* ==========================================================================
+       13. BOOTSTRAP APPLICATION
+       ========================================================================== */
+    window.addEventListener('DOMContentLoaded', () => {
+      loadSavedState();
+      applyConfigTheme();
+      populateAlbumFilters();
+      switchTab('tienda');
+
+      // If user previously connected a Google Sheet ID, auto-sync it on startup
+      if (state.sheetId) {
+        loadFromGoogleSheets(state.sheetId, true);
+      }
+    });
+  </script>
+</body>
+</html>
