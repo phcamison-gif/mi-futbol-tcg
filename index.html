@@ -74,6 +74,58 @@
     }
 
     /* ==========================================================================
+       STICKER BOOK (LIBRO DE CROMOS) PAGINATED SPREAD
+       ========================================================================== */
+    .sticker-book-spread {
+      background: linear-gradient(145deg, rgba(17, 25, 45, 0.92), rgba(8, 13, 24, 0.96));
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow:
+        0 30px 65px -15px rgba(0, 0, 0, 0.9),
+        inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      position: relative;
+      border-radius: 24px;
+      overflow: hidden;
+    }
+
+    @media (min-width: 1024px) {
+      .sticker-book-spine {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 50%;
+        width: 24px;
+        transform: translateX(-50%);
+        background: linear-gradient(90deg,
+          rgba(0, 0, 0, 0.65) 0%,
+          rgba(255, 255, 255, 0.12) 45%,
+          rgba(0, 0, 0, 0.72) 100%);
+        box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.85);
+        pointer-events: none;
+        z-index: 15;
+      }
+    }
+
+    .sticker-slot-empty {
+      aspect-ratio: 5 / 7;
+      border-radius: 18px;
+      border: 2px dashed rgba(148, 163, 184, 0.25);
+      background: radial-gradient(circle at 50% 42%, rgba(148, 163, 184, 0.08), rgba(2, 6, 23, 0.65) 75%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+    }
+
+    .sticker-slot-empty:hover {
+      border-color: rgba(16, 185, 129, 0.55);
+      background: radial-gradient(circle at 50% 42%, rgba(16, 185, 129, 0.12), rgba(2, 6, 23, 0.75) 75%);
+      transform: translateY(-2px);
+    }
+
+    /* ==========================================================================
        3D CARD ARCHITECTURE (CONTAINER QUERY cqw PROPORTIONAL SCALING)
        ========================================================================== */
     .card-stage {
@@ -550,25 +602,23 @@
       <!-- Right Controls: Coins, Web Audio Toggle, Import JSON, Google Sheets -->
       <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
         <div class="flex items-center gap-2 bg-slate-900/95 border border-amber-500/35 px-3.5 py-1.5 rounded-full shadow-inner">
-          <span class="w-5 h-5 rounded-full bg-gradient-to-tr from-amber-500 to-yellow-300 flex items-center justify-center text-[11px] font-black text-slate-950 shadow">$</span>
+          <span class="w-5 h-5 rounded-full bg-gradient-to-tr from-amber-500 to-yellow-300 flex items-center justify-center text-slate-950 shadow" id="ui-coin-svg"></span>
           <span id="ui-coins" class="font-bold text-amber-300 text-sm sm:text-base tabular-nums">2,500</span>
           <span id="ui-currency-name" class="text-xs text-slate-400 hidden sm:inline">Monedas</span>
-          <button onclick="addBonusCoins(500)" title="Añadir +500 monedas de prueba" class="ml-1 w-5 h-5 rounded-full bg-white/10 hover:bg-amber-500/30 text-amber-300 text-xs flex items-center justify-center transition">+</button>
+          <button onclick="addBonusCoins(500)" title="Añadir +500 monedas de prueba" class="ml-1 w-5 h-5 rounded-full bg-white/10 hover:bg-amber-500/30 text-amber-300 flex items-center justify-center transition" id="btn-add-coins-svg"></button>
         </div>
 
-        <button id="btn-audio-toggle" onclick="toggleAudioFX()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-white/5 hover:bg-white/10 text-slate-200 border border-white/10 transition">
-          <span>🔊</span>
-          <span>FX: ON</span>
-        </button>
+        <button id="btn-audio-toggle" onclick="toggleAudioFX()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-white/5 hover:bg-white/10 text-slate-200 border border-white/10 transition"></button>
 
         <button onclick="openJsonModal()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-fuchsia-500/15 hover:bg-fuchsia-500/25 text-fuchsia-200 border border-fuchsia-400/30 transition">
-          <span>🎨</span>
+          <span id="btn-json-svg"></span>
           <span class="hidden md:inline">Importar JSON Editor</span>
         </button>
 
         <button onclick="openSheetModal()" class="flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 transition">
           <span id="sheet-status-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
-          <span id="sheet-status-label">Modo Demo ⚙</span>
+          <span id="sheet-status-label">Modo Demo</span>
+          <span id="btn-sheet-gear-svg"></span>
         </button>
       </div>
     </div>
@@ -576,19 +626,19 @@
     <!-- MAIN 5-TAB NAVIGATION -->
     <nav class="max-w-7xl mx-auto px-4 sm:px-6 flex gap-1.5 sm:gap-2 overflow-x-auto pb-2.5 pt-1">
       <button onclick="switchTab('album')" id="tab-btn-album" class="nav-tab flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition">
-        <span>📖</span> Álbum <span id="badge-album-count" class="text-xs px-1.5 py-0.5 rounded-md bg-white/10">0/24</span>
+        <span id="nav-icon-album"></span> Álbum <span id="badge-album-count" class="text-xs px-1.5 py-0.5 rounded-md bg-white/10">0/24</span>
       </button>
       <button onclick="switchTab('tienda')" id="tab-btn-tienda" class="nav-tab flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition">
-        <span>🛒</span> Tienda de Sobres
+        <span id="nav-icon-tienda"></span> Tienda de Sobres
       </button>
       <button onclick="switchTab('intercambio')" id="tab-btn-intercambio" class="nav-tab flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition">
-        <span>♻️</span> Intercambio <span id="badge-dupes-count" class="text-xs px-1.5 py-0.5 rounded-md bg-amber-500/20 text-amber-300">0</span>
+        <span id="nav-icon-intercambio"></span> Intercambio <span id="badge-dupes-count" class="text-xs px-1.5 py-0.5 rounded-md bg-amber-500/20 text-amber-300">0</span>
       </button>
       <button onclick="switchTab('objetivos')" id="tab-btn-objetivos" class="nav-tab flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition">
-        <span>🏆</span> Objetivos <span id="badge-quests-ready" class="hidden text-xs px-1.5 py-0.5 rounded-full bg-emerald-500 text-slate-950 font-bold">!</span>
+        <span id="nav-icon-objetivos"></span> Objetivos <span id="badge-quests-ready" class="hidden text-xs px-1.5 py-0.5 rounded-full bg-emerald-500 text-slate-950 font-bold">!</span>
       </button>
       <button onclick="switchTab('taller')" id="tab-btn-taller" class="nav-tab flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition">
-        <span>🧪</span> Taller de Cartas
+        <span id="nav-icon-taller"></span> Taller de Cartas
       </button>
     </nav>
   </header>
@@ -600,14 +650,14 @@
   <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 pb-20">
 
     <!-- ========================================================================
-         1. ÁLBUM (CON ZOOM IN / ZOOM OUT Y VITRINA PSA / GRADED 3D)
+         1. ÁLBUM (CUADRÍCULA CON ZOOM + LIBRO DE CROMOS + VITRINA PSA 3D)
          ======================================================================== -->
     <section id="view-album" class="space-y-5">
       <div class="glass-panel rounded-2xl p-5 space-y-4">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <h2 class="font-display text-2xl sm:text-3xl font-bold uppercase tracking-wide text-white">Álbum Coleccionable</h2>
-            <p class="text-slate-400 text-sm">Haz clic en cualquier carta para abrir la <strong class="text-emerald-400">Vitrina PSA 3D</strong> o ajusta el zoom de la cuadrícula.</p>
+            <p class="text-slate-400 text-sm">Haz clic en cualquier carta para abrir la <strong class="text-emerald-400">Vitrina PSA 3D</strong> o cambia entre Cuadrícula y Libro de Cromos.</p>
           </div>
           <div class="w-full md:w-80 space-y-1.5">
             <div class="flex justify-between text-xs font-semibold">
@@ -624,61 +674,71 @@
           </div>
         </div>
 
-        <!-- Filters Row -->
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 pt-2 border-t border-white/10">
-          <input id="filter-search" oninput="renderAlbum()" type="text" placeholder="Buscar jugador..." class="bg-slate-900/90 border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400" />
-          <select id="filter-seccion" onchange="renderAlbum()" class="bg-slate-900/90 border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-400">
+        <!-- Filters Row (7 filters including Nacionalidad & Liga) -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5 pt-2 border-t border-white/10">
+          <input id="filter-search" oninput="onAlbumFilterChange()" type="text" placeholder="Buscar jugador..." class="bg-slate-900/90 border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400" />
+          <select id="filter-seccion" onchange="onAlbumFilterChange()" class="bg-slate-900/90 border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-400">
             <option value="">Todas las Secciones</option>
           </select>
-          <select id="filter-rareza-tier" onchange="renderAlbum()" class="bg-slate-900/90 border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-400">
+          <select id="filter-rareza-tier" onchange="onAlbumFilterChange()" class="bg-slate-900/90 border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-400">
             <option value="">Todas las Rarezas</option>
           </select>
-          <select id="filter-equipo" onchange="renderAlbum()" class="bg-slate-900/90 border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-400">
+          <select id="filter-equipo" onchange="onAlbumFilterChange()" class="bg-slate-900/90 border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-400">
             <option value="">Todos los Equipos</option>
           </select>
-          <select id="filter-estado" onchange="renderAlbum()" class="bg-slate-900/90 border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-400">
+          <select id="filter-liga" onchange="onAlbumFilterChange()" class="bg-slate-900/90 border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-400">
+            <option value="">Todas las Ligas</option>
+          </select>
+          <select id="filter-nacionalidad" onchange="onAlbumFilterChange()" class="bg-slate-900/90 border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-400">
+            <option value="">Todas las Nacionalidades</option>
+          </select>
+          <select id="filter-estado" onchange="onAlbumFilterChange()" class="bg-slate-900/90 border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-400">
             <option value="all">Estado: Todas</option>
             <option value="owned">Solo Conseguidas</option>
             <option value="missing">Solo Faltantes</option>
           </select>
-          <select id="filter-rareza-mode" onchange="renderAlbum()" class="bg-slate-900/90 border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-400">
-            <option value="best">Vista: Mejor Rareza</option>
-            <option value="all_variants">Vista: Todas Variantes</option>
-          </select>
         </div>
 
-        <!-- ZOOM IN / ZOOM OUT BAR -->
+        <!-- View Mode + Variant Mode + Zoom Controls Bar -->
         <div class="flex flex-wrap items-center justify-between gap-3 pt-2.5 border-t border-white/10 text-xs">
-          <div class="flex items-center gap-2">
-            <span class="font-bold text-slate-300">🔍 Zoom de Cuadrícula:</span>
-            <button onclick="stepAlbumZoom(-20)" title="Alejar (Zoom Out)" class="w-8 h-8 rounded-lg bg-slate-900 hover:bg-white/10 border border-white/15 flex items-center justify-center font-bold text-sm transition">
-              ➖
-            </button>
-            <input type="range" id="album-zoom-slider" min="115" max="295" step="5" value="185" oninput="setAlbumZoom(this.value)" class="w-28 sm:w-40" />
-            <button onclick="stepAlbumZoom(20)" title="Acercar (Zoom In)" class="w-8 h-8 rounded-lg bg-slate-900 hover:bg-white/10 border border-white/15 flex items-center justify-center font-bold text-sm transition">
-              ➕
-            </button>
-            <span id="album-zoom-pct" class="font-mono font-bold text-emerald-400 w-12 text-right">100%</span>
+          <!-- View Mode Switcher: Cuadrícula vs Libro de Cromos -->
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="inline-flex rounded-xl bg-slate-950/90 p-1 border border-white/10">
+              <button onclick="setAlbumViewMode('grid')" id="view-mode-grid-btn" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-bold text-xs transition">
+                <span id="icon-view-grid"></span>
+                <span>Cuadrícula</span>
+              </button>
+              <button onclick="setAlbumViewMode('book')" id="view-mode-book-btn" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-bold text-xs transition">
+                <span id="icon-view-book"></span>
+                <span>Libro de Cromos</span>
+              </button>
+            </div>
+
+            <select id="filter-rareza-mode" onchange="onAlbumFilterChange()" class="bg-slate-900/90 border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-400">
+              <option value="best">Vista: Mejor Rareza</option>
+              <option value="all_variants">Vista: Todas Variantes</option>
+            </select>
           </div>
 
-          <div class="flex items-center gap-1.5">
-            <span class="text-slate-400 hidden sm:inline mr-1">Densidad:</span>
-            <button onclick="setAlbumZoom(130)" id="zoom-preset-130" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-white/10 border border-white/10 text-slate-300 font-semibold transition">
-              Compacto
-            </button>
-            <button onclick="setAlbumZoom(185)" id="zoom-preset-185" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 font-bold transition">
-              Normal
-            </button>
-            <button onclick="setAlbumZoom(255)" id="zoom-preset-255" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-white/10 border border-white/10 text-slate-300 font-semibold transition">
-              Grande
-            </button>
-            <span class="text-[11px] text-slate-500 hidden lg:inline ml-2">(Ctrl + Rueda del ratón)</span>
+          <!-- Zoom Controls (shown in grid mode, helpful context always) -->
+          <div id="album-zoom-controls" class="flex flex-wrap items-center gap-2">
+            <span class="font-bold text-slate-300 inline-flex items-center gap-1">
+              <span id="icon-zoom-lens"></span>
+              <span>Zoom:</span>
+            </span>
+            <button onclick="stepAlbumZoom(-20)" title="Alejar (Zoom Out)" class="w-8 h-8 rounded-lg bg-slate-900 hover:bg-white/10 border border-white/15 flex items-center justify-center font-bold text-sm transition" id="btn-zoom-out-svg"></button>
+            <input type="range" id="album-zoom-slider" min="115" max="295" step="5" value="185" oninput="setAlbumZoom(this.value)" class="w-24 sm:w-32" />
+            <button onclick="stepAlbumZoom(20)" title="Acercar (Zoom In)" class="w-8 h-8 rounded-lg bg-slate-900 hover:bg-white/10 border border-white/15 flex items-center justify-center font-bold text-sm transition" id="btn-zoom-in-svg"></button>
+            <span id="album-zoom-pct" class="font-mono font-bold text-emerald-400 w-11 text-right">100%</span>
           </div>
         </div>
       </div>
 
-      <!-- Dynamic Responsive Grid -->
+      <!-- Dynamic Responsive Grid View -->
       <div id="album-grid" class="album-dynamic-grid"></div>
+
+      <!-- Paginated Sticker Book (Libro de Cromos) View -->
+      <div id="album-book-container" class="hidden space-y-4"></div>
     </section>
 
     <!-- ========================================================================
@@ -689,7 +749,7 @@
         <div>
           <h2 class="font-display text-2xl sm:text-3xl font-bold uppercase tracking-wide text-white">Tienda de Sobres</h2>
           <p class="text-slate-400 text-sm mt-1">
-            Rasga el sobre en 3D, vive el túnel <em>Walkout</em> cuando salgan rarezas altas y descubre tus nuevas cartas una a una.
+            Rasga el sobre en 3D (sin jugadores repetidos dentro del mismo sobre), vive el túnel <em>Walkout</em> en rarezas altas y descubre tus nuevas cartas.
           </p>
         </div>
       </div>
@@ -757,11 +817,13 @@
           </p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <button onclick="setAdrenalynMode('adrenalyn')" id="btn-mode-adrenalyn" class="px-3.5 py-2 rounded-xl text-xs font-extrabold transition border">
-            ⚡ Modo Adrenalyn (PTS)
+          <button onclick="setAdrenalynMode('adrenalyn')" id="btn-mode-adrenalyn" class="px-3.5 py-2 rounded-xl text-xs font-extrabold transition border inline-flex items-center gap-1.5">
+            <span id="icon-mode-adrenalyn"></span>
+            <span>Modo Adrenalyn (PTS)</span>
           </button>
-          <button onclick="setAdrenalynMode('estandar')" id="btn-mode-estandar" class="px-3.5 py-2 rounded-xl text-xs font-extrabold transition border">
-            📊 Modo Clásico (FC)
+          <button onclick="setAdrenalynMode('estandar')" id="btn-mode-estandar" class="px-3.5 py-2 rounded-xl text-xs font-extrabold transition border inline-flex items-center gap-1.5">
+            <span id="icon-mode-estandar"></span>
+            <span>Modo Clásico (FC)</span>
           </button>
         </div>
       </div>
@@ -790,11 +852,13 @@
           <div id="taller-adrenalyn-summary" class="bg-slate-900/90 rounded-2xl p-3.5 border border-white/10 space-y-2 text-xs"></div>
 
           <div class="flex flex-wrap gap-2 pt-1">
-            <button onclick="toggleWorkshopFlip()" class="flex-1 py-2.5 px-3 rounded-xl text-xs font-extrabold bg-white/10 hover:bg-white/20 text-white border border-white/15 transition">
-              🔄 Girar Anverso / Reverso
+            <button onclick="toggleWorkshopFlip()" class="flex-1 py-2.5 px-3 rounded-xl text-xs font-extrabold bg-white/10 hover:bg-white/20 text-white border border-white/15 transition inline-flex items-center justify-center gap-1.5">
+              <span id="icon-taller-flip"></span>
+              <span>Girar Anverso / Reverso</span>
             </button>
-            <button onclick="openWorkshopInMuseum()" class="flex-1 py-2.5 px-3 rounded-xl text-xs font-extrabold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition">
-              🏛️ Abrir en Vitrina 3D
+            <button onclick="openWorkshopInMuseum()" class="flex-1 py-2.5 px-3 rounded-xl text-xs font-extrabold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition inline-flex items-center justify-center gap-1.5">
+              <span id="icon-taller-museum"></span>
+              <span>Abrir en Vitrina 3D</span>
             </button>
           </div>
         </div>
@@ -832,17 +896,13 @@
           Vitrina Certificada PSA / TCG
         </span>
       </div>
-      <button onclick="closeInspector()" title="Cerrar Vitrina (Esc)" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center text-white font-bold transition shrink-0">
-        ✕
-      </button>
+      <button onclick="closeInspector()" title="Cerrar Vitrina (Esc)" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center text-white font-bold transition shrink-0" id="btn-close-inspector-svg"></button>
     </div>
 
     <!-- Center Showcase: Prev Arrow + 3D Interactive Card + Frosted PSA Technical Sheet + Next Arrow -->
     <div id="inspector-stage-wrap" class="relative z-20 w-full max-w-6xl flex-1 flex items-center justify-center gap-2 sm:gap-5 my-3">
       <!-- Prev Card Arrow -->
-      <button onclick="navigateInspector(-1)" title="Carta Anterior (Flecha Izquierda)" class="w-10 h-10 sm:w-12 sm:h-12 rounded-full psa-frosted-panel hover:bg-white/15 flex items-center justify-center text-white text-base sm:text-lg font-bold transition shrink-0">
-        ◀
-      </button>
+      <button onclick="navigateInspector(-1)" title="Carta Anterior (Flecha Izquierda)" class="w-10 h-10 sm:w-12 sm:h-12 rounded-full psa-frosted-panel hover:bg-white/15 flex items-center justify-center text-white font-bold transition shrink-0" id="btn-insp-prev-svg"></button>
 
       <!-- Main Split Container (Card Centerpiece + Right Frosted Collector Sheet) -->
       <div class="flex flex-col lg:flex-row items-center justify-center gap-6 lg:gap-9 w-full max-w-4xl">
@@ -931,22 +991,17 @@
 
             <div class="flex flex-wrap items-center gap-2">
               <button onclick="flipInspectorCard()" class="flex-1 py-2.5 px-3.5 rounded-xl text-xs font-extrabold bg-white/12 hover:bg-white/20 text-white border border-white/20 transition flex items-center justify-center gap-1.5">
-                <span>🔄</span>
+                <span id="icon-insp-flip"></span>
                 <span>Girar Carta 3D</span>
               </button>
-              <button id="inspector-sell-btn" onclick="sellFromInspector()" class="hidden flex-1 py-2.5 px-3.5 rounded-xl text-xs font-extrabold bg-amber-500/20 hover:bg-amber-500/35 text-amber-300 border border-amber-400/45 transition flex items-center justify-center gap-1.5">
-                <span>💰</span>
-                <span>Vender 1 repetida</span>
-              </button>
+              <button id="inspector-sell-btn" onclick="sellFromInspector()" class="hidden flex-1 py-2.5 px-3.5 rounded-xl text-xs font-extrabold bg-amber-500/20 hover:bg-amber-500/35 text-amber-300 border border-amber-400/45 transition flex items-center justify-center gap-1.5"></button>
             </div>
           </div>
         </aside>
       </div>
 
       <!-- Next Card Arrow -->
-      <button onclick="navigateInspector(1)" title="Carta Siguiente (Flecha Derecha)" class="w-10 h-10 sm:w-12 sm:h-12 rounded-full psa-frosted-panel hover:bg-white/15 flex items-center justify-center text-white text-base sm:text-lg font-bold transition shrink-0">
-        ▶
-      </button>
+      <button onclick="navigateInspector(1)" title="Carta Siguiente (Flecha Derecha)" class="w-10 h-10 sm:w-12 sm:h-12 rounded-full psa-frosted-panel hover:bg-white/15 flex items-center justify-center text-white font-bold transition shrink-0" id="btn-insp-next-svg"></button>
     </div>
 
     <!-- Bottom 10-Rarity Selector Bar -->
@@ -978,27 +1033,27 @@
           <div id="p1-light-beam" class="pack-light-beam"></div>
 
           <div id="p1-tear-strip" onclick="ripOpenPack()" class="pack-tear-strip">
-            <span class="text-xs font-black uppercase tracking-wider text-white drop-shadow">
-              ✂️ Haz clic o desliza para abrir
+            <span class="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-white drop-shadow">
+              <span id="icon-pack-rip-strip"></span>
+              <span>Haz clic o desliza para abrir</span>
             </span>
           </div>
 
           <div class="mt-14 space-y-2 relative z-10 pointer-events-none">
-            <div class="w-16 h-16 mx-auto rounded-2xl bg-black/40 border border-white/25 flex items-center justify-center shadow-xl">
-              <span class="text-3xl">⚽</span>
-            </div>
+            <div class="w-16 h-16 mx-auto rounded-2xl bg-black/40 border border-white/25 flex items-center justify-center shadow-xl" id="p1-center-ball-svg"></div>
             <p class="font-display text-2xl font-bold uppercase text-white tracking-wide drop-shadow" id="p1-inner-name">FUTBOL TCG</p>
             <p class="text-xs font-bold text-white/80" id="p1-inner-count">5 Cartas Coleccionables</p>
           </div>
 
           <div class="w-full py-2 rounded-xl bg-black/45 border border-white/15 text-[10px] font-extrabold uppercase tracking-widest text-amber-300 relative z-10 pointer-events-none">
-            ✦ Edición Oficial 10 Rarezas ✦
+            Edición Oficial 10 Rarezas · Sin Repetidos en Sobre
           </div>
         </div>
       </div>
 
-      <button onclick="ripOpenPack()" class="mx-auto px-6 py-3 rounded-xl font-extrabold text-sm bg-gradient-to-r from-emerald-400 to-amber-400 text-slate-950 shadow-lg hover:brightness-110 transition">
-        ⚡ Rasgar Sobre Ahora
+      <button onclick="ripOpenPack()" class="mx-auto px-6 py-3 rounded-xl font-extrabold text-sm bg-gradient-to-r from-emerald-400 to-amber-400 text-slate-950 shadow-lg hover:brightness-110 transition inline-flex items-center gap-2">
+        <span id="icon-pack-rip-btn"></span>
+        <span>Rasgar Sobre Ahora</span>
       </button>
     </div>
 
@@ -1007,8 +1062,9 @@
       <div id="walkout-beam-left" class="walkout-spotlight-left"></div>
       <div id="walkout-beam-right" class="walkout-spotlight-right"></div>
 
-      <button onclick="skipWalkoutToCards()" class="absolute top-5 right-5 z-30 px-4 py-2 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/20 text-white border border-white/15 transition">
-        ⏭ Saltar Intro
+      <button onclick="skipWalkoutToCards()" class="absolute top-5 right-5 z-30 px-4 py-2 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/20 text-white border border-white/15 transition inline-flex items-center gap-1.5">
+        <span id="icon-skip-walkout"></span>
+        <span>Saltar Intro</span>
       </button>
 
       <div id="walkout-stage-content" class="relative z-20 mx-auto flex flex-col items-center justify-center text-center space-y-5 max-w-lg"></div>
@@ -1024,14 +1080,14 @@
       <div id="opening-cards-container" class="pulled-cards-tray"></div>
 
       <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
-        <button id="btn-flip-all" onclick="flipAllPulledCards()" class="px-6 py-3 rounded-xl font-extrabold text-sm bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 shadow-lg hover:brightness-110 transition">
-          ✨ Revelar Todas
+        <button id="btn-flip-all" onclick="flipAllPulledCards()" class="px-6 py-3 rounded-xl font-extrabold text-sm bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 shadow-lg hover:brightness-110 transition inline-flex items-center gap-2">
+          <span id="icon-flip-all"></span>
+          <span>Revelar Todas</span>
         </button>
-        <button id="btn-quick-sell-dupes" onclick="sellPulledDuplicates()" class="hidden px-5 py-3 rounded-xl font-bold text-sm bg-amber-500/20 border border-amber-400/50 text-amber-200 hover:bg-amber-500/30 transition">
-          💰 Vender Repetidas (<span id="pulled-dupes-coins">0</span>)
-        </button>
-        <button id="btn-close-opening" onclick="closePackOpening()" class="hidden px-6 py-3 rounded-xl font-extrabold text-sm bg-emerald-500 text-slate-950 shadow-lg hover:bg-emerald-400 transition">
-          ✅ Guardar en Álbum
+        <button id="btn-quick-sell-dupes" onclick="sellPulledDuplicates()" class="hidden px-5 py-3 rounded-xl font-bold text-sm bg-amber-500/20 border border-amber-400/50 text-amber-200 hover:bg-amber-500/30 transition inline-flex items-center gap-2"></button>
+        <button id="btn-close-opening" onclick="closePackOpening()" class="hidden px-6 py-3 rounded-xl font-extrabold text-sm bg-emerald-500 text-slate-950 shadow-lg hover:bg-emerald-400 transition inline-flex items-center gap-2">
+          <span id="icon-save-album"></span>
+          <span>Guardar en Álbum</span>
         </button>
       </div>
     </div>
@@ -1049,7 +1105,7 @@
             Pega aquí el JSON exportado desde <code>editor-cartas.html</code> para actualizar estilos de secciones y rarezas al instante sin tocar código.
           </p>
         </div>
-        <button onclick="closeJsonModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-slate-300">✕</button>
+        <button onclick="closeJsonModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-slate-300" id="btn-close-json-svg"></button>
       </div>
 
       <textarea id="json-editor-input" rows="11" placeholder='{"version": "3.0", "sections": {...}, "rarities": {...}}' class="w-full bg-slate-950 border border-white/15 rounded-xl p-3.5 font-mono text-[11px] text-emerald-300 focus:outline-none focus:border-fuchsia-400"></textarea>
@@ -1077,7 +1133,7 @@
             Sincroniza las 6 pestañas principales (<code class="text-emerald-300">Config, Cartas, Equipos, Nacionalidades, Sobres, Objetivos</code>) y opcionalmente <code class="text-cyan-300">Rarezas, Secciones</code>.
           </p>
         </div>
-        <button onclick="closeSheetModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-slate-300">✕</button>
+        <button onclick="closeSheetModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-slate-300" id="btn-close-sheet-svg"></button>
       </div>
 
       <div class="bg-slate-900/90 p-4 rounded-2xl border border-white/10 space-y-3">
@@ -1111,6 +1167,84 @@
   </div>
 
   <script>
+    /* ==========================================================================
+       0. CLEAN VECTOR SVG ICON HELPER (REPLACES ALL UI EMOJIS)
+       ========================================================================== */
+    function svgIcon(name, sizeClass = 'w-4 h-4') {
+      const icons = {
+        album: `<svg class="${sizeClass}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>`,
+        tienda: `<svg class="${sizeClass}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>`,
+        intercambio: `<svg class="${sizeClass}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>`,
+        objetivos: `<svg class="${sizeClass}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>`,
+        taller: `<svg class="${sizeClass}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>`,
+        coin: `<svg class="${sizeClass}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v10"/><path d="M15 9.5a3 3 0 0 0-3-1.5c-1.66 0-3 1.12-3 2.5s1.34 2.5 3 2.5 3 1.12 3 2.5-1.34 2.5-3 2.5a3 3 0 0 1-3-1.5"/></svg>`,
+        plus: `<svg class="${sizeClass}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>`,
+        minus: `<svg class="${sizeClass}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14"/></svg>`,
+        search: `<svg class="${sizeClass}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>`,
+        grid: `<svg class="${sizeClass}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>`,
+        bookOpen: `<svg class="${sizeClass}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>`,
+        volumeOn: `<svg class="${sizeClass}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>`,
+        volumeOff: `<svg class="${sizeClass}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/></svg>`,
+        palette: `<svg class="${sizeClass}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>`,
+        gear: `<svg class="${sizeClass}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`,
+        flip: `<svg class="${sizeClass}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>`,
+        sparkle: `<svg class="${sizeClass}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>`,
+        bolt: `<svg class="${sizeClass}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`,
+        chart: `<svg class="${sizeClass}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>`,
+        scissors: `<svg class="${sizeClass}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" x2="8.12" y1="4" y2="15.88"/><line x1="14.47" x2="20" y1="14.48" y2="20"/><line x1="8.12" x2="12" y1="8.12" y2="12"/></svg>`,
+        skip: `<svg class="${sizeClass}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" x2="19" y1="5" y2="19"/></svg>`,
+        check: `<svg class="${sizeClass}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`,
+        close: `<svg class="${sizeClass}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`,
+        chevronLeft: `<svg class="${sizeClass}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>`,
+        chevronRight: `<svg class="${sizeClass}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>`,
+        lock: `<svg class="${sizeClass}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`,
+        showcase: `<svg class="${sizeClass}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>`,
+        ball: `<svg class="${sizeClass}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="12 7 16.5 10.5 14.8 16 9.2 16 7.5 10.5 12 7"/></svg>`
+      };
+      return icons[name] || icons.ball;
+    }
+
+    function hydrateStaticIcons() {
+      document.getElementById('ui-coin-svg').innerHTML = svgIcon('coin', 'w-3.5 h-3.5');
+      document.getElementById('btn-add-coins-svg').innerHTML = svgIcon('plus', 'w-3 h-3');
+      document.getElementById('btn-json-svg').innerHTML = svgIcon('palette', 'w-4 h-4');
+      document.getElementById('btn-sheet-gear-svg').innerHTML = svgIcon('gear', 'w-4 h-4');
+
+      document.getElementById('nav-icon-album').innerHTML = svgIcon('album', 'w-4 h-4');
+      document.getElementById('nav-icon-tienda').innerHTML = svgIcon('tienda', 'w-4 h-4');
+      document.getElementById('nav-icon-intercambio').innerHTML = svgIcon('intercambio', 'w-4 h-4');
+      document.getElementById('nav-icon-objetivos').innerHTML = svgIcon('objetivos', 'w-4 h-4');
+      document.getElementById('nav-icon-taller').innerHTML = svgIcon('taller', 'w-4 h-4');
+
+      document.getElementById('icon-view-grid').innerHTML = svgIcon('grid', 'w-3.5 h-3.5');
+      document.getElementById('icon-view-book').innerHTML = svgIcon('bookOpen', 'w-3.5 h-3.5');
+      document.getElementById('icon-zoom-lens').innerHTML = svgIcon('search', 'w-3.5 h-3.5 text-emerald-400');
+      document.getElementById('btn-zoom-out-svg').innerHTML = svgIcon('minus', 'w-3.5 h-3.5');
+      document.getElementById('btn-zoom-in-svg').innerHTML = svgIcon('plus', 'w-3.5 h-3.5');
+
+      document.getElementById('icon-mode-adrenalyn').innerHTML = svgIcon('bolt', 'w-3.5 h-3.5');
+      document.getElementById('icon-mode-estandar').innerHTML = svgIcon('chart', 'w-3.5 h-3.5');
+      document.getElementById('icon-taller-flip').innerHTML = svgIcon('flip', 'w-3.5 h-3.5');
+      document.getElementById('icon-taller-museum').innerHTML = svgIcon('showcase', 'w-3.5 h-3.5');
+
+      document.getElementById('btn-close-inspector-svg').innerHTML = svgIcon('close', 'w-4 h-4');
+      document.getElementById('btn-insp-prev-svg').innerHTML = svgIcon('chevronLeft', 'w-5 h-5');
+      document.getElementById('btn-insp-next-svg').innerHTML = svgIcon('chevronRight', 'w-5 h-5');
+      document.getElementById('icon-insp-flip').innerHTML = svgIcon('flip', 'w-3.5 h-3.5');
+
+      document.getElementById('icon-pack-rip-strip').innerHTML = svgIcon('scissors', 'w-3.5 h-3.5');
+      document.getElementById('p1-center-ball-svg').innerHTML = svgIcon('ball', 'w-8 h-8 text-amber-300');
+      document.getElementById('icon-pack-rip-btn').innerHTML = svgIcon('bolt', 'w-4 h-4');
+      document.getElementById('icon-skip-walkout').innerHTML = svgIcon('skip', 'w-3.5 h-3.5');
+      document.getElementById('icon-flip-all').innerHTML = svgIcon('sparkle', 'w-4 h-4');
+      document.getElementById('icon-save-album').innerHTML = svgIcon('check', 'w-4 h-4');
+
+      document.getElementById('btn-close-json-svg').innerHTML = svgIcon('close', 'w-4 h-4');
+      document.getElementById('btn-close-sheet-svg').innerHTML = svgIcon('close', 'w-4 h-4');
+
+      syncAudioButtonUI();
+    }
+
     /* ==========================================================================
        1. WEB AUDIO API SYNTHESIZER (NO EXTERNAL SOUND URLS)
        ========================================================================== */
@@ -1192,12 +1326,17 @@
       }
     };
 
+    function syncAudioButtonUI() {
+      const btn = document.getElementById('btn-audio-toggle');
+      if (!btn) return;
+      btn.innerHTML = SoundFX.enabled
+        ? `${svgIcon('volumeOn', 'w-4 h-4 text-emerald-400')}<span>FX: ON</span>`
+        : `${svgIcon('volumeOff', 'w-4 h-4 text-slate-400')}<span>FX: OFF</span>`;
+    }
+
     function toggleAudioFX() {
       SoundFX.enabled = !SoundFX.enabled;
-      const btn = document.getElementById('btn-audio-toggle');
-      btn.innerHTML = SoundFX.enabled
-        ? '<span>🔊</span><span>FX: ON</span>'
-        : '<span>🔇</span><span>FX: OFF</span>';
+      syncAudioButtonUI();
     }
 
     /* ==========================================================================
@@ -1215,14 +1354,15 @@
       bevelC: '#f8fafc',
       frameGlow: 0,
       frontElements: [
-        { id: 'portrait', visible: true, x: 50, y: 51, scale: 1.9, z: 14, color: '#ffffff', bg: 'rgba(7, 11, 20, 0.76)' },
-        { id: 'ovr', visible: true, x: 19, y: 13, scale: 1.55, z: 28, color: '#ffffff', bg: 'transparent' },
-        { id: 'pos', visible: true, x: 19, y: 21, scale: 1.2, z: 33, color: '#ffffff', bg: 'rgba(7, 11, 20, 0.76)' },
-        { id: 'crest', visible: true, x: 82, y: 14, scale: 1.6, z: 24, color: '#ffffff', bg: 'transparent' },
-        { id: 'flag', visible: true, x: 82, y: 25, scale: 1.5, z: 24, color: '#ffffff', bg: 'transparent' },
-        { id: 'dorsal', visible: true, x: 82, y: 32, scale: 1.2, z: 20, color: '#ffffff', bg: 'transparent' },
-        { id: 'playerName', visible: true, x: 50, y: 82, scale: 1.4, z: 28, color: '#ffffff', bg: 'rgba(7, 11, 20, 0.76)' },
-        { id: 'sectionTag', visible: true, x: 50, y: 92, scale: 1.0, z: 26, color: '#fbbf24', bg: 'rgba(7, 11, 20, 0.76)' }
+        { id: 'portrait', visible: true, x: 50, y: 49, scale: 1.85, z: 14, color: '#ffffff', bg: 'rgba(7, 11, 20, 0.76)' },
+        { id: 'ovr', visible: true, x: 19, y: 12.5, scale: 1.5, z: 28, color: '#ffffff', bg: 'transparent' },
+        { id: 'pos', visible: true, x: 19, y: 20.5, scale: 1.15, z: 33, color: '#ffffff', bg: 'rgba(7, 11, 20, 0.76)' },
+        { id: 'crest', visible: true, x: 82, y: 13.5, scale: 1.55, z: 24, color: '#ffffff', bg: 'transparent' },
+        { id: 'flag', visible: true, x: 82, y: 24, scale: 1.45, z: 24, color: '#ffffff', bg: 'transparent' },
+        { id: 'dorsal', visible: true, x: 82, y: 31, scale: 1.15, z: 20, color: '#ffffff', bg: 'transparent' },
+        { id: 'playerName', visible: true, x: 50, y: 76.5, scale: 1.35, z: 28, color: '#ffffff', bg: 'rgba(7, 11, 20, 0.82)' },
+        { id: 'adrenalynStrip', visible: true, x: 50, y: 86.2, scale: 1.0, z: 30, color: '#f8fafc', bg: 'rgba(7, 11, 20, 0.88)' },
+        { id: 'sectionTag', visible: true, x: 50, y: 94.5, scale: 0.95, z: 26, color: '#fbbf24', bg: 'rgba(7, 11, 20, 0.78)' }
       ],
       back: {
         bg1: '#1e293b',
@@ -1442,9 +1582,19 @@
       `);
     }
 
+    function createSilhouetteSVG() {
+      return svgDataUri(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 200">
+          <circle cx="90" cy="68" r="30" fill="rgba(148,163,184,0.22)"/>
+          <path d="M28 192 C32 136 58 116 90 116 C122 116 148 136 152 192 Z" fill="rgba(148,163,184,0.22)"/>
+        </svg>
+      `);
+    }
+
     const FALLBACK_PLAYER_IMG = createPlayerPortraitSVG('#10b981', '#065f46', '#e0ac69', '#1e293b');
     const FALLBACK_CREST_IMG = createCrestSVG('#1e293b', '#f8fafc', 'FC');
     const FALLBACK_FLAG_IMG = svgDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 60"><rect width="90" height="60" fill="#1e293b"/><circle cx="45" cy="30" r="14" fill="#10b981"/></svg>`);
+    const SILHOUETTE_IMG = createSilhouetteSVG();
 
     /* ==========================================================================
        4. FULL DEMO DATASET (24 PLAYERS, 10 TEAMS, 11 NATIONS, 6 PACKS, 8 QUESTS)
@@ -1525,13 +1675,13 @@
       sobres: [
         {
           id: 'PACK-01', nombre: 'Sobre Inicial Bronce',
-          descripcion: 'Ideal para comenzar tu álbum. 4 cartas con distribución clásica de rarezas.',
+          descripcion: 'Ideal para comenzar tu álbum. 4 jugadores distintos por sobre con distribución clásica de rarezas.',
           precio: 150, cantidad_cartas: 4, color_sobre: '#64748b', filtro_seccion: 'TODAS',
           pesos_rareza: [45, 24, 14, 7, 4.5, 2.5, 1.5, 0.8, 0.5, 0.2]
         },
         {
           id: 'PACK-02', nombre: 'Sobre Oro Premium',
-          descripcion: '5 cartas con probabilidad mejorada de Oro, Zafiro, Esmeralda y Rubí.',
+          descripcion: '5 jugadores distintos por sobre con probabilidad mejorada de Oro, Zafiro, Esmeralda y Rubí.',
           precio: 380, cantidad_cartas: 5, color_sobre: '#eab308', filtro_seccion: 'TODAS',
           pesos_rareza: [20, 26, 24, 13, 8, 4.5, 2.4, 1.2, 0.6, 0.3]
         },
@@ -1575,7 +1725,7 @@
     /* ==========================================================================
        5. STATE & PERSISTENCE
        ========================================================================== */
-    const STORAGE_KEY = 'futbol_tcg_studio_v6_save';
+    const STORAGE_KEY = 'futbol_tcg_studio_v7_save';
     const CUSTOM_DESIGN_KEY = 'futbol_tcg_custom_theme_v3';
 
     let db = JSON.parse(JSON.stringify(DEMO_DATABASE));
@@ -1587,6 +1737,8 @@
       packsOpened: 0,
       claimedQuests: {},
       questFilter: 'all',
+      albumViewMode: 'grid',
+      albumBookPage: 0,
       albumZoomMin: 185,
       inspectorList: [],
       inspectorIdx: 0,
@@ -1616,7 +1768,7 @@
       return derived;
     }
 
-    /* Helper: Normaliza valoraciones Adrenalyn (DEF, CON, ATA, PTS) manteniendo MEDIA */
+    /* Normaliza valoraciones Adrenalyn (DEF, CON, ATA, PTS) manteniendo MEDIA */
     function getAdrenalynRatings(card) {
       const def = Number(card.defensa ?? card.def ?? 70);
       const con = Number(card.control ?? card.con ?? Math.round(((card.pas || 80) + (card.reg || 80)) / 2));
@@ -1675,13 +1827,14 @@
           inventory: state.inventory,
           packsOpened: state.packsOpened,
           claimedQuests: state.claimedQuests,
+          albumViewMode: state.albumViewMode,
           albumZoomMin: state.albumZoomMin
         }));
       } catch (e) { console.warn(e); }
     }
 
     /* ==========================================================================
-       6. MASTER CARD RENDERER (ANVERSO & REVERSO 3D SIN RADAR HEXAGONAL)
+       6. MASTER CARD RENDERER (ANVERSO CON DEF/CON/ATA/PTS + REVERSO 3D)
        ========================================================================== */
     function getTeamCrest(teamName) {
       const found = db.equipos.find(e => e.equipo.toLowerCase() === (teamName || '').toLowerCase());
@@ -1774,7 +1927,7 @@
           const topPos = ((i * 29 + 11) % 72) + 10;
           const delay = ((i * 0.31) % 2.6).toFixed(2);
           if (i % 2 === 0) {
-            items.push(`<span class="spark-star" style="left:${left}%;top:${topPos}%;color:${rar.particleColor};text-shadow:0 0 8px ${rar.glowC1};--anim-dur:${dur};animation-delay:${delay}s;">✦</span>`);
+            items.push(`<span class="spark-star" style="left:${left}%;top:${topPos}%;color:${rar.particleColor};text-shadow:0 0 8px ${rar.glowC1};--anim-dur:${dur};animation-delay:${delay}s;">&#10022;</span>`);
           } else {
             items.push(`<span class="spark-dot" style="width:1.4cqw;height:1.4cqw;left:${left}%;bottom:${(topPos % 35) + 8}%;background:${rar.particleColor};box-shadow:0 0 10px ${rar.particleColor};--anim-dur:${dur};animation-delay:${delay}s;"></span>`);
           }
@@ -1785,11 +1938,6 @@
       return `${raysHTML}${iridHTML}${foilHTML}${rimHTML}${particlesHTML}`;
     }
 
-    /* Redesigned Card Back:
-       - No hex radar SVG
-       - Top-left: Card code badge ('id' column from Cartas) + OVR/Section pill on right
-       - Center: Club crest, player name, and nationality (with flag)
-       - Bottom: Adrenalyn ratings (DEF, CON, ATA + PTS total) */
     function renderCardBackOnlyHTML(card, rarityId, options = {}) {
       const rarity = getRarityMeta(rarityId);
       const effectiveSectionName = options.sectionOverride || card.seccion || 'Base';
@@ -1806,17 +1954,11 @@
       const glowPx = Math.max(sec.frameGlow || 0, rarity.tier >= 6 ? rarity.tier * 2 : 0);
       const glowColor = rarity.tier >= 6 ? rarity.glowC1 : sec.frameC1;
 
-      const statCards = isAdrenalynActive()
-        ? [
-            [adr.l1, adr.def],
-            [adr.l2, adr.con],
-            [adr.l3, adr.ata]
-          ]
-        : [
-            ['RIT', card.rit ?? adr.ata],
-            ['CON', adr.con],
-            ['DEF', adr.def]
-          ];
+      const statCards = [
+        [adr.l1, adr.def],
+        [adr.l2, adr.con],
+        [adr.l3, adr.ata]
+      ];
 
       return `
         <div class="tcg-outer-frame" style="background:${frameGrad}; --sec-glow:${glowPx}px; --sec-glow-color:${glowColor}88;">
@@ -1876,6 +2018,7 @@
       const rarity = getRarityMeta(rarityId);
       const effectiveSectionName = options.sectionOverride || card.seccion || 'Base';
       const sec = getSectionDesign(effectiveSectionName);
+      const adr = getAdrenalynRatings(card);
 
       const crestUrl = getTeamCrest(card.equipo);
       const flagUrl = getCountryFlag(card.nacionalidad);
@@ -1909,7 +2052,7 @@
 
       const dblClickHandler = options.onDblClick ? `ondblclick="${options.onDblClick}"` : '';
 
-      const frontElsHTML = sec.frontElements.filter(el => el.visible).map(el => {
+      const frontElsHTML = sec.frontElements.filter(el => el.visible !== false).map(el => {
         const zDepth = Math.round((el.z || 10) * (rarity.parallax ?? 1));
         const zIndex = el.id === 'portrait' ? 12 : 22;
         const hasBg = el.bg && el.bg !== 'transparent';
@@ -1920,28 +2063,53 @@
         let inner = '';
         switch (el.id) {
           case 'portrait':
-            inner = `<img src="${playerImg}" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${fallbackPortrait}'" alt="${card.jugador}" style="width:52cqw; height:62cqw;" class="object-cover object-top rounded-t-[4cqw] portrait-fade-mask drop-shadow-[0_10px_14px_rgba(0,0,0,0.85)]" />`;
+            inner = `<img src="${playerImg}" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${fallbackPortrait}'" alt="${card.jugador}" style="width:48cqw; height:56cqw;" class="object-cover object-top rounded-t-[4cqw] portrait-fade-mask drop-shadow-[0_10px_14px_rgba(0,0,0,0.85)]" />`;
             break;
           case 'ovr':
-            inner = `<div style="color:${el.color}; ${bgStyle} font-size:7.2cqw; padding:0.6cqw 1.8cqw;" class="font-black leading-none rounded-[2cqw] drop-shadow">${card.media || 85}</div>`;
+            inner = `<div style="color:${el.color}; ${bgStyle} font-size:7cqw; padding:0.6cqw 1.8cqw;" class="font-black leading-none rounded-[2cqw] drop-shadow">${card.media || 85}</div>`;
             break;
           case 'pos':
-            inner = `<div style="color:${el.color}; ${bgStyle} font-size:3.4cqw; padding:0.6cqw 1.8cqw;" class="font-extrabold uppercase tracking-wider rounded-[1.5cqw] shadow">${card.posicion}</div>`;
+            inner = `<div style="color:${el.color}; ${bgStyle} font-size:3.3cqw; padding:0.6cqw 1.8cqw;" class="font-extrabold uppercase tracking-wider rounded-[1.5cqw] shadow">${card.posicion}</div>`;
             break;
           case 'crest':
-            inner = `<div style="${bgStyle} padding:0.5cqw;" class="rounded-[2cqw]"><img src="${crestUrl}" referrerpolicy="no-referrer" onerror="this.src='${FALLBACK_CREST_IMG}'" alt="${card.equipo}" style="width:8.5cqw; height:8.5cqw;" class="object-contain drop-shadow" /></div>`;
+            inner = `<div style="${bgStyle} padding:0.5cqw;" class="rounded-[2cqw]"><img src="${crestUrl}" referrerpolicy="no-referrer" onerror="this.src='${FALLBACK_CREST_IMG}'" alt="${card.equipo}" style="width:8.2cqw; height:8.2cqw;" class="object-contain drop-shadow" /></div>`;
             break;
           case 'flag':
-            inner = `<div style="${bgStyle} padding:0.5cqw;" class="rounded-[1.5cqw]"><img src="${flagUrl}" referrerpolicy="no-referrer" onerror="this.src='${FALLBACK_FLAG_IMG}'" alt="${card.nacionalidad}" style="width:8.4cqw; height:5.5cqw;" class="object-cover rounded-[0.8cqw] shadow-sm" /></div>`;
+            inner = `<div style="${bgStyle} padding:0.5cqw;" class="rounded-[1.5cqw]"><img src="${flagUrl}" referrerpolicy="no-referrer" onerror="this.src='${FALLBACK_FLAG_IMG}'" alt="${card.nacionalidad}" style="width:8.2cqw; height:5.4cqw;" class="object-cover rounded-[0.8cqw] shadow-sm" /></div>`;
             break;
           case 'dorsal':
-            inner = `<div style="color:${el.color}; ${bgStyle} font-size:3.3cqw; padding:0.3cqw 1.2cqw;" class="font-extrabold rounded drop-shadow">#${card.dorsal || 10}</div>`;
+            inner = `<div style="color:${el.color}; ${bgStyle} font-size:3.2cqw; padding:0.3cqw 1.2cqw;" class="font-extrabold rounded drop-shadow">#${card.dorsal || 10}</div>`;
             break;
           case 'playerName':
-            inner = `<div style="color:${el.color}; ${bgStyle} font-size:4.6cqw; padding:0.8cqw 3.2cqw; max-width:86cqw;" class="font-extrabold uppercase tracking-tight whitespace-nowrap truncate rounded-[2.5cqw] shadow-lg">${card.jugador}</div>`;
+            inner = `<div style="color:${el.color}; ${bgStyle} font-size:4.4cqw; padding:0.75cqw 3cqw; max-width:86cqw;" class="font-extrabold uppercase tracking-tight whitespace-nowrap truncate rounded-[2.2cqw] shadow-lg">${card.jugador}</div>`;
+            break;
+          case 'adrenalynStrip':
+            inner = `
+              <div style="${bgStyle} width:88cqw; padding:0.9cqw 1.4cqw;" class="rounded-[2cqw] flex items-center justify-between gap-[0.8cqw] shadow-lg text-white">
+                <div class="flex-1 text-center leading-none">
+                  <span style="font-size:2.1cqw; color:${rarity.glowC1};" class="block font-black uppercase">${adr.l1}</span>
+                  <span style="font-size:3.5cqw;" class="block font-black tabular-nums mt-[0.25cqw]">${adr.def}</span>
+                </div>
+                <div class="w-px h-[4.5cqw] bg-white/15"></div>
+                <div class="flex-1 text-center leading-none">
+                  <span style="font-size:2.1cqw; color:${rarity.glowC1};" class="block font-black uppercase">${adr.l2}</span>
+                  <span style="font-size:3.5cqw;" class="block font-black tabular-nums mt-[0.25cqw]">${adr.con}</span>
+                </div>
+                <div class="w-px h-[4.5cqw] bg-white/15"></div>
+                <div class="flex-1 text-center leading-none">
+                  <span style="font-size:2.1cqw; color:${rarity.glowC1};" class="block font-black uppercase">${adr.l3}</span>
+                  <span style="font-size:3.5cqw;" class="block font-black tabular-nums mt-[0.25cqw]">${adr.ata}</span>
+                </div>
+                <div class="w-px h-[4.5cqw] bg-white/25"></div>
+                <div style="background:rgba(245,158,11,0.2); border:1px solid rgba(251,191,36,0.45); padding:0.45cqw 1.3cqw;" class="rounded-[1.3cqw] text-center leading-none">
+                  <span style="font-size:2cqw;" class="block font-black uppercase text-amber-300">${adr.lTotal}</span>
+                  <span style="font-size:3.7cqw;" class="block font-black tabular-nums text-amber-200 mt-[0.2cqw]">${adr.pts}</span>
+                </div>
+              </div>
+            `;
             break;
           case 'sectionTag':
-            inner = `<div style="color:${el.color}; ${bgStyle} font-size:2.9cqw; padding:0.6cqw 2.6cqw;" class="font-black uppercase tracking-widest whitespace-nowrap rounded-full shadow">${effectiveSectionName} • ${rarity.name}</div>`;
+            inner = `<div style="color:${el.color}; ${bgStyle} font-size:2.7cqw; padding:0.55cqw 2.4cqw;" class="font-black uppercase tracking-widest whitespace-nowrap rounded-full shadow">${effectiveSectionName} · ${rarity.name}</div>`;
             break;
         }
 
@@ -2017,7 +2185,7 @@
     }
 
     /* ==========================================================================
-       7. ALBUM GRID ZOOM IN / ZOOM OUT CONTROLS
+       7. ALBUM GRID ZOOM, VIEW MODE (GRID vs STICKER BOOK) & FILTERS
        ========================================================================== */
     function setAlbumZoom(pxVal) {
       const clamped = Math.max(115, Math.min(295, Number(pxVal) || 185));
@@ -2046,15 +2214,60 @@
       setAlbumZoom((state.albumZoomMin || 185) + delta);
     }
 
+    function setAlbumViewMode(mode) {
+      state.albumViewMode = mode === 'book' ? 'book' : 'grid';
+      state.albumBookPage = 0;
+      saveState();
+      syncAlbumViewModeUI();
+      renderAlbum();
+    }
+
+    function syncAlbumViewModeUI() {
+      const isBook = state.albumViewMode === 'book';
+      const gridBtn = document.getElementById('view-mode-grid-btn');
+      const bookBtn = document.getElementById('view-mode-book-btn');
+      const gridEl = document.getElementById('album-grid');
+      const bookEl = document.getElementById('album-book-container');
+      const zoomBox = document.getElementById('album-zoom-controls');
+
+      if (gridBtn && bookBtn) {
+        gridBtn.className = !isBook
+          ? 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-bold text-xs transition bg-emerald-500 text-slate-950 shadow'
+          : 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-bold text-xs transition text-slate-300 hover:text-white';
+        bookBtn.className = isBook
+          ? 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-bold text-xs transition bg-amber-400 text-slate-950 shadow'
+          : 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-bold text-xs transition text-slate-300 hover:text-white';
+      }
+
+      if (gridEl) gridEl.classList.toggle('hidden', isBook);
+      if (bookEl) bookEl.classList.toggle('hidden', !isBook);
+      if (zoomBox) zoomBox.classList.toggle('hidden', isBook);
+    }
+
+    function onAlbumFilterChange() {
+      state.albumBookPage = 0;
+      renderAlbum();
+    }
+
     /* ==========================================================================
-       8. ÁLBUM RENDER & VITRINA PSA / GRADED 3D SHOWCASE
+       8. ÁLBUM RENDER (GRID + STICKER BOOK) & VITRINA PSA / GRADED 3D
        ========================================================================== */
     function populateAlbumFilters() {
       const secciones = [...new Set(db.cartas.map(c => c.seccion).filter(Boolean))];
       const equipos = [...new Set(db.cartas.map(c => c.equipo).filter(Boolean))];
+      const ligas = [...new Set([
+        ...db.cartas.map(c => c.liga).filter(Boolean),
+        ...db.equipos.map(e => e.liga).filter(Boolean)
+      ])];
+      const nacionalidades = [...new Set([
+        ...db.cartas.map(c => c.nacionalidad).filter(Boolean),
+        ...db.nacionalidades.map(n => n.nacionalidad).filter(Boolean)
+      ])];
 
       fillSelect('filter-seccion', 'Todas las Secciones', secciones);
       fillSelect('filter-equipo', 'Todos los Equipos', equipos);
+      fillSelect('filter-liga', 'Todas las Ligas', ligas);
+      fillSelect('filter-nacionalidad', 'Todas las Nacionalidades', nacionalidades);
 
       const rarSel = document.getElementById('filter-rareza-tier');
       if (rarSel) {
@@ -2083,34 +2296,22 @@
       return owned;
     }
 
-    function renderAlbum() {
-      const search = document.getElementById('filter-search').value.trim().toLowerCase();
-      const fSeccion = document.getElementById('filter-seccion').value;
-      const fRarezaTier = document.getElementById('filter-rareza-tier').value;
-      const fEquipo = document.getElementById('filter-equipo').value;
-      const fEstado = document.getElementById('filter-estado').value;
-      const fMode = document.getElementById('filter-rareza-mode').value;
-
-      let ownedUniquePlayers = 0;
-      let ownedUniqueVariants = 0;
-      const totalRarities = getOrderedRarities().length;
-
-      db.cartas.forEach(c => {
-        const variants = getOwnedRaritiesForCard(c.id);
-        if (variants.length > 0) ownedUniquePlayers++;
-        ownedUniqueVariants += variants.length;
-      });
-
-      const totalPlayers = db.cartas.length || 1;
-      const pct = Math.round((ownedUniquePlayers / totalPlayers) * 100);
-      document.getElementById('album-progress-text').textContent = `${ownedUniquePlayers} / ${db.cartas.length} (${pct}%)`;
-      document.getElementById('album-progress-bar').style.width = `${pct}%`;
-      document.getElementById('album-variants-text').textContent = `${ownedUniqueVariants} / ${db.cartas.length * totalRarities}`;
+    function getFilteredAlbumEntries() {
+      const search = (document.getElementById('filter-search')?.value || '').trim().toLowerCase();
+      const fSeccion = document.getElementById('filter-seccion')?.value || '';
+      const fRarezaTier = document.getElementById('filter-rareza-tier')?.value || '';
+      const fEquipo = document.getElementById('filter-equipo')?.value || '';
+      const fLiga = document.getElementById('filter-liga')?.value || '';
+      const fNacionalidad = document.getElementById('filter-nacionalidad')?.value || '';
+      const fEstado = document.getElementById('filter-estado')?.value || 'all';
+      const fMode = document.getElementById('filter-rareza-mode')?.value || 'best';
 
       const filteredCards = db.cartas.filter(c => {
         if (search && !c.jugador.toLowerCase().includes(search) && !c.equipo.toLowerCase().includes(search) && !c.id.toLowerCase().includes(search)) return false;
         if (fSeccion && c.seccion !== fSeccion) return false;
         if (fEquipo && c.equipo !== fEquipo) return false;
+        if (fLiga && (c.liga || '') !== fLiga) return false;
+        if (fNacionalidad && (c.nacionalidad || '') !== fNacionalidad) return false;
         return true;
       });
 
@@ -2143,7 +2344,35 @@
         }
       });
 
+      return entries;
+    }
+
+    function renderAlbum() {
+      syncAlbumViewModeUI();
+
+      let ownedUniquePlayers = 0;
+      let ownedUniqueVariants = 0;
+      const totalRarities = getOrderedRarities().length;
+
+      db.cartas.forEach(c => {
+        const variants = getOwnedRaritiesForCard(c.id);
+        if (variants.length > 0) ownedUniquePlayers++;
+        ownedUniqueVariants += variants.length;
+      });
+
+      const totalPlayers = db.cartas.length || 1;
+      const pct = Math.round((ownedUniquePlayers / totalPlayers) * 100);
+      document.getElementById('album-progress-text').textContent = `${ownedUniquePlayers} / ${db.cartas.length} (${pct}%)`;
+      document.getElementById('album-progress-bar').style.width = `${pct}%`;
+      document.getElementById('album-variants-text').textContent = `${ownedUniqueVariants} / ${db.cartas.length * totalRarities}`;
+
+      const entries = getFilteredAlbumEntries();
       state.inspectorList = entries;
+
+      if (state.albumViewMode === 'book') {
+        renderStickerBook(entries);
+        return;
+      }
 
       const grid = document.getElementById('album-grid');
       grid.innerHTML = entries.length > 0
@@ -2154,6 +2383,136 @@
             onClick: `openInspectorAtIndex(${idx})`
           })).join('')
         : `<div class="col-span-full text-center py-12 text-slate-400">No hay cartas que coincidan con estos filtros.</div>`;
+    }
+
+    /* Paginated Sticker Book (6 slots per page = 3 left page + 3 right page) */
+    function renderStickerBook(entries) {
+      const container = document.getElementById('album-book-container');
+      if (!container) return;
+
+      if (entries.length === 0) {
+        container.innerHTML = `<div class="glass-panel rounded-2xl p-12 text-center text-slate-400">No hay cromos que coincidan con los filtros seleccionados.</div>`;
+        return;
+      }
+
+      const perPage = 6;
+      const totalPages = Math.max(1, Math.ceil(entries.length / perPage));
+      if (state.albumBookPage >= totalPages) state.albumBookPage = totalPages - 1;
+      if (state.albumBookPage < 0) state.albumBookPage = 0;
+
+      const start = state.albumBookPage * perPage;
+      const pageItems = entries.slice(start, start + perPage);
+      const leftPage = pageItems.slice(0, 3);
+      const rightPage = pageItems.slice(3, 6);
+
+      const pageTabsHTML = Array.from({ length: totalPages }, (_, i) => {
+        const active = i === state.albumBookPage;
+        return `
+          <button onclick="setStickerBookPage(${i})" class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition border ${active ? 'bg-amber-400 text-slate-950 border-amber-300 shadow' : 'bg-slate-900/90 text-slate-300 border-white/10 hover:bg-white/10'}">
+            Pág. ${i + 1}
+          </button>
+        `;
+      }).join('');
+
+      const renderSlot = (item, localIdx) => {
+        const globalIdx = start + localIdx;
+        const card = item.card;
+        const adr = getAdrenalynRatings(card);
+
+        if (item.unowned) {
+          return `
+            <div onclick="openInspectorAtIndex(${globalIdx})" class="sticker-slot-empty text-center" title="Hueco de cromo ${card.id} — Haz clic para previsualizar en Vitrina 3D">
+              <div class="w-full flex items-center justify-between text-[10px] font-mono font-bold text-slate-400">
+                <span class="px-2 py-0.5 rounded bg-white/5 border border-white/10">${card.id}</span>
+                <span class="inline-flex items-center gap-1 text-slate-500">${svgIcon('lock', 'w-3 h-3')} FALTA</span>
+              </div>
+
+              <div class="my-auto flex flex-col items-center gap-1.5">
+                <img src="${SILHOUETTE_IMG}" alt="Hueco vacío" class="w-16 h-20 object-contain opacity-75" />
+                <p class="font-display text-sm font-bold uppercase text-slate-400 tracking-wide">${card.jugador}</p>
+                <p class="text-[10px] text-slate-500 font-semibold">${card.equipo} · ${card.posicion}</p>
+              </div>
+
+              <div class="w-full pt-1.5 border-t border-white/10 flex items-center justify-between text-[10px] font-bold text-slate-500">
+                <span>OVR ${card.media}</span>
+                <span>${adr.pts} ${adr.lTotal}</span>
+              </div>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between px-1 text-[10px] font-mono font-bold text-emerald-300">
+              <span>${card.id}</span>
+              <span class="text-slate-400">${card.posicion} · ${adr.pts} ${adr.lTotal}</span>
+            </div>
+            ${renderCardHTML(card, item.rarityId, {
+              count: item.count,
+              unowned: false,
+              flippable: false,
+              onClick: `openInspectorAtIndex(${globalIdx})`
+            })}
+          </div>
+        `;
+      };
+
+      const leftTitle = leftPage[0] ? `${leftPage[0].card.seccion} · ${leftPage[0].card.liga || 'Colección'}` : 'Página Izquierda';
+      const rightTitle = rightPage[0] ? `${rightPage[0].card.seccion} · ${rightPage[0].card.liga || 'Colección'}` : 'Página Derecha';
+
+      container.innerHTML = `
+        <div class="glass-panel rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <button onclick="setStickerBookPage(${state.albumBookPage - 1})" ${state.albumBookPage === 0 ? 'disabled' : ''} class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-900 hover:bg-white/10 border border-white/15 text-white disabled:opacity-35 disabled:cursor-not-allowed inline-flex items-center gap-1 transition">
+              ${svgIcon('chevronLeft', 'w-4 h-4')}
+              <span>Anterior</span>
+            </button>
+            <span class="text-xs font-bold text-slate-300 px-2">Página ${state.albumBookPage + 1} de ${totalPages}</span>
+            <button onclick="setStickerBookPage(${state.albumBookPage + 1})" ${state.albumBookPage >= totalPages - 1 ? 'disabled' : ''} class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-900 hover:bg-white/10 border border-white/15 text-white disabled:opacity-35 disabled:cursor-not-allowed inline-flex items-center gap-1 transition">
+              <span>Siguiente</span>
+              ${svgIcon('chevronRight', 'w-4 h-4')}
+            </button>
+          </div>
+
+          <div class="flex items-center gap-1.5 overflow-x-auto max-w-full py-0.5">
+            ${pageTabsHTML}
+          </div>
+        </div>
+
+        <div class="sticker-book-spread p-4 sm:p-6">
+          <div class="sticker-book-spine"></div>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-10 relative z-10">
+            <!-- Left Page -->
+            <div class="space-y-3">
+              <div class="flex items-center justify-between border-b border-white/10 pb-2">
+                <span class="font-display text-base font-bold uppercase tracking-wider text-emerald-300">${leftTitle}</span>
+                <span class="text-[11px] font-mono text-slate-400">Hoja ${state.albumBookPage * 2 + 1}</span>
+              </div>
+              <div class="grid grid-cols-3 gap-3">
+                ${leftPage.map((it, idx) => renderSlot(it, idx)).join('')}
+              </div>
+            </div>
+
+            <!-- Right Page -->
+            <div class="space-y-3">
+              <div class="flex items-center justify-between border-b border-white/10 pb-2">
+                <span class="font-display text-base font-bold uppercase tracking-wider text-amber-300">${rightTitle}</span>
+                <span class="text-[11px] font-mono text-slate-400">Hoja ${state.albumBookPage * 2 + 2}</span>
+              </div>
+              <div class="grid grid-cols-3 gap-3">
+                ${rightPage.length > 0
+                  ? rightPage.map((it, idx) => renderSlot(it, idx + 3)).join('')
+                  : `<div class="col-span-3 flex items-center justify-center min-h-[220px] rounded-2xl border border-dashed border-white/10 text-xs text-slate-500">Fin de la sección actual</div>`}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function setStickerBookPage(pageIdx) {
+      state.albumBookPage = Math.max(0, pageIdx);
+      renderAlbum();
     }
 
     function openInspectorAtIndex(idx) {
@@ -2216,7 +2575,6 @@
       const sellVal = getSellValue(rarity.id);
       const adr = getAdrenalynRatings(card);
 
-      // Top pills
       const pill = document.getElementById('inspector-rarity-pill');
       pill.textContent = `${rarity.tier}. Rareza ${rarity.name} ${ownedCount > 0 ? `(x${ownedCount})` : '(Bloqueada)'}`;
       pill.className = `text-xs font-extrabold uppercase tracking-widest px-3.5 py-1 rounded-full shadow-lg ${rarity.badgeBg}`;
@@ -2224,19 +2582,16 @@
       document.getElementById('inspector-counter-pill').textContent = `${state.inspectorIdx + 1} / ${state.inspectorList.length}`;
       document.getElementById('inspector-player-name').textContent = card.jugador;
 
-      // Multi-layer Museum Ambient Halo
       document.getElementById('inspector-ambient-glow').style.background = `
         radial-gradient(ellipse 52% 58% at 38% 48%, ${rarity.glowC1}38 0%, transparent 72%),
         radial-gradient(ellipse 46% 52% at 64% 52%, ${rarity.glowC2}2c 0%, transparent 75%)
       `;
 
-      // Pedestal shadow glow under centerpiece card
       const pedestal = document.getElementById('inspector-pedestal');
       if (pedestal) {
         pedestal.style.setProperty('--pedestal-glow', `${rarity.glowC1}77`);
       }
 
-      // Centerpiece Interactive 3D Card
       document.getElementById('inspector-card-slot').innerHTML = renderCardHTML(card, rarity.id, {
         unowned: ownedCount === 0,
         flipped: state.inspectorFlipped,
@@ -2244,7 +2599,6 @@
         onDblClick: 'flipInspectorCard()'
       });
 
-      // Right Frosted Glass PSA / Graded Technical Sheet
       const tierStr = String(rarity.tier).padStart(2, '0');
       document.getElementById('psa-serial-number').textContent = `CÓDIGO ${card.id} · ${rarity.id.toUpperCase()} · TIER ${tierStr}`;
       document.getElementById('psa-serial-number').style.color = rarity.glowC1;
@@ -2255,7 +2609,7 @@
       document.getElementById('psa-pts-value').textContent = adr.pts;
 
       document.getElementById('psa-player-name').textContent = card.jugador;
-      document.getElementById('psa-section-label').textContent = `Sección ${card.seccion} · Rareza ${rarity.name}`;
+      document.getElementById('psa-section-label').textContent = `Sección ${card.seccion} · ${card.liga || 'Liga'} · Rareza ${rarity.name}`;
       document.getElementById('psa-pos-pill').textContent = card.posicion;
       document.getElementById('psa-dorsal-pill').textContent = `#${card.dorsal || 10}`;
 
@@ -2270,7 +2624,6 @@
       flagImg.onerror = () => { flagImg.src = FALLBACK_FLAG_IMG; };
       document.getElementById('psa-nation-name').textContent = card.nacionalidad;
 
-      // Adrenalyn Stats Breakdown
       document.getElementById('psa-stats-title').textContent = isAdrenalynActive() ? 'Valoraciones Adrenalyn' : 'Atributos Técnicos';
       document.getElementById('psa-avg-stat').textContent = `${adr.lTotal}: ${adr.pts}`;
 
@@ -2292,7 +2645,6 @@
         </div>
       `).join('');
 
-      // Inventory & Valuation
       const ownedEl = document.getElementById('psa-owned-copies');
       if (ownedCount > 0) {
         ownedEl.textContent = `${ownedCount} ${ownedCount === 1 ? 'copia' : 'copias'} (${ownedCount > 1 ? `${ownedCount - 1} repetida` : 'Única'})`;
@@ -2304,16 +2656,14 @@
 
       document.getElementById('psa-sell-value').textContent = `${sellVal.toLocaleString('es-ES')} ${currency}`;
 
-      // Sell duplicate button if > 1 copy
       const sellBtn = document.getElementById('inspector-sell-btn');
       if (ownedCount > 1) {
-        sellBtn.innerHTML = `<span>💰</span><span>Vender 1 (+${sellVal})</span>`;
+        sellBtn.innerHTML = `${svgIcon('coin', 'w-3.5 h-3.5')}<span>Vender 1 (+${sellVal})</span>`;
         sellBtn.classList.remove('hidden');
       } else {
         sellBtn.classList.add('hidden');
       }
 
-      // Bottom 10-Rarity Selector Bar (Shows owned count xN or locked indicator)
       document.getElementById('inspector-variants-bar').innerHTML = getOrderedRarities().map(r => {
         const cnt = state.inventory[`${card.id}__${r.id}`] || 0;
         const isCurrent = r.id === rarity.id;
@@ -2322,7 +2672,7 @@
             title="${r.name}: ${cnt > 0 ? `${cnt} copias en tu colección` : 'No conseguida aún (clic para previsualizar)'}"
             class="px-2 py-1.5 rounded-lg text-[10px] font-extrabold uppercase truncate transition border flex flex-col items-center justify-center gap-0.5 ${isCurrent ? 'ring-2 ring-white scale-105 border-white' : 'border-white/10'} ${cnt > 0 ? r.badgeBg : 'bg-slate-900/90 text-slate-400 opacity-70 hover:opacity-100'}">
             <span class="truncate w-full text-center">${r.name}</span>
-            <span class="text-[9px] font-mono opacity-90">${cnt > 0 ? `✓ x${cnt}` : '🔒 —'}</span>
+            <span class="text-[9px] font-mono opacity-90 inline-flex items-center gap-0.5">${cnt > 0 ? `x${cnt}` : `${svgIcon('lock', 'w-2.5 h-2.5')}`}</span>
           </button>
         `;
       }).join('');
@@ -2351,7 +2701,7 @@
     });
 
     /* ==========================================================================
-       9. PACK STORE & CINEMATIC 3-PHASE PACK OPENING
+       9. PACK STORE & CINEMATIC 3-PHASE PACK OPENING (NO DUPLICATE PLAYERS IN PACK)
        ========================================================================== */
     function renderPacksStore() {
       const grid = document.getElementById('packs-grid');
@@ -2385,14 +2735,14 @@
                   ${sectionLabel}
                 </span>
                 <h3 class="relative z-10 font-display text-2xl font-bold uppercase text-white drop-shadow">${pack.nombre}</h3>
-                <p class="relative z-10 text-xs text-white/85 mt-1 font-semibold">Contiene ${pack.cantidad_cartas} cartas</p>
+                <p class="relative z-10 text-xs text-white/85 mt-1 font-semibold">Contiene ${pack.cantidad_cartas} cartas · Sin repetidos</p>
               </div>
 
               <p class="text-xs text-slate-300 leading-relaxed">${pack.descripcion}</p>
 
               <details class="bg-slate-900/75 rounded-xl border border-white/5 p-2.5">
                 <summary class="text-xs font-semibold text-slate-300 cursor-pointer select-none flex items-center justify-between">
-                  <span>📊 Probabilidades de las 10 rarezas</span>
+                  <span class="inline-flex items-center gap-1.5">${svgIcon('chart', 'w-3.5 h-3.5 text-emerald-400')} Probabilidades de las 10 rarezas</span>
                   <span class="text-[10px] text-slate-500">Ver</span>
                 </summary>
                 <div class="grid grid-cols-2 gap-1.5 mt-2.5 pt-2 border-t border-white/10">
@@ -2423,6 +2773,10 @@
       return ordered[0].id;
     }
 
+    function playerSignature(card) {
+      return `${String(card.id || '').trim().toLowerCase()}||${String(card.jugador || '').trim().toLowerCase()}`;
+    }
+
     function buyAndOpenPack(packId) {
       const pack = db.sobres.find(p => p.id === packId);
       if (!pack) return;
@@ -2435,26 +2789,64 @@
       state.coins -= pack.precio;
       state.packsOpened += 1;
 
-      let pool = db.cartas;
+      let pool = [...db.cartas];
       if (pack.filtro_seccion && pack.filtro_seccion.toUpperCase() !== 'TODAS') {
-        const filtered = db.cartas.filter(c => c.seccion.toLowerCase() === pack.filtro_seccion.toLowerCase());
+        const filtered = pool.filter(c => c.seccion.toLowerCase() === pack.filtro_seccion.toLowerCase());
         if (filtered.length > 0) pool = filtered;
       }
 
+      // Deduplicate pool by player id & name so distinct players are prioritized
+      const uniquePool = [];
+      const seenPoolKeys = new Set();
+      pool.forEach(c => {
+        const idKey = `id:${String(c.id || '').trim().toLowerCase()}`;
+        const nameKey = `name:${String(c.jugador || '').trim().toLowerCase()}`;
+        if (!seenPoolKeys.has(idKey) && !seenPoolKeys.has(nameKey)) {
+          seenPoolKeys.add(idKey);
+          seenPoolKeys.add(nameKey);
+          uniquePool.push(c);
+        }
+      });
+
       const pulled = [];
+      const pickedIds = new Set();
+      const pickedNames = new Set();
       let bestPull = null;
 
       for (let i = 0; i < pack.cantidad_cartas; i++) {
-        const randomCard = pool[Math.floor(Math.random() * pool.length)];
+        let candidates = uniquePool.filter(c => {
+          const idKey = String(c.id || '').trim().toLowerCase();
+          const nameKey = String(c.jugador || '').trim().toLowerCase();
+          return !pickedIds.has(idKey) && !pickedNames.has(nameKey);
+        });
+
+        // Fallback if section pool had fewer players than pack size
+        if (candidates.length === 0) {
+          candidates = db.cartas.filter(c => {
+            const idKey = String(c.id || '').trim().toLowerCase();
+            const nameKey = String(c.jugador || '').trim().toLowerCase();
+            return !pickedIds.has(idKey) && !pickedNames.has(nameKey);
+          });
+        }
+
+        // Ultimate fallback if total collection is smaller than pack size
+        if (candidates.length === 0) {
+          candidates = db.cartas;
+        }
+
+        const chosenCard = candidates[Math.floor(Math.random() * candidates.length)];
+        pickedIds.add(String(chosenCard.id || '').trim().toLowerCase());
+        pickedNames.add(String(chosenCard.jugador || '').trim().toLowerCase());
+
         const rarityId = rollRarity(pack.pesos_rareza);
         const rMeta = getRarityMeta(rarityId);
 
-        const invKey = `${randomCard.id}__${rarityId}`;
+        const invKey = `${chosenCard.id}__${rarityId}`;
         const prevCount = state.inventory[invKey] || 0;
         state.inventory[invKey] = prevCount + 1;
 
         const item = {
-          card: randomCard,
+          card: chosenCard,
           rarity: rMeta,
           rarityId,
           invKey,
@@ -2496,7 +2888,7 @@
       document.getElementById('p1-pack-section').textContent = (!pack.filtro_seccion || pack.filtro_seccion === 'TODAS') ? 'Colección General' : `Sección ${pack.filtro_seccion}`;
       document.getElementById('p1-pack-title').textContent = pack.nombre;
       document.getElementById('p1-inner-name').textContent = pack.nombre;
-      document.getElementById('p1-inner-count').textContent = `${pack.cantidad_cartas} Cartas Coleccionables`;
+      document.getElementById('p1-inner-count').textContent = `${pack.cantidad_cartas} Jugadores Distintos`;
 
       const strip = document.getElementById('p1-tear-strip');
       strip.classList.remove('tear-strip-ripping');
@@ -2572,9 +2964,11 @@
           delay: 0,
           html: `
             <div class="walkout-slam-item flex flex-col items-center space-y-1">
-              <p class="text-xs font-extrabold uppercase tracking-[0.28em] text-slate-300">¡CARTA DESTACADA DETECTADA!</p>
-              <div class="px-6 py-2.5 rounded-2xl text-2xl sm:text-4xl font-display font-bold uppercase tracking-wider shadow-2xl ${r.badgeBg}">
-                ✦ ${r.name} ✦
+              <p class="text-xs font-extrabold uppercase tracking-[0.28em] text-slate-300">CARTA DESTACADA DETECTADA</p>
+              <div class="px-6 py-2.5 rounded-2xl text-2xl sm:text-4xl font-display font-bold uppercase tracking-wider shadow-2xl inline-flex items-center gap-2 ${r.badgeBg}">
+                ${svgIcon('sparkle', 'w-6 h-6')}
+                <span>${r.name}</span>
+                ${svgIcon('sparkle', 'w-6 h-6')}
               </div>
             </div>
           `
@@ -2639,7 +3033,7 @@
 
       const pack = state.currentPackMeta.pack;
       document.getElementById('p3-pack-badge').textContent = pack.nombre;
-      document.getElementById('p3-pack-title').textContent = '¡Haz clic en cada carta para voltearla!';
+      document.getElementById('p3-pack-title').textContent = 'Haz clic en cada carta para voltearla';
       document.getElementById('btn-flip-all').classList.remove('hidden');
       document.getElementById('btn-close-opening').classList.add('hidden');
       document.getElementById('btn-quick-sell-dupes').classList.add('hidden');
@@ -2658,11 +3052,11 @@
             <div class="pull-flip-stage" onclick="revealPulledCard(${idx})">
               <div id="pull-flip-inner-${idx}" class="pull-flip-inner">
                 <div class="pull-face-back rounded-[22px] bg-gradient-to-br from-slate-800 via-slate-900 to-[#060912] border-2 flex flex-col items-center justify-center p-4 text-center" style="${glowStyle}">
-                  <div class="w-12 h-12 rounded-full bg-white/10 border border-white/20 flex items-center justify-center mb-2">
-                    <span class="font-display font-bold text-xl text-amber-300">⚽</span>
+                  <div class="w-12 h-12 rounded-full bg-white/10 border border-white/20 flex items-center justify-center mb-2 text-amber-300">
+                    ${svgIcon('ball', 'w-6 h-6')}
                   </div>
                   <p class="font-display text-xs sm:text-sm uppercase tracking-wider text-slate-200">Toca para voltear</p>
-                  ${r.tier >= 7 ? `<span class="mt-2 text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full ${r.badgeBg}">¡Aura ${r.name}!</span>` : ''}
+                  ${r.tier >= 7 ? `<span class="mt-2 text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full ${r.badgeBg}">Aura ${r.name}</span>` : ''}
                 </div>
 
                 <div class="pull-face-front">
@@ -2690,7 +3084,7 @@
         p3.classList.remove('animate-camera-shake');
         void p3.offsetWidth;
         p3.classList.add('animate-camera-shake');
-        showToast(`🌟 ¡INCREÍBLE! Has obtenido a ${item.card.jugador} en rareza ${item.rarity.name.toUpperCase()}!`, 'success');
+        showToast(`Has obtenido a ${item.card.jugador} en rareza ${item.rarity.name.toUpperCase()}.`, 'success');
       }
 
       checkAllPulledRevealed();
@@ -2705,7 +3099,7 @@
     function checkAllPulledRevealed() {
       if (!state.currentPulledCards.every(c => c.flipped)) return;
 
-      document.getElementById('p3-pack-title').textContent = '¡Cartas añadidas a tu álbum!';
+      document.getElementById('p3-pack-title').textContent = 'Cartas añadidas a tu álbum';
       document.getElementById('btn-flip-all').classList.add('hidden');
       document.getElementById('btn-close-opening').classList.remove('hidden');
 
@@ -2714,8 +3108,9 @@
         .reduce((sum, c) => sum + getSellValue(c.rarityId), 0);
 
       if (dupesCoins > 0) {
-        document.getElementById('pulled-dupes-coins').textContent = `${dupesCoins} ${db.config.nombre_moneda || 'Monedas'}`;
-        document.getElementById('btn-quick-sell-dupes').classList.remove('hidden');
+        const sellDupesBtn = document.getElementById('btn-quick-sell-dupes');
+        sellDupesBtn.innerHTML = `${svgIcon('coin', 'w-4 h-4')}<span>Vender Repetidas (${dupesCoins} ${db.config.nombre_moneda || 'Monedas'})</span>`;
+        sellDupesBtn.classList.remove('hidden');
       }
     }
 
@@ -2733,7 +3128,7 @@
         saveState();
         updateHeaderStats();
         document.getElementById('btn-quick-sell-dupes').classList.add('hidden');
-        showToast(`💰 Repetidas del sobre vendidas por +${earned} ${db.config.nombre_moneda || 'Monedas'}.`, 'success');
+        showToast(`Repetidas del sobre vendidas por +${earned} ${db.config.nombre_moneda || 'Monedas'}.`, 'success');
       }
     }
 
@@ -2787,7 +3182,7 @@
           <div class="glass-panel rounded-2xl p-4 flex flex-col justify-between gap-3 border border-white/10">
             <div class="flex items-center justify-between">
               <span class="text-xs font-bold px-2.5 py-1 rounded-lg ${r.badgeBg}">${reqCount}x ${r.name}</span>
-              <span class="text-slate-400 font-bold">➔</span>
+              <span class="text-slate-400 font-bold">${svgIcon('chevronRight', 'w-4 h-4')}</span>
               <span class="text-xs font-bold px-2.5 py-1 rounded-lg ${nextR.badgeBg}">1x ${nextR.name}</span>
             </div>
             <div class="flex items-center justify-between text-xs text-slate-400">
@@ -2804,7 +3199,7 @@
 
       const dupesGrid = document.getElementById('duplicates-grid');
       if (dupesList.length === 0) {
-        dupesGrid.innerHTML = `<div class="col-span-full glass-panel rounded-2xl p-8 text-center text-slate-400 text-sm">No tienes cartas repetidas todavía. ¡Abre sobres en la tienda para conseguir más!</div>`;
+        dupesGrid.innerHTML = `<div class="col-span-full glass-panel rounded-2xl p-8 text-center text-slate-400 text-sm">No tienes cartas repetidas todavía. Abre sobres en la tienda para conseguir más.</div>`;
       } else {
         dupesGrid.innerHTML = dupesList.map(d => `
           <div class="flex flex-col gap-2">
@@ -2845,7 +3240,7 @@
       saveState();
       updateHeaderStats();
       renderExchange();
-      showToast(`¡Todas las repetidas vendidas por +${earned.toLocaleString('es-ES')} ${db.config.nombre_moneda || 'Monedas'}!`, 'success');
+      showToast(`Todas las repetidas vendidas por +${earned.toLocaleString('es-ES')} ${db.config.nombre_moneda || 'Monedas'}.`, 'success');
     }
 
     function executeRarityTradeUp(sourceRarityId) {
@@ -2879,7 +3274,7 @@
       updateHeaderStats();
       renderExchange();
       SoundFX.playFlip(targetRarity.tier);
-      showToast(`✨ ¡Canje exitoso! Obtuviste a ${randomCard.jugador} (${targetRarity.name}).`, 'success');
+      showToast(`Canje exitoso: obtuviste a ${randomCard.jugador} (${targetRarity.name}).`, 'success');
     }
 
     /* ==========================================================================
@@ -3024,7 +3419,7 @@
 
         let actionBtn = '';
         if (q.claimed) {
-          actionBtn = `<span class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-400">✓ Reclamado</span>`;
+          actionBtn = `<span class="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-400">${svgIcon('check', 'w-3.5 h-3.5')} Reclamado</span>`;
         } else if (q.completed) {
           actionBtn = `<button onclick="claimQuest('${q.id.replace(/'/g, "\\'")}', ${q.recompensa_monedas})" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-emerald-400 hover:bg-emerald-300 text-slate-950 shadow-lg shadow-emerald-500/20 animate-pulse transition">Reclamar +${q.recompensa_monedas} ${currency}</button>`;
         } else {
@@ -3060,7 +3455,7 @@
       updateHeaderStats();
       renderQuests();
       SoundFX.playFlip(8);
-      showToast(`🏆 ¡Objetivo completado! +${reward} ${db.config.nombre_moneda || 'Monedas'}.`, 'success');
+      showToast(`Objetivo completado: +${reward} ${db.config.nombre_moneda || 'Monedas'}.`, 'success');
     }
 
     /* ==========================================================================
@@ -3090,7 +3485,7 @@
       db.config.modo_atributos = mode;
       updateModeButtons();
       renderAllViews();
-      showToast(mode === 'adrenalyn' ? '⚡ Sistema Adrenalyn (DEF · CON · ATA · PTS) activado.' : '📊 Sistema Clásico (OVR) activado.', 'info');
+      showToast(mode === 'adrenalyn' ? 'Sistema Adrenalyn (DEF · CON · ATA · PTS) activado.' : 'Sistema Clásico (OVR) activado.', 'info');
     }
 
     function updateModeButtons() {
@@ -3099,11 +3494,11 @@
       if (!adrBtn || !stdBtn) return;
       const activeAdr = isAdrenalynActive();
       adrBtn.className = activeAdr
-        ? 'px-3.5 py-2 rounded-xl text-xs font-extrabold transition border bg-amber-400 text-slate-950 border-amber-300 shadow'
-        : 'px-3.5 py-2 rounded-xl text-xs font-extrabold transition border bg-slate-900 text-slate-300 border-white/10 hover:bg-white/10';
+        ? 'px-3.5 py-2 rounded-xl text-xs font-extrabold transition border inline-flex items-center gap-1.5 bg-amber-400 text-slate-950 border-amber-300 shadow'
+        : 'px-3.5 py-2 rounded-xl text-xs font-extrabold transition border inline-flex items-center gap-1.5 bg-slate-900 text-slate-300 border-white/10 hover:bg-white/10';
       stdBtn.className = !activeAdr
-        ? 'px-3.5 py-2 rounded-xl text-xs font-extrabold transition border bg-emerald-400 text-slate-950 border-emerald-300 shadow'
-        : 'px-3.5 py-2 rounded-xl text-xs font-extrabold transition border bg-slate-900 text-slate-300 border-white/10 hover:bg-white/10';
+        ? 'px-3.5 py-2 rounded-xl text-xs font-extrabold transition border inline-flex items-center gap-1.5 bg-emerald-400 text-slate-950 border-emerald-300 shadow'
+        : 'px-3.5 py-2 rounded-xl text-xs font-extrabold transition border inline-flex items-center gap-1.5 bg-slate-900 text-slate-300 border-white/10 hover:bg-white/10';
     }
 
     function toggleWorkshopFlip() {
@@ -3169,255 +3564,16 @@
         });
       }
 
-      const ped = document.getElementById('taller-pedestal');
-      if (ped) ped.style.setProperty('--pedestal-glow', `${rarity.glowC1}77`);
-    }
-
-    /* ==========================================================================
-       12. GOOGLE SHEETS CONNECTOR (6 CORE TABS + 2 OPTIONAL DESIGN TABS)
-       ========================================================================== */
-    function extractSheetId(input) {
-      const trimmed = (input || '').trim();
-      const match = trimmed.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
-      return match ? match[1] : trimmed;
-    }
-
-    async function fetchSheetTab(sheetId, tabName) {
-      const url = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(sheetId)}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(tabName)}`;
-      const res = await fetch(url);
-      if (!res.ok) throw new Error(`HTTP ${res.status}: Verifica que sea Google Sheets nativo (sin .XLSX) y público.`);
-      const text = await res.text();
-      if (text.includes('accounts.google.com') || text.includes('ServiceLogin')) {
-        throw new Error('Acceso privado: Cambia Compartir a "Cualquier persona con el enlace (Lector)".');
-      }
-      const jsonMatch = text.match(/google\.visualization\.Query\.setResponse\(([\s\S]*)\);?/);
-      if (!jsonMatch) throw new Error(`No se pudo leer la pestaña "${tabName}".`);
-      const data = JSON.parse(jsonMatch[1]);
-      if (data.status === 'error') {
-        throw new Error(data.errors?.[0]?.detailed_message || data.errors?.[0]?.message || `Error en ${tabName}`);
-      }
-
-      const cols = data.table.cols.map(c => (c.label || c.id || '').trim().toLowerCase());
-      return (data.table.rows || []).map(r => {
-        const obj = {};
-        (r.c || []).forEach((cell, idx) => {
-          const key = cols[idx] || `col_${idx}`;
-          obj[key] = cell && cell.v !== null && cell.v !== undefined ? cell.v : '';
-        });
-        return obj;
-      });
-    }
-
-    async function loadFromGoogleSheets(sheetId, isInitialBoot = false) {
-      const btn = document.getElementById('btn-connect-sheet');
-      if (btn) { btn.disabled = true; btn.textContent = 'Sincronizando...'; }
-
-      const tabs = ['Config', 'Cartas', 'Equipos', 'Nacionalidades', 'Sobres', 'Objetivos', 'Rarezas', 'Secciones'];
-      const results = {};
-      const diagnostics = {};
-
-      await Promise.all(tabs.map(async tab => {
-        try {
-          const rows = await fetchSheetTab(sheetId, tab);
-          results[tab] = rows;
-          diagnostics[tab] = { ok: true, count: rows.length };
-        } catch (err) {
-          results[tab] = [];
-          diagnostics[tab] = { ok: false, error: err.message };
-        }
-      }));
-
-      state.tabDiagnostics = diagnostics;
-      renderSheetDiagnostics();
-
-      try {
-        if (!diagnostics.Cartas.ok || results.Cartas.filter(r => r.jugador).length === 0) {
-          throw new Error(diagnostics.Cartas.error || 'La pestaña "Cartas" no contiene jugadores válidos.');
-        }
-
-        const newConfig = { ...DEMO_DATABASE.config };
-        results.Config.forEach(r => {
-          const k = String(r.clave || r.key || '').trim().toLowerCase();
-          const v = r.valor !== undefined ? r.valor : r.value;
-          if (k && v !== '') newConfig[k] = v;
-        });
-
-        const newEquipos = results.Equipos.filter(r => r.equipo).map(r => ({
-          equipo: String(r.equipo).trim(),
-          liga: String(r.liga || '').trim(),
-          escudo_url: String(r.escudo_url || '').trim()
-        }));
-
-        const newNac = results.Nacionalidades.filter(r => r.nacionalidad).map(r => ({
-          nacionalidad: String(r.nacionalidad).trim(),
-          bandera_url: String(r.bandera_url || '').trim()
-        }));
-
-        const newCartas = results.Cartas.filter(r => r.jugador).map((r, idx) => {
-          const ovr = Number(r.media) || 85;
-          const pas = Number(r.pase) || Math.min(99, ovr - 1);
-          const reg = Number(r.regate) || Math.min(99, ovr);
-          const rit = Number(r.ritmo) || Math.min(99, ovr - 2);
-          const tir = Number(r.tiro) || Math.min(99, ovr - 4);
-          const defVal = Number(r.defensa_pts ?? r.defensa ?? r.def) || Math.max(35, ovr - 20);
-          const conVal = Number(r.control_pts ?? r.control ?? r.con) || Math.round((pas + reg) / 2);
-          const ataVal = Number(r.ataque_pts ?? r.ataque ?? r.ata) || Math.round((rit + tir) / 2);
-          const rawPts = r.puntos_totales ?? r.puntos ?? r.pts;
-          const ptsVal = (rawPts !== undefined && rawPts !== '' && !isNaN(Number(rawPts)))
-            ? Number(rawPts)
-            : (defVal + conVal + ataVal);
-
-          return {
-            id: String(r.id || `CARD-${idx + 1}`).trim(),
-            jugador: String(r.jugador).trim(),
-            seccion: String(r.seccion || 'Base').trim(),
-            posicion: String(r.posicion || 'MED').trim().toUpperCase(),
-            dorsal: r.dorsal ? Number(r.dorsal) : ((idx % 23) + 1),
-            equipo: String(r.equipo || 'Agente Libre').trim(),
-            liga: String(r.liga || '').trim(),
-            nacionalidad: String(r.nacionalidad || '').trim(),
-            imagen_jugador: String(r.imagen_jugador || '').trim(),
-            fallback_svg: FALLBACK_PLAYER_IMG,
-            media: ovr,
-            defensa: defVal,
-            control: conVal,
-            ataque: ataVal,
-            puntos: ptsVal
-          };
-        });
-
-        const newSections = { ...db.sections };
-        results.Secciones.filter(r => r.seccion || r.nombre).forEach(r => {
-          const secName = String(r.seccion || r.nombre).trim();
-          const accentHex = String(r.color_acento_hex || r.color || '').trim();
-          if (!newSections[secName]) newSections[secName] = deriveSectionFromMaster(secName, accentHex);
-        });
-        newCartas.forEach(c => {
-          if (c.seccion && !newSections[c.seccion]) newSections[c.seccion] = deriveSectionFromMaster(c.seccion);
-        });
-
-        const newSobres = results.Sobres.filter(r => r.nombre).map((r, idx) => {
-          let weights = [45, 24, 14, 7, 4.5, 2.5, 1.5, 0.8, 0.5, 0.2];
-          if (r.pesos_rareza) {
-            const parsedW = String(r.pesos_rareza).replace(/[\[\]]/g, '').split(/[,;|]/).map(n => parseFloat(n.trim())).filter(n => !isNaN(n));
-            if (parsedW.length > 0) {
-              while (parsedW.length < 10) parsedW.push(0);
-              weights = parsedW.slice(0, 10);
-            }
-          } else if (r.p_comun !== undefined) {
-            weights = [
-              Number(r.p_comun) || 0, Number(r.p_plata) || 0, Number(r.p_oro) || 0,
-              Number(r.p_zafiro) || 0, Number(r.p_esmeralda) || 0, Number(r.p_rubi) || 0,
-              Number(r.p_diamante) || 0, Number(r.p_obsidiana) || 0, Number(r.p_opalo) || 0,
-              Number(r.p_eter) || 0
-            ];
-          }
-          return {
-            id: String(r.id || `PACK-${idx + 1}`).trim(),
-            nombre: String(r.nombre).trim(),
-            descripcion: String(r.descripcion || 'Sobre oficial de la colección').trim(),
-            precio: Number(r.precio) || 200,
-            cantidad_cartas: Math.max(1, Math.min(10, Number(r.cantidad_cartas) || 4)),
-            color_sobre: String(r.color_sobre || '#10b981').trim(),
-            filtro_seccion: String(r.filtro_seccion || 'TODAS').trim(),
-            pesos_rareza: weights
-          };
-        });
-
-        const newObjetivos = results.Objetivos.filter(r => r.titulo).map((r, idx) => ({
-          id: String(r.id || `OBJ-${idx + 1}`).trim(),
-          titulo: String(r.titulo).trim(),
-          descripcion: String(r.descripcion || '').trim(),
-          tipo: String(r.tipo || 'total_cartas').trim().toLowerCase(),
-          objetivo_valor: String(r.objetivo_valor || '').trim(),
-          cantidad_requerida: Number(r.cantidad_requerida) || 1,
-          recompensa_monedas: Number(r.recompensa_monedas) || 350
-        }));
-
-        db = {
-          config: newConfig,
-          sections: newSections,
-          rarities: db.rarities,
-          cartas: newCartas,
-          equipos: newEquipos.length ? newEquipos : DEMO_DATABASE.equipos,
-          nacionalidades: newNac.length ? newNac : DEMO_DATABASE.nacionalidades,
-          sobres: newSobres.length ? newSobres : DEMO_DATABASE.sobres,
-          objetivos: newObjetivos
-        };
-
-        state.sheetId = sheetId;
-        saveState();
-        applyConfigTheme();
-        populateAlbumFilters();
-        populateWorkshopSelectors();
-        renderAllViews();
-        updateSheetStatusUI(true);
-
-        if (!isInitialBoot) {
-          closeSheetModal();
-          showToast(`¡Sincronizado! ${newCartas.length} cartas cargadas desde Google Sheets.`, 'success');
-        }
-      } catch (err) {
-        updateSheetStatusUI(false);
-        showToast(err.message, 'error');
-      } finally {
-        if (btn) { btn.disabled = false; btn.textContent = 'Sincronizar Ahora'; }
-      }
-    }
-
-    function connectGoogleSheet() {
-      const id = extractSheetId(document.getElementById('input-sheet-id').value);
-      if (!id) return showToast('Introduce un ID o enlace válido de Google Sheets.', 'error');
-      loadFromGoogleSheets(id, false);
-    }
-
-    function useDemoDataset() {
-      state.sheetId = '';
-      const keptSections = db.sections;
-      const keptRarities = db.rarities;
-      db = JSON.parse(JSON.stringify(DEMO_DATABASE));
-      db.sections = keptSections;
-      db.rarities = keptRarities;
-      saveState();
-      applyConfigTheme();
-      populateAlbumFilters();
-      populateWorkshopSelectors();
-      renderAllViews();
-      updateSheetStatusUI(false);
-      closeSheetModal();
-      showToast('Base de datos Demo de 24 jugadores restaurada.', 'info');
-    }
-
-    function renderSheetDiagnostics() {
-      const container = document.getElementById('sheet-tabs-diagnostics');
-      const tabs = ['Config', 'Cartas', 'Equipos', 'Nacionalidades', 'Sobres', 'Objetivos', 'Rarezas', 'Secciones'];
-      container.innerHTML = tabs.map(t => {
-        const d = state.tabDiagnostics[t];
-        const isOptional = t === 'Rarezas' || t === 'Secciones';
-        if (!d) return `<div class="bg-slate-900/70 p-2.5 rounded-xl border border-white/5 text-slate-400"><strong>${t}</strong><br/>En espera</div>`;
-        return d.ok
-          ? `<div class="bg-emerald-950/50 p-2.5 rounded-xl border border-emerald-500/30 text-emerald-300"><strong>✓ ${t}</strong><br/>${d.count} filas</div>`
-          : `<div class="${isOptional ? 'bg-slate-900/70 border-white/10 text-slate-400' : 'bg-rose-950/50 border-rose-500/30 text-rose-300'} p-2.5 rounded-xl border" title="${d.error}"><strong>${isOptional ? '○' : '✕'} ${t}</strong><br/>${isOptional ? 'Opcional' : 'No leída'}</div>`;
-      }).join('');
-    }
-
-    function updateSheetStatusUI(connected) {
-      const dot = document.getElementById('sheet-status-dot');
-      const label = document.getElementById('sheet-status-label');
-      if (connected) {
-        dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
-        label.textContent = 'Conectado ✓';
-      } else {
-        dot.className = 'w-2 h-2 rounded-full bg-amber-400';
-        label.textContent = 'Modo Demo ⚙';
+      const pedestal = document.getElementById('taller-pedestal');
+      if (pedestal) {
+        pedestal.style.setProperty('--pedestal-glow', `${rarity.glowC1}77`);
       }
     }
 
     /* ==========================================================================
-       13. IMPORT EDITOR JSON MODAL & HEADER STATS
+       12. IMPORT JSON FROM EDITOR-CARTAS.HTML
        ========================================================================== */
     function openJsonModal() {
-      document.getElementById('json-editor-input').value = '';
       document.getElementById('modal-json-editor').classList.remove('hidden');
     }
 
@@ -3426,26 +3582,50 @@
     }
 
     function applyImportedEditorJSON() {
-      try {
-        const parsed = JSON.parse(document.getElementById('json-editor-input').value.trim());
-        if (!parsed.sections && !parsed.rarities) throw new Error('El JSON debe contener "sections" o "rarities".');
+      const raw = document.getElementById('json-editor-input').value.trim();
+      if (!raw) {
+        showToast('Pega primero el JSON exportado desde el Editor 3D.', 'error');
+        return;
+      }
 
-        if (parsed.sections) {
-          Object.entries(parsed.sections).forEach(([k, v]) => { db.sections[k] = v; });
-        }
-        if (parsed.rarities) {
-          Object.entries(parsed.rarities).forEach(([k, v]) => {
-            if (db.rarities[k]) db.rarities[k] = { ...db.rarities[k], ...v };
+      try {
+        const parsed = JSON.parse(raw);
+
+        if (parsed.sections && typeof parsed.sections === 'object') {
+          Object.entries(parsed.sections).forEach(([secName, secObj]) => {
+            const derived = deriveSectionFromMaster(secName);
+            db.sections[secName] = {
+              ...derived,
+              ...secObj,
+              name: secName,
+              frontElements: Array.isArray(secObj.frontElements) && secObj.frontElements.length
+                ? secObj.frontElements
+                : derived.frontElements,
+              back: { ...derived.back, ...(secObj.back || {}) }
+            };
           });
         }
 
-        localStorage.setItem(CUSTOM_DESIGN_KEY, JSON.stringify({ sections: db.sections, rarities: db.rarities }));
+        if (parsed.rarities && typeof parsed.rarities === 'object') {
+          Object.entries(parsed.rarities).forEach(([rKey, rObj]) => {
+            const id = (rObj.id || rKey).toLowerCase();
+            if (db.rarities[id]) {
+              db.rarities[id] = { ...db.rarities[id], ...rObj, id };
+            }
+          });
+        }
+
+        localStorage.setItem(CUSTOM_DESIGN_KEY, JSON.stringify({
+          sections: db.sections,
+          rarities: db.rarities
+        }));
+
+        closeJsonModal();
         populateWorkshopSelectors();
         renderAllViews();
-        closeJsonModal();
-        showToast('🎨 ¡Diseño del Editor aplicado a todo el juego!', 'success');
+        showToast('Diseño 3D del Editor aplicado a todas las cartas.', 'success');
       } catch (err) {
-        showToast('Error al leer JSON: ' + err.message, 'error');
+        showToast('JSON inválido. Verifica que esté bien formateado.', 'error');
       }
     }
 
@@ -3453,86 +3633,93 @@
       localStorage.removeItem(CUSTOM_DESIGN_KEY);
       db.sections = JSON.parse(JSON.stringify(DEFAULT_SECTIONS_MAP));
       db.rarities = JSON.parse(JSON.stringify(DEFAULT_RARITIES_MAP));
+      closeJsonModal();
       populateWorkshopSelectors();
       renderAllViews();
-      closeJsonModal();
-      showToast('Diseño maestro "Base" y 10 rarezas restaurados.', 'info');
-    }
-
-    function applyConfigTheme() {
-      const cfg = db.config;
-      document.documentElement.style.setProperty('--primary', cfg.color_primario || '#10b981');
-      document.documentElement.style.setProperty('--secondary', cfg.color_secundario || '#f59e0b');
-      document.documentElement.style.setProperty('--bg-dark', cfg.color_fondo || '#090d16');
-
-      document.getElementById('ui-game-title').textContent = cfg.titulo_juego || 'FUTBOL TCG STUDIO';
-      document.getElementById('ui-game-subtitle').textContent = cfg.subtitulo_juego || 'Colección Oficial · 10 Rarezas Ópticas';
-      document.getElementById('ui-currency-name').textContent = cfg.nombre_moneda || 'Monedas';
-      document.getElementById('ui-trade-req').textContent = Number(cfg.repetidas_para_intercambio) || 3;
-      document.title = cfg.titulo_juego || 'FUTBOL TCG STUDIO';
-      updateHeaderStats();
-    }
-
-    function updateHeaderStats() {
-      document.getElementById('ui-coins').textContent = state.coins.toLocaleString('es-ES');
-
-      const ownedPlayerIds = new Set();
-      let totalDupes = 0;
-      Object.entries(state.inventory).forEach(([key, count]) => {
-        if (count > 0) {
-          ownedPlayerIds.add(key.split('__')[0]);
-          if (count > 1) totalDupes += (count - 1);
-        }
-      });
-
-      document.getElementById('badge-album-count').textContent = `${ownedPlayerIds.size}/${db.cartas.length}`;
-      document.getElementById('badge-dupes-count').textContent = totalDupes;
-
-      const allQuests = buildAllQuests();
-      const readyCount = allQuests.filter(q => q.completed && !q.claimed).length;
-      const qBadge = document.getElementById('badge-quests-ready');
-      if (readyCount > 0) {
-        qBadge.textContent = readyCount;
-        qBadge.classList.remove('hidden');
-      } else {
-        qBadge.classList.add('hidden');
-      }
+      showToast('Restaurado el diseño maestro de 10 rarezas.', 'info');
     }
 
     /* ==========================================================================
-       14. NAVIGATION, TOASTS & BOOTSTRAP
+       13. GOOGLE SHEETS CONNECTOR (6 CORE TABS + 2 OPTIONAL DESIGN TABS)
        ========================================================================== */
-    function switchTab(tabName) {
-      ['album', 'tienda', 'intercambio', 'objetivos', 'taller'].forEach(t => {
-        const view = document.getElementById(`view-${t}`);
-        const btn = document.getElementById(`tab-btn-${t}`);
-        if (!view || !btn) return;
-        if (t === tabName) {
-          view.classList.remove('hidden');
-          btn.classList.add('bg-white/15', 'text-white', 'shadow');
-          btn.classList.remove('text-slate-400', 'hover:text-white', 'hover:bg-white/5');
+    const CORE_SHEET_TABS = ['Config', 'Cartas', 'Equipos', 'Nacionalidades', 'Sobres', 'Objetivos'];
+    const OPTIONAL_SHEET_TABS = ['Rarezas', 'Secciones'];
+
+    function extractSheetId(input) {
+      if (!input) return '';
+      const trimmed = input.trim();
+      const match = trimmed.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+      return match ? match[1] : trimmed;
+    }
+
+    function parseCSV(text) {
+      const rows = [];
+      let row = [];
+      let field = '';
+      let inQuotes = false;
+
+      for (let i = 0; i < text.length; i++) {
+        const c = text[i];
+        const next = text[i + 1];
+
+        if (inQuotes) {
+          if (c === '"' && next === '"') {
+            field += '"';
+            i++;
+          } else if (c === '"') {
+            inQuotes = false;
+          } else {
+            field += c;
+          }
         } else {
-          view.classList.add('hidden');
-          btn.classList.remove('bg-white/15', 'text-white', 'shadow');
-          btn.classList.add('text-slate-400', 'hover:text-white', 'hover:bg-white/5');
+          if (c === '"') {
+            inQuotes = true;
+          } else if (c === ',') {
+            row.push(field.trim());
+            field = '';
+          } else if (c === '\r' && next === '\n') {
+            row.push(field.trim());
+            rows.push(row);
+            row = [];
+            field = '';
+            i++;
+          } else if (c === '\n' || c === '\r') {
+            row.push(field.trim());
+            rows.push(row);
+            row = [];
+            field = '';
+          } else {
+            field += c;
+          }
         }
-      });
-      renderAllViews();
+      }
+      if (field.length > 0 || row.length > 0) {
+        row.push(field.trim());
+        rows.push(row);
+      }
+      if (rows.length < 2) return [];
+
+      const headers = rows[0].map(h => h.toLowerCase().replace(/\s+/g, '_'));
+      return rows.slice(1)
+        .filter(r => r.some(cell => cell !== ''))
+        .map(r => {
+          const obj = {};
+          headers.forEach((h, idx) => {
+            if (h) obj[h] = r[idx] !== undefined ? r[idx] : '';
+          });
+          return obj;
+        });
     }
 
-    function renderAllViews() {
-      renderAlbum();
-      renderPacksStore();
-      renderExchange();
-      renderQuests();
-      renderWorkshop();
-    }
-
-    function addBonusCoins(amount) {
-      state.coins += amount;
-      saveState();
-      updateHeaderStats();
-      showToast(`+${amount} ${db.config.nombre_moneda || 'Monedas'} añadidas.`, 'info');
+    async function fetchSheetTabCSV(sheetId, tabName) {
+      const url = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(sheetId)}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(tabName)}&_cb=${Date.now()}`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const csvText = await res.text();
+      if (csvText.trim().startsWith('<!DOCTYPE') || csvText.includes('google-signin')) {
+        throw new Error('Acceso restringido o pestaña inexistente');
+      }
+      return parseCSV(csvText);
     }
 
     function openSheetModal() {
@@ -3545,59 +3732,380 @@
       document.getElementById('modal-sheets').classList.add('hidden');
     }
 
+    function renderSheetDiagnostics() {
+      const container = document.getElementById('sheet-tabs-diagnostics');
+      const allTabs = [...CORE_SHEET_TABS, ...OPTIONAL_SHEET_TABS];
+      container.innerHTML = allTabs.map(tab => {
+        const isOpt = OPTIONAL_SHEET_TABS.includes(tab);
+        const diag = state.tabDiagnostics[tab];
+        let badge = isOpt
+          ? `<span class="text-slate-500">Opcional</span>`
+          : `<span class="text-slate-400">Pendiente</span>`;
+
+        if (diag) {
+          badge = diag.ok
+            ? `<span class="text-emerald-400 font-bold">${diag.count} filas</span>`
+            : `<span class="${isOpt ? 'text-slate-400' : 'text-rose-400'} font-semibold">${isOpt ? 'Opcional' : 'Error'}</span>`;
+        }
+
+        return `
+          <div class="bg-slate-900/90 border border-white/10 rounded-xl px-3 py-2 flex items-center justify-between">
+            <span class="font-semibold text-slate-200">${tab}</span>
+            ${badge}
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function connectGoogleSheet() {
+      const rawInput = document.getElementById('input-sheet-id').value;
+      const sheetId = extractSheetId(rawInput);
+      if (!sheetId) {
+        showToast('Introduce un ID o enlace válido de Google Sheets.', 'error');
+        return;
+      }
+
+      const btn = document.getElementById('btn-connect-sheet');
+      btn.disabled = true;
+      btn.textContent = 'Sincronizando...';
+      state.tabDiagnostics = {};
+
+      const nextDb = JSON.parse(JSON.stringify(DEMO_DATABASE));
+      let coreSuccessCount = 0;
+
+      for (const tab of CORE_SHEET_TABS) {
+        try {
+          const rows = await fetchSheetTabCSV(sheetId, tab);
+          state.tabDiagnostics[tab] = { ok: true, count: rows.length };
+          coreSuccessCount++;
+
+          if (tab === 'Config' && rows.length > 0) {
+            rows.forEach(r => {
+              const key = (r.clave || r.config || r.key || '').toLowerCase().trim();
+              const val = r.valor ?? r.value ?? '';
+              if (key) nextDb.config[key] = val;
+            });
+            if (rows[0].titulo_juego) {
+              Object.assign(nextDb.config, rows[0]);
+            }
+          }
+
+          if (tab === 'Equipos' && rows.length > 0) {
+            nextDb.equipos = rows
+              .filter(r => r.equipo || r.nombre)
+              .map(r => ({
+                equipo: r.equipo || r.nombre,
+                liga: r.liga || 'Liga Oficial',
+                escudo_url: r.escudo_url || r.escudo || FALLBACK_CREST_IMG
+              }));
+          }
+
+          if (tab === 'Nacionalidades' && rows.length > 0) {
+            nextDb.nacionalidades = rows
+              .filter(r => r.nacionalidad || r.pais || r.nombre)
+              .map(r => ({
+                nacionalidad: r.nacionalidad || r.pais || r.nombre,
+                bandera_url: r.bandera_url || r.bandera || FALLBACK_FLAG_IMG
+              }));
+          }
+
+          if (tab === 'Cartas' && rows.length > 0) {
+            nextDb.cartas = rows
+              .filter(r => r.jugador || r.nombre)
+              .map((r, i) => {
+                const def = Number(r.defensa || r.def || 70);
+                const con = Number(r.control || r.con || 75);
+                const ata = Number(r.ataque || r.ata || 75);
+                const pts = (r.puntos !== undefined && r.puntos !== '' && !isNaN(Number(r.puntos)))
+                  ? Number(r.puntos)
+                  : (def + con + ata);
+                return {
+                  id: r.id || `SH-${String(i + 1).padStart(3, '0')}`,
+                  jugador: r.jugador || r.nombre,
+                  seccion: r.seccion || 'Base',
+                  posicion: (r.posicion || r.pos || 'MED').toUpperCase(),
+                  dorsal: Number(r.dorsal || 10),
+                  equipo: r.equipo || 'Club Oficial',
+                  liga: r.liga || 'Liga Oficial',
+                  nacionalidad: r.nacionalidad || r.pais || 'España',
+                  media: Number(r.media || r.ovr || 85),
+                  defensa: def,
+                  control: con,
+                  ataque: ata,
+                  puntos: pts,
+                  imagen_jugador: r.imagen_jugador || r.imagen || FALLBACK_PLAYER_IMG,
+                  fallback_svg: createPlayerPortraitSVG('#10b981', '#065f46', '#e0ac69', '#1e293b')
+                };
+              });
+          }
+
+          if (tab === 'Sobres' && rows.length > 0) {
+            nextDb.sobres = rows
+              .filter(r => r.nombre || r.id)
+              .map((r, i) => {
+                const weights = [
+                  Number(r.prob_comun ?? r.comun ?? 45),
+                  Number(r.prob_plata ?? r.plata ?? 24),
+                  Number(r.prob_oro ?? r.oro ?? 14),
+                  Number(r.prob_zafiro ?? r.zafiro ?? 7),
+                  Number(r.prob_esmeralda ?? r.esmeralda ?? 4.5),
+                  Number(r.prob_rubi ?? r.rubi ?? 2.5),
+                  Number(r.prob_diamante ?? r.diamante ?? 1.5),
+                  Number(r.prob_obsidiana ?? r.obsidiana ?? 0.8),
+                  Number(r.prob_opalo ?? r.opalo ?? 0.5),
+                  Number(r.prob_eter ?? r.eter ?? 0.2)
+                ];
+                return {
+                  id: r.id || `PACK-${String(i + 1).padStart(2, '0')}`,
+                  nombre: r.nombre || `Sobre ${i + 1}`,
+                  descripcion: r.descripcion || 'Sobre oficial sincronizado desde Google Sheets.',
+                  precio: Number(r.precio || 250),
+                  cantidad_cartas: Number(r.cantidad_cartas || r.cartas || 4),
+                  color_sobre: r.color_sobre || '#10b981',
+                  filtro_seccion: r.filtro_seccion || 'TODAS',
+                  pesos_rareza: weights
+                };
+              });
+          }
+
+          if (tab === 'Objetivos' && rows.length > 0) {
+            nextDb.objetivos = rows
+              .filter(r => r.titulo || r.id)
+              .map((r, i) => ({
+                id: r.id || `OBJ-${String(i + 1).padStart(2, '0')}`,
+                titulo: r.titulo || `Objetivo ${i + 1}`,
+                descripcion: r.descripcion || '',
+                tipo: r.tipo || 'total_cartas',
+                objetivo_valor: r.objetivo_valor || '',
+                cantidad_requerida: Number(r.cantidad_requerida || 1),
+                recompensa_monedas: Number(r.recompensa_monedas || 500)
+              }));
+          }
+        } catch (err) {
+          state.tabDiagnostics[tab] = { ok: false, count: 0 };
+        }
+      }
+
+      for (const optTab of OPTIONAL_SHEET_TABS) {
+        try {
+          const rows = await fetchSheetTabCSV(sheetId, optTab);
+          state.tabDiagnostics[optTab] = { ok: true, count: rows.length };
+          if (optTab === 'Rarezas' && rows.length > 0) {
+            rows.forEach(r => {
+              const id = (r.id || r.rareza || '').toLowerCase().trim();
+              if (id && nextDb.rarities[id]) {
+                if (r.nombre) nextDb.rarities[id].name = r.nombre;
+                if (r.probabilidad !== undefined && r.probabilidad !== '') nextDb.rarities[id].prob = Number(r.probabilidad);
+                if (r.multiplicador_venta !== undefined && r.multiplicador_venta !== '') nextDb.rarities[id].mult = Number(r.multiplicador_venta);
+                if (r.color_primario || r.glow_c1) nextDb.rarities[id].glowC1 = r.color_primario || r.glow_c1;
+                if (r.color_secundario || r.glow_c2) nextDb.rarities[id].glowC2 = r.color_secundario || r.glow_c2;
+              }
+            });
+          }
+          if (optTab === 'Secciones' && rows.length > 0) {
+            rows.forEach(r => {
+              const secName = (r.seccion || r.nombre || '').trim();
+              if (!secName) return;
+              const accent = r.color_acento || r.color_primario || '';
+              const derived = deriveSectionFromMaster(secName, accent);
+              if (r.color_primario) derived.gradC1 = r.color_primario;
+              if (r.color_secundario) derived.gradC2 = r.color_secundario;
+              if (r.color_borde) derived.frameC1 = r.color_borde;
+              nextDb.sections[secName] = derived;
+            });
+          }
+        } catch (err) {
+          state.tabDiagnostics[optTab] = { ok: false, count: 0 };
+        }
+      }
+
+      btn.disabled = false;
+      btn.textContent = 'Sincronizar Ahora';
+      renderSheetDiagnostics();
+
+      if (coreSuccessCount === 0) {
+        showToast('No se pudo leer el Google Sheet. Revisa que sea público y de tipo Google Sheets.', 'error');
+        return;
+      }
+
+      db = nextDb;
+      state.sheetId = sheetId;
+      applyThemeConfig();
+      populateAlbumFilters();
+      populateWorkshopSelectors();
+      saveState();
+      renderAllViews();
+      showToast(`Sincronizado (${coreSuccessCount}/6 pestañas principales cargadas).`, 'success');
+    }
+
+    function useDemoDataset() {
+      db = JSON.parse(JSON.stringify(DEMO_DATABASE));
+      try {
+        const customRaw = localStorage.getItem(CUSTOM_DESIGN_KEY);
+        if (customRaw) {
+          const custom = JSON.parse(customRaw);
+          if (custom.sections) db.sections = { ...db.sections, ...custom.sections };
+          if (custom.rarities) {
+            Object.entries(custom.rarities).forEach(([k, v]) => {
+              if (db.rarities[k]) db.rarities[k] = { ...db.rarities[k], ...v };
+            });
+          }
+        }
+      } catch (e) {}
+
+      state.sheetId = '';
+      state.tabDiagnostics = {};
+      applyThemeConfig();
+      populateAlbumFilters();
+      populateWorkshopSelectors();
+      saveState();
+      renderAllViews();
+      renderSheetDiagnostics();
+      showToast('Datos demo cargados (24 jugadores, 10 rarezas).', 'info');
+    }
+
     function resetPlayerProgress() {
-      state.coins = Number(db.config.monedas_iniciales) || 2500;
+      localStorage.removeItem(STORAGE_KEY);
       state.inventory = {};
       state.packsOpened = 0;
       state.claimedQuests = {};
+      state.coins = Number(db.config.monedas_iniciales) || 2500;
+      saveState();
+      renderAllViews();
+      showToast('Tu progreso local se ha reiniciado.', 'info');
+    }
+
+    /* ==========================================================================
+       14. NAVIGATION, THEME & UI HELPERS
+       ========================================================================== */
+    function applyThemeConfig() {
+      const cfg = db.config || {};
+      const root = document.documentElement;
+      if (cfg.color_primario) root.style.setProperty('--primary', cfg.color_primario);
+      if (cfg.color_secundario) root.style.setProperty('--secondary', cfg.color_secundario);
+      if (cfg.color_fondo) {
+        root.style.setProperty('--bg-dark', cfg.color_fondo);
+        document.body.style.backgroundColor = cfg.color_fondo;
+      }
+
+      if (cfg.titulo_juego) {
+        document.getElementById('ui-game-title').textContent = cfg.titulo_juego;
+        document.title = `${cfg.titulo_juego} — Colección Oficial`;
+      }
+      if (cfg.subtitulo_juego) {
+        document.getElementById('ui-game-subtitle').textContent = cfg.subtitulo_juego;
+      }
+      document.getElementById('ui-currency-name').textContent = cfg.nombre_moneda || 'Monedas';
+      document.getElementById('ui-trade-req').textContent = db.config.repetidas_para_intercambio || 3;
+
+      const dot = document.getElementById('sheet-status-dot');
+      const label = document.getElementById('sheet-status-label');
+      if (state.sheetId) {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+        label.textContent = 'Sheets Conectado';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        label.textContent = 'Modo Demo';
+      }
+    }
+
+    function updateHeaderStats() {
+      document.getElementById('ui-coins').textContent = Number(state.coins || 0).toLocaleString('es-ES');
+
+      let ownedUniquePlayers = 0;
+      let totalDupes = 0;
+      db.cartas.forEach(c => {
+        if (getOwnedRaritiesForCard(c.id).length > 0) ownedUniquePlayers++;
+      });
+      Object.values(state.inventory).forEach(cnt => {
+        if (cnt > 1) totalDupes += (cnt - 1);
+      });
+
+      document.getElementById('badge-album-count').textContent = `${ownedUniquePlayers}/${db.cartas.length}`;
+      document.getElementById('badge-dupes-count').textContent = totalDupes;
+
+      const claimableCount = buildAllQuests().filter(q => q.completed && !q.claimed).length;
+      const qBadge = document.getElementById('badge-quests-ready');
+      if (claimableCount > 0) {
+        qBadge.textContent = claimableCount;
+        qBadge.classList.remove('hidden');
+      } else {
+        qBadge.classList.add('hidden');
+      }
+    }
+
+    function addBonusCoins(amount) {
+      state.coins += amount;
       saveState();
       updateHeaderStats();
-      renderAllViews();
-      closeSheetModal();
-      showToast('Progreso reiniciado a los valores iniciales.', 'info');
+      showToast(`+${amount} ${db.config.nombre_moneda || 'Monedas'} añadidas.`, 'success');
+    }
+
+    function switchTab(tabName) {
+      const tabs = ['album', 'tienda', 'intercambio', 'objetivos', 'taller'];
+      tabs.forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tabName);
+        const btn = document.getElementById(`tab-btn-${t}`);
+        if (t === tabName) {
+          btn.className = 'nav-tab flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition bg-emerald-500 text-slate-950 shadow-md shadow-emerald-500/20';
+        } else {
+          btn.className = 'nav-tab flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition text-slate-300 hover:text-white hover:bg-white/5';
+        }
+      });
+
+      if (tabName === 'album') renderAlbum();
+      if (tabName === 'tienda') renderPacksStore();
+      if (tabName === 'intercambio') renderExchange();
+      if (tabName === 'objetivos') renderQuests();
+      if (tabName === 'taller') {
+        populateWorkshopSelectors();
+        renderWorkshop();
+      }
+    }
+
+    function renderAllViews() {
+      updateHeaderStats();
+      renderAlbum();
+      renderPacksStore();
+      renderExchange();
+      renderQuests();
+      renderWorkshop();
     }
 
     function showToast(message, type = 'info') {
       const container = document.getElementById('toast-container');
-      const toast = document.createElement('div');
       const colors = {
-        success: 'bg-emerald-950/95 border-emerald-400/50 text-emerald-200',
-        error: 'bg-rose-950/95 border-rose-400/50 text-rose-200',
-        info: 'bg-slate-900/95 border-blue-400/50 text-blue-200'
+        success: 'bg-emerald-500 text-slate-950 border-emerald-300',
+        error: 'bg-rose-600 text-white border-rose-400',
+        info: 'bg-slate-800 text-white border-white/20'
       };
-      toast.className = `pointer-events-auto px-4 py-3 rounded-xl border backdrop-blur-md shadow-xl text-xs sm:text-sm font-medium transition-all duration-300 transform translate-y-2 opacity-0 ${colors[type] || colors.info}`;
-      toast.textContent = message;
+      const iconName = type === 'success' ? 'check' : (type === 'error' ? 'close' : 'bolt');
+      const toast = document.createElement('div');
+      toast.className = `px-4 py-3 rounded-2xl border shadow-2xl text-xs sm:text-sm font-bold flex items-center gap-2 transition-all duration-300 ${colors[type] || colors.info}`;
+      toast.innerHTML = `${svgIcon(iconName, 'w-4 h-4 shrink-0')}<span>${message}</span>`;
       container.appendChild(toast);
 
-      requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
       setTimeout(() => {
-        toast.classList.add('opacity-0', 'translate-y-2');
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(10px)';
         setTimeout(() => toast.remove(), 300);
-      }, 3600);
+      }, 3200);
     }
 
-    window.addEventListener('DOMContentLoaded', () => {
+    /* ==========================================================================
+       15. BOOTSTRAP
+       ========================================================================== */
+    (function initApp() {
+      hydrateStaticIcons();
       loadSavedState();
-      applyConfigTheme();
-      setAlbumZoom(state.albumZoomMin || 185);
+      applyThemeConfig();
       populateAlbumFilters();
       populateWorkshopSelectors();
+      setAlbumZoom(state.albumZoomMin || 185);
+      syncAlbumViewModeUI();
       switchTab('album');
-
-      const albumGrid = document.getElementById('album-grid');
-      if (albumGrid) {
-        albumGrid.addEventListener('wheel', e => {
-          if (e.ctrlKey) {
-            e.preventDefault();
-            stepAlbumZoom(e.deltaY < 0 ? 15 : -15);
-          }
-        }, { passive: false });
-      }
-
-      if (state.sheetId) {
-        loadFromGoogleSheets(state.sheetId, true);
-      }
-    });
+      renderAllViews();
+    })();
   </script>
 </body>
 </html>
