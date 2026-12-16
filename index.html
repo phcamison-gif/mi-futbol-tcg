@@ -3749,6 +3749,30 @@
       return Number.isFinite(num) && num >= 0 ? num : null;
     }
 
+    /**
+     * Extrae un número de una fila normalizada buscando entre distintos alias de columna.
+     * Tolera comas decimales, espacios o texto acompañante y conserva el valor 0 legítimo.
+     */
+    function parseSheetStatValue(normalizedRow, aliases = []) {
+      for (const alias of aliases) {
+        if (!Object.prototype.hasOwnProperty.call(normalizedRow, alias)) continue;
+        const rawVal = normalizedRow[alias];
+        if (rawVal === undefined || rawVal === null) continue;
+        const strVal = String(rawVal).trim();
+        if (!strVal) continue;
+
+        const directNum = Number(strVal.replace(',', '.'));
+        if (Number.isFinite(directNum)) return directNum;
+
+        const match = strVal.match(/-?\d+(?:[.,]\d+)?/);
+        if (match) {
+          const extracted = Number(match[0].replace(',', '.'));
+          if (Number.isFinite(extracted)) return extracted;
+        }
+      }
+      return null;
+    }
+
     function parsePackRarityWeights(rawRow) {
       const defaultWeights = [45, 24, 14, 7, 4.5, 2.5, 1.5, 0.8, 0.5, 0.2];
       const normalizedRow = {};
@@ -3914,27 +3938,43 @@
             nextDb.cartas = rows
               .filter(r => r.jugador || r.nombre)
               .map((r, i) => {
-                const def = Number(r.defensa || r.def || 70);
-                const con = Number(r.control || r.con || 75);
-                const ata = Number(r.ataque || r.ata || 75);
-                const pts = (r.puntos !== undefined && r.puntos !== '' && !isNaN(Number(r.puntos)))
-                  ? Number(r.puntos)
-                  : (def + con + ata);
+                // Normaliza claves de la fila para aceptar mayúsculas, tildes y variaciones de encabezado
+                const normRow = {};
+                Object.entries(r).forEach(([k, v]) => {
+                  const cleanKey = normalizeSheetKey(k);
+                  if (cleanKey && !Object.prototype.hasOwnProperty.call(normRow, cleanKey)) {
+                    normRow[cleanKey] = v;
+                  }
+                });
+
+                const parsedDef = parseSheetStatValue(normRow, ['def', 'defensa_pts', 'defensa', 'def_pts']);
+                const parsedCon = parseSheetStatValue(normRow, ['con', 'control_pts', 'control', 'con_pts']);
+                const parsedAta = parseSheetStatValue(normRow, ['ata', 'ataque_pts', 'ataque', 'ata_pts']);
+                const parsedPts = parseSheetStatValue(normRow, ['pts', 'puntos_totales', 'puntos', 'total_pts', 'puntuacion']);
+
+                const def = parsedDef !== null ? parsedDef : 70;
+                const con = parsedCon !== null ? parsedCon : 75;
+                const ata = parsedAta !== null ? parsedAta : 75;
+                // Calcula PTS desde DEF + CON + ATA únicamente cuando no existe valor explícito de PTS
+                const pts = parsedPts !== null ? parsedPts : (def + con + ata);
+
+                const mediaVal = parseSheetStatValue(normRow, ['media', 'ovr', 'valoracion', 'rating']);
+
                 return {
-                  id: r.id || `SH-${String(i + 1).padStart(3, '0')}`,
-                  jugador: r.jugador || r.nombre,
-                  seccion: r.seccion || 'Base',
-                  posicion: (r.posicion || r.pos || 'MED').toUpperCase(),
-                  dorsal: Number(r.dorsal || 10),
-                  equipo: r.equipo || 'Club Oficial',
-                  liga: r.liga || 'Liga Oficial',
-                  nacionalidad: r.nacionalidad || r.pais || 'España',
-                  media: Number(r.media || r.ovr || 85),
+                  id: normRow.id || normRow.codigo || `SH-${String(i + 1).padStart(3, '0')}`,
+                  jugador: normRow.jugador || normRow.nombre,
+                  seccion: normRow.seccion || 'Base',
+                  posicion: String(normRow.posicion || normRow.pos || 'MED').toUpperCase(),
+                  dorsal: Number(parseSheetStatValue(normRow, ['dorsal', 'numero', 'num']) ?? 10),
+                  equipo: normRow.equipo || normRow.club || 'Club Oficial',
+                  liga: normRow.liga || 'Liga Oficial',
+                  nacionalidad: normRow.nacionalidad || normRow.pais || 'España',
+                  media: mediaVal !== null ? mediaVal : 85,
                   defensa: def,
                   control: con,
                   ataque: ata,
                   puntos: pts,
-                  imagen_jugador: r.imagen_jugador || r.imagen || FALLBACK_PLAYER_IMG,
+                  imagen_jugador: normRow.imagen_jugador || normRow.imagen || normRow.foto || FALLBACK_PLAYER_IMG,
                   fallback_svg: createPlayerPortraitSVG('#10b981', '#065f46', '#e0ac69', '#1e293b')
                 };
               });
