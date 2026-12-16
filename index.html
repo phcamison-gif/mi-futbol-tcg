@@ -4626,7 +4626,12 @@
           const finalCon = conVal !== null ? conVal : Math.max(50, mediaVal - 2);
           const finalAta = ataVal !== null ? ataVal : Math.max(50, mediaVal - 3);
 
-          const ptsVal = findRowStatByKeywords(r, ['puntos', 'pts', 'total', 'suma'], ['punt', 'pts', 'tot']);
+          const ptsVal = findRowStatByKeywords(
+            r,
+            ['puntos', 'pts', 'pts_totales', 'puntos_totales', 'puntuacion', 'total', 'suma'],
+            ['punt', 'pts', 'tot'],
+            ['def', 'defensa', 'con', 'control', 'ata', 'ataque']
+          );
           const finalPts = ptsVal !== null ? ptsVal : (finalDef + finalCon + finalAta);
 
           return {
