@@ -253,32 +253,50 @@
     }
 
     /* ==========================================================================
-       MEJORA 2: COLLECTOR 3D INSPECTOR WITH RECLINING DARK PERSPECTIVE BACK
+       PROPUESTA 2: VITRINA DE CRISTAL ESMERILADO PSA / GRADED SHOWCASE
        ========================================================================== */
-    .inspector-backdrop-floor {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      pointer-events: none;
-      overflow: hidden;
-      z-index: 1;
+    .museum-showcase-backdrop {
+      background:
+        radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.05) 0%, transparent 55%),
+        linear-gradient(180deg, #070b14 0%, #04070e 52%, #020409 100%);
     }
 
-    .inspector-reclined-back {
-      width: min(440px, 78vw);
-      opacity: 0.22;
-      filter: brightness(0.65) contrast(1.15);
-      transform: perspective(1000px) rotateX(40deg) rotateZ(-16deg) translateY(8%) scale(1.68);
-      transform-origin: center center;
-      -webkit-mask-image: radial-gradient(ellipse 68% 64% at 50% 50%, #000 32%, transparent 82%);
-      mask-image: radial-gradient(ellipse 68% 64% at 50% 50%, #000 32%, transparent 82%);
-      transition: transform 0.25s ease-out, filter 0.3s ease;
+    .psa-frosted-panel {
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.075) 0%, rgba(13, 19, 34, 0.68) 45%, rgba(8, 12, 23, 0.86) 100%);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow:
+        0 25px 50px -12px rgba(0, 0, 0, 0.85),
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.28),
+        inset 0 0 24px rgba(255, 255, 255, 0.03);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .psa-frosted-panel::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent 5%, rgba(255, 255, 255, 0.65) 50%, transparent 95%);
+      pointer-events: none;
+    }
+
+    .psa-pedestal-shadow {
+      width: 78%;
+      height: 18px;
+      margin-top: 14px;
+      border-radius: 9999px;
+      background: radial-gradient(ellipse at center, var(--pedestal-glow, rgba(16, 185, 129, 0.45)) 0%, rgba(0, 0, 0, 0.85) 55%, transparent 78%);
+      filter: blur(6px);
+      transition: background 0.4s ease;
     }
 
     /* ==========================================================================
-       MEJORA 3: CINEMATIC 3-PHASE PACK OPENING & WALKOUT ANIMATIONS
+       CINEMATIC 3-PHASE PACK OPENING & WALKOUT ANIMATIONS
        ========================================================================== */
     @keyframes packLevitate {
       0%, 100% { transform: translateY(0px) rotateY(-5deg) rotateX(3deg); }
@@ -386,7 +404,6 @@
       animation: shockwaveExpand 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
-    /* Phase 2: Stadium Walkout Beams & Slam Text */
     @keyframes beamSweepLeft {
       0%, 100% { transform: rotate(-28deg); }
       50% { transform: rotate(-8deg); }
@@ -434,7 +451,6 @@
       animation: walkoutSlam 0.46s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
-    /* Phase 3: 3D Face-Down to Face-Up Card Flip */
     .pull-flip-stage {
       perspective: 1300px;
       aspect-ratio: 5 / 7;
@@ -506,7 +522,6 @@
 
       <!-- Right Controls: Coins, Web Audio Toggle, Import JSON, Google Sheets -->
       <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
-        <!-- Animated Coins Counter -->
         <div class="flex items-center gap-2 bg-slate-900/95 border border-amber-500/35 px-3.5 py-1.5 rounded-full shadow-inner">
           <span class="w-5 h-5 rounded-full bg-gradient-to-tr from-amber-500 to-yellow-300 flex items-center justify-center text-[11px] font-black text-slate-950 shadow">$</span>
           <span id="ui-coins" class="font-bold text-amber-300 text-sm sm:text-base tabular-nums">2,500</span>
@@ -514,19 +529,16 @@
           <button onclick="addBonusCoins(500)" title="Añadir +500 monedas de prueba" class="ml-1 w-5 h-5 rounded-full bg-white/10 hover:bg-amber-500/30 text-amber-300 text-xs flex items-center justify-center transition">+</button>
         </div>
 
-        <!-- Audio FX Toggle -->
         <button id="btn-audio-toggle" onclick="toggleAudioFX()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-white/5 hover:bg-white/10 text-slate-200 border border-white/10 transition">
           <span>🔊</span>
           <span>FX: ON</span>
         </button>
 
-        <!-- Import Editor JSON -->
         <button onclick="openJsonModal()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-fuchsia-500/15 hover:bg-fuchsia-500/25 text-fuchsia-200 border border-fuchsia-400/30 transition">
           <span>🎨</span>
           <span class="hidden md:inline">Importar JSON Editor</span>
         </button>
 
-        <!-- Google Sheets Status -->
         <button onclick="openSheetModal()" class="flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 transition">
           <span id="sheet-status-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
           <span id="sheet-status-label">Modo Demo ⚙</span>
@@ -558,14 +570,14 @@
   <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 pb-20">
 
     <!-- ========================================================================
-         1. ÁLBUM (CON ZOOM IN / ZOOM OUT Y VISOR 3D DE COLECCIONISTA)
+         1. ÁLBUM (CON ZOOM IN / ZOOM OUT Y VITRINA PSA / GRADED 3D)
          ======================================================================== -->
     <section id="view-album" class="space-y-5">
       <div class="glass-panel rounded-2xl p-5 space-y-4">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <h2 class="font-display text-2xl sm:text-3xl font-bold uppercase tracking-wide text-white">Álbum Coleccionable</h2>
-            <p class="text-slate-400 text-sm">Haz clic en cualquier carta para abrir el <strong class="text-emerald-400">Visor 3D de Coleccionista</strong> o ajusta el zoom de la cuadrícula.</p>
+            <p class="text-slate-400 text-sm">Haz clic en cualquier carta para abrir la <strong class="text-emerald-400">Vitrina PSA 3D</strong> o ajusta el zoom de la cuadrícula.</p>
           </div>
           <div class="w-full md:w-80 space-y-1.5">
             <div class="flex justify-between text-xs font-semibold">
@@ -605,7 +617,7 @@
           </select>
         </div>
 
-        <!-- MEJORA 1: ZOOM IN / ZOOM OUT BAR -->
+        <!-- ZOOM IN / ZOOM OUT BAR -->
         <div class="flex flex-wrap items-center justify-between gap-3 pt-2.5 border-t border-white/10 text-xs">
           <div class="flex items-center gap-2">
             <span class="font-bold text-slate-300">🔍 Zoom de Cuadrícula:</span>
@@ -706,66 +718,150 @@
   </main>
 
   <!-- ==========================================================================
-       MEJORA 2: COLLECTOR 3D INSPECTOR MODAL (RECLINING DARK BACK IN PERSPECTIVE)
+       PROPUESTA 2: VITRINA DE CRISTAL ESMERILADO PSA / GRADED SHOWCASE MODAL
        ========================================================================== -->
-  <div id="cardInspectorModal" onclick="if(event.target===this || event.target.id==='inspector-stage-wrap') closeInspector()" class="fixed inset-0 z-50 hidden bg-[#050811]/95 backdrop-blur-xl flex flex-col items-center justify-between p-4 sm:p-6 overflow-hidden">
-    <!-- Ambient Rarity Radial Glow -->
-    <div id="inspector-ambient-glow" class="pointer-events-none absolute inset-0 opacity-35 transition-all duration-500"></div>
+  <div id="cardInspectorModal"
+       onmousemove="handleMuseumShowcaseParallax(event)"
+       onclick="if(event.target===this || event.target.id==='inspector-stage-wrap') closeInspector()"
+       class="fixed inset-0 z-50 hidden museum-showcase-backdrop flex flex-col items-center justify-between p-4 sm:p-6 overflow-y-auto">
 
-    <!-- Reclining Dark Perspective Back of the SAME Card in the Background -->
-    <div class="inspector-backdrop-floor">
-      <div id="inspector-reclined-mount" class="inspector-reclined-back"></div>
-    </div>
+    <!-- Multi-layer Ambient Rarity Halo (Reacts subtly to cursor & rarity glowC1 / glowC2) -->
+    <div id="inspector-ambient-glow" class="pointer-events-none fixed inset-0 transition-all duration-500"></div>
+    <div id="inspector-cursor-halo" class="pointer-events-none fixed inset-0 opacity-70 transition-opacity duration-300"></div>
 
-    <!-- Top Inspector Header -->
-    <div class="relative z-20 w-full max-w-4xl flex items-center justify-between">
-      <div class="flex items-center gap-2.5">
-        <span id="inspector-rarity-pill" class="text-xs font-extrabold uppercase tracking-widest px-3.5 py-1 rounded-full">RAREZA</span>
-        <span id="inspector-counter-pill" class="text-xs font-mono text-slate-400 bg-white/5 px-2.5 py-1 rounded-full border border-white/10">1 / 24</span>
+    <!-- Top Museum Showcase Header -->
+    <div class="relative z-20 w-full max-w-5xl flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 flex-wrap">
+        <span id="inspector-rarity-pill" class="text-xs font-extrabold uppercase tracking-widest px-3.5 py-1 rounded-full shadow-lg">RAREZA</span>
+        <span id="inspector-counter-pill" class="text-xs font-mono text-slate-300 bg-white/5 px-3 py-1 rounded-full border border-white/10">1 / 24</span>
+        <span class="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400 bg-white/[0.04] px-3 py-1 rounded-full border border-white/10">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+          Vitrina Certificada PSA / TCG
+        </span>
       </div>
-      <button onclick="closeInspector()" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center text-white font-bold transition">
+      <button onclick="closeInspector()" title="Cerrar Vitrina (Esc)" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center text-white font-bold transition shrink-0">
         ✕
       </button>
     </div>
 
-    <!-- Center 3D Floating Card + Prev/Next Navigation -->
-    <div id="inspector-stage-wrap" class="relative z-20 w-full max-w-4xl flex-1 flex items-center justify-center gap-3 sm:gap-8 my-2">
-      <!-- Prev Arrow -->
-      <button onclick="navigateInspector(-1)" title="Carta Anterior (Flecha Izquierda)" class="w-11 h-11 sm:w-12 sm:h-12 rounded-full glass-panel hover:bg-white/15 border border-white/15 flex items-center justify-center text-white text-lg font-bold shadow-xl transition shrink-0">
+    <!-- Center Showcase: Prev Arrow + 3D Interactive Card + Frosted PSA Technical Sheet + Next Arrow -->
+    <div id="inspector-stage-wrap" class="relative z-20 w-full max-w-6xl flex-1 flex items-center justify-center gap-2 sm:gap-5 my-3">
+      <!-- Prev Card Arrow -->
+      <button onclick="navigateInspector(-1)" title="Carta Anterior (Flecha Izquierda)" class="w-10 h-10 sm:w-12 sm:h-12 rounded-full psa-frosted-panel hover:bg-white/15 flex items-center justify-center text-white text-base sm:text-lg font-bold transition shrink-0">
         ◀
       </button>
 
-      <!-- Main Hero Card -->
-      <div class="flex flex-col items-center">
-        <div id="inspector-card-slot" class="w-64 sm:w-72 md:w-80 drop-shadow-[0_25px_45px_rgba(0,0,0,0.9)]"></div>
-        <div class="flex items-center gap-2.5 mt-4">
-          <button onclick="flipInspectorCard()" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-white/10 hover:bg-white/20 text-white border border-white/15 backdrop-blur-md transition">
-            🔄 Dar la vuelta (Anverso / Reverso)
-          </button>
-          <button id="inspector-sell-btn" onclick="sellFromInspector()" class="hidden px-4 py-2 rounded-xl text-xs font-extrabold bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-400/40 transition">
-            💰 Vender 1 repetida
-          </button>
+      <!-- Main Split Container (Card Centerpiece + Right Frosted Collector Sheet) -->
+      <div class="flex flex-col lg:flex-row items-center justify-center gap-6 lg:gap-9 w-full max-w-4xl">
+
+        <!-- Left/Center: Interactive 3D Card on Pedestal -->
+        <div class="flex flex-col items-center shrink-0">
+          <div id="inspector-card-slot" class="w-60 sm:w-68 md:w-72 drop-shadow-[0_28px_48px_rgba(0,0,0,0.92)]"></div>
+          <div id="inspector-pedestal" class="psa-pedestal-shadow"></div>
         </div>
+
+        <!-- Right: Frosted Glass PSA / Graded Technical Certificate Panel -->
+        <aside id="psa-certificate-panel" class="psa-frosted-panel rounded-3xl p-5 sm:p-6 w-full max-w-md space-y-4 text-left">
+          <!-- Serial Number & Certification Header -->
+          <div class="flex items-center justify-between gap-2 pb-3 border-b border-white/10">
+            <div>
+              <span class="text-[10px] font-extrabold uppercase tracking-[0.2em] text-slate-400 block">Certificado Oficial de Colección</span>
+              <span id="psa-serial-number" class="font-mono text-xs sm:text-sm font-bold text-emerald-300">SERIE #BAS-001 · TIER 01</span>
+            </div>
+            <div id="psa-grade-badge" class="px-3 py-1.5 rounded-xl bg-white/10 border border-white/20 text-center">
+              <span class="block text-[9px] font-extrabold uppercase tracking-widest text-slate-400 leading-none">OVR</span>
+              <span id="psa-ovr-value" class="font-display text-2xl font-bold text-white leading-none">92</span>
+            </div>
+          </div>
+
+          <!-- Player Identity, Club, League, Nation & Dorsal -->
+          <div class="space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h3 id="psa-player-name" class="font-display text-2xl sm:text-3xl font-bold uppercase tracking-wide text-white leading-tight">Jugador</h3>
+                <p id="psa-section-label" class="text-xs font-semibold text-amber-300">Sección Base · Rareza Común</p>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span id="psa-pos-pill" class="px-2.5 py-1 rounded-lg bg-white/10 border border-white/15 text-xs font-black text-white">DEL</span>
+                <span id="psa-dorsal-pill" class="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-xs font-mono font-bold text-slate-300">#10</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5 pt-1">
+              <!-- Club & League -->
+              <div class="flex items-center gap-2.5 bg-black/30 rounded-xl p-2.5 border border-white/10">
+                <img id="psa-club-crest" src="" referrerpolicy="no-referrer" alt="Escudo" class="w-8 h-8 object-contain shrink-0" />
+                <div class="min-w-0">
+                  <p id="psa-club-name" class="text-xs font-bold text-white truncate">Equipo</p>
+                  <p id="psa-league-name" class="text-[11px] text-slate-400 truncate">Liga</p>
+                </div>
+              </div>
+
+              <!-- Nationality -->
+              <div class="flex items-center gap-2.5 bg-black/30 rounded-xl p-2.5 border border-white/10">
+                <img id="psa-nation-flag" src="" referrerpolicy="no-referrer" alt="Bandera" class="w-8 h-5.5 object-cover rounded shrink-0 border border-white/15" />
+                <div class="min-w-0">
+                  <p id="psa-nation-name" class="text-xs font-bold text-white truncate">Nacionalidad</p>
+                  <p class="text-[11px] text-slate-400">Selección</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Compact 6-Attribute Breakdown -->
+          <div class="bg-black/30 rounded-2xl p-3.5 border border-white/10 space-y-2">
+            <div class="flex items-center justify-between text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+              <span>Atributos Técnicos</span>
+              <span id="psa-avg-stat" class="text-slate-300">Media: 88</span>
+            </div>
+            <div id="psa-stats-grid" class="grid grid-cols-2 gap-x-4 gap-y-2"></div>
+          </div>
+
+          <!-- Inventory Status, Value & Direct Actions -->
+          <div class="pt-1 space-y-2.5">
+            <div class="flex items-center justify-between text-xs bg-white/[0.04] rounded-xl px-3.5 py-2.5 border border-white/10">
+              <div>
+                <span class="text-slate-400 block text-[11px]">En tu inventario:</span>
+                <strong id="psa-owned-copies" class="text-white font-extrabold">0 copias (No conseguida)</strong>
+              </div>
+              <div class="text-right">
+                <span class="text-slate-400 block text-[11px]">Valor de tasación:</span>
+                <strong id="psa-sell-value" class="text-amber-300 font-extrabold">25 Monedas</strong>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="flipInspectorCard()" class="flex-1 py-2.5 px-3.5 rounded-xl text-xs font-extrabold bg-white/12 hover:bg-white/20 text-white border border-white/20 transition flex items-center justify-center gap-1.5">
+                <span>🔄</span>
+                <span>Girar Carta 3D</span>
+              </button>
+              <button id="inspector-sell-btn" onclick="sellFromInspector()" class="hidden flex-1 py-2.5 px-3.5 rounded-xl text-xs font-extrabold bg-amber-500/20 hover:bg-amber-500/35 text-amber-300 border border-amber-400/45 transition flex items-center justify-center gap-1.5">
+                <span>💰</span>
+                <span>Vender 1 repetida</span>
+              </button>
+            </div>
+          </div>
+        </aside>
       </div>
 
-      <!-- Next Arrow -->
-      <button onclick="navigateInspector(1)" title="Carta Siguiente (Flecha Derecha)" class="w-11 h-11 sm:w-12 sm:h-12 rounded-full glass-panel hover:bg-white/15 border border-white/15 flex items-center justify-center text-white text-lg font-bold shadow-xl transition shrink-0">
+      <!-- Next Card Arrow -->
+      <button onclick="navigateInspector(1)" title="Carta Siguiente (Flecha Derecha)" class="w-10 h-10 sm:w-12 sm:h-12 rounded-full psa-frosted-panel hover:bg-white/15 flex items-center justify-center text-white text-base sm:text-lg font-bold transition shrink-0">
         ▶
       </button>
     </div>
 
     <!-- Bottom 10-Rarity Selector Bar -->
-    <div class="relative z-20 w-full max-w-4xl glass-panel rounded-2xl p-3 border border-white/10 space-y-2">
-      <div class="flex items-center justify-between text-[11px] text-slate-400 px-1">
+    <div class="relative z-20 w-full max-w-5xl psa-frosted-panel rounded-2xl p-3 space-y-2">
+      <div class="flex items-center justify-between text-[11px] text-slate-300 px-1">
         <span>Variantes de rareza de <strong id="inspector-player-name" class="text-white">Jugador</strong> (clic para cambiar):</span>
-        <span class="hidden sm:inline">Teclado: <strong>◀ / ▶</strong> navegar · <strong>Espacio</strong> voltear · <strong>Esc</strong> cerrar</span>
+        <span class="hidden sm:inline text-slate-400">Teclado: <strong>◀ / ▶</strong> navegar · <strong>Espacio</strong> voltear · <strong>Esc</strong> cerrar</span>
       </div>
       <div id="inspector-variants-bar" class="grid grid-cols-5 sm:grid-cols-10 gap-1.5"></div>
     </div>
   </div>
 
   <!-- ==========================================================================
-       MEJORA 3: CINEMATIC 3-PHASE PACK OPENING OVERLAY
+       CINEMATIC 3-PHASE PACK OPENING OVERLAY
        ========================================================================== -->
   <div id="packOpeningOverlay" class="fixed inset-0 z-50 hidden bg-[#050811]/96 backdrop-blur-2xl flex flex-col items-center justify-center p-4 overflow-y-auto">
     <div id="shockwave-container"></div>
@@ -782,7 +878,6 @@
           <div class="pack-foil-sheen"></div>
           <div id="p1-light-beam" class="pack-light-beam"></div>
 
-          <!-- Interactive Tear Strip -->
           <div id="p1-tear-strip" onclick="ripOpenPack()" class="pack-tear-strip">
             <span class="text-xs font-black uppercase tracking-wider text-white drop-shadow">
               ✂️ Haz clic o desliza para abrir
@@ -872,7 +967,7 @@
   </div>
 
   <!-- ==========================================================================
-       MODAL: GOOGLE SHEETS CONNECTOR (8 TABS + DIAGNOSTICS)
+       MODAL: GOOGLE SHEETS CONNECTOR (6 CORE TABS + 2 OPTIONAL DESIGN TABS)
        ========================================================================== -->
   <div id="modal-sheets" onclick="if(event.target===this) closeSheetModal()" class="fixed inset-0 z-50 hidden bg-slate-950/88 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
     <div class="max-w-3xl w-full glass-panel rounded-3xl p-6 sm:p-8 space-y-5 my-auto border border-white/15">
@@ -880,7 +975,7 @@
         <div>
           <h3 class="font-display text-2xl font-bold uppercase text-white">Conexión en Vivo con Google Sheets</h3>
           <p class="text-sm text-slate-400 mt-1">
-            Sincroniza las 8 pestañas (<code class="text-emerald-300">Config, Rarezas, Secciones, Cartas, Equipos, Nacionalidades, Sobres, Objetivos</code>).
+            Sincroniza las 6 pestañas principales (<code class="text-emerald-300">Config, Cartas, Equipos, Nacionalidades, Sobres, Objetivos</code>) y opcionalmente <code class="text-cyan-300">Rarezas, Secciones</code>.
           </p>
         </div>
         <button onclick="closeSheetModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-slate-300">✕</button>
@@ -1376,7 +1471,7 @@
     /* ==========================================================================
        5. STATE & PERSISTENCE
        ========================================================================== */
-    const STORAGE_KEY = 'futbol_tcg_studio_v4_save';
+    const STORAGE_KEY = 'futbol_tcg_studio_v5_save';
     const CUSTOM_DESIGN_KEY = 'futbol_tcg_custom_theme_v3';
 
     let db = JSON.parse(JSON.stringify(DEMO_DATABASE));
@@ -1596,7 +1691,6 @@
       `;
     }
 
-    /* Renders ONLY the Back Face of a card (used both in card-back and reclining inspector backdrop) */
     function renderCardBackOnlyHTML(card, rarityId, options = {}) {
       const rarity = getRarityMeta(rarityId);
       const effectiveSectionName = options.sectionOverride || card.seccion || 'Base';
@@ -1619,7 +1713,6 @@
           <div class="tcg-inner-surface flex flex-col justify-between" style="padding:3.8cqw; background:linear-gradient(165deg, ${sec.back.bg1}, ${sec.back.bg2}); color:${sec.back.text};">
             ${options.hideShaders ? '' : buildRarityOpticalLayersHTML(rarity)}
 
-            <!-- Header -->
             <div class="relative z-20 flex items-center justify-between border-b border-current/15 pb-[1.6cqw]">
               <div class="flex items-center gap-[1.8cqw] min-w-0">
                 <img src="${crestUrl}" referrerpolicy="no-referrer" onerror="this.src='${FALLBACK_CREST_IMG}'" style="width:7.2cqw; height:7.2cqw;" class="object-contain shrink-0" />
@@ -1634,12 +1727,10 @@
               </div>
             </div>
 
-            <!-- Hexagonal Radar SVG -->
             <div class="relative z-20 my-auto">
               ${buildHexRadarSVG(card, sec.back.accent)}
             </div>
 
-            <!-- 6 Attribute Bars -->
             <div class="relative z-20 grid grid-cols-2 gap-x-[2.5cqw] gap-y-[1.2cqw] bg-black/20 rounded-[2.5cqw] p-[2.2cqw] border border-current/10" style="font-size:2.7cqw;">
               ${[
                 ['RIT', card.rit], ['REG', card.reg],
@@ -1658,13 +1749,11 @@
               `).join('')}
             </div>
 
-            <!-- Technical Bio -->
             <div class="relative z-20 flex items-center justify-between opacity-85 pt-[1cqw]" style="font-size:2.6cqw;">
               <span class="truncate max-w-[62%]">${card.equipo} (${card.liga})</span>
               <span class="font-bold">${card.posicion} · #${card.dorsal || 10}</span>
             </div>
 
-            <!-- Economy & Official Seal -->
             <div class="relative z-20 flex items-center justify-between pt-[1.4cqw] border-t border-current/15" style="font-size:2.6cqw;">
               <span>Valor: <strong style="color:${sec.back.accent};">${sellVal}</strong> (${ownedCopies})</span>
               <span class="px-[1.8cqw] py-[0.4cqw] rounded-full font-black uppercase tracking-wider bg-black/30" style="color:${sec.back.accent}; font-size:2.3cqw;">✦ OFICIAL ✦</span>
@@ -1807,14 +1896,6 @@
       stageEl.style.setProperty('--ry', `${ry.toFixed(2)}deg`);
       stageEl.style.setProperty('--angle', `${angle}deg`);
       stageEl.style.setProperty('--hue-shift', `${hueShift}deg`);
-
-      // Subtle inverse parallax on the reclining dark back in the inspector
-      const reclined = document.getElementById('inspector-reclined-mount');
-      if (reclined && !document.getElementById('cardInspectorModal').classList.contains('hidden')) {
-        const offsetX = ((px - 50) / 50) * -14;
-        const offsetY = ((py - 50) / 50) * -10;
-        reclined.style.transform = `perspective(1000px) rotateX(64deg) rotateZ(-16deg) translate3d(${offsetX.toFixed(1)}px, calc(8% + ${offsetY.toFixed(1)}px), 0px) scale(1.68)`;
-      }
     }
 
     function resetCardOpticalTilt(stageEl) {
@@ -1827,7 +1908,7 @@
     }
 
     /* ==========================================================================
-       7. MEJORA 1: ALBUM GRID ZOOM IN / ZOOM OUT CONTROLS
+       7. ALBUM GRID ZOOM IN / ZOOM OUT CONTROLS
        ========================================================================== */
     function setAlbumZoom(pxVal) {
       const clamped = Math.max(115, Math.min(295, Number(pxVal) || 185));
@@ -1857,7 +1938,7 @@
     }
 
     /* ==========================================================================
-       8. ÁLBUM RENDER & MEJORA 2: COLLECTOR 3D INSPECTOR WITH RECLINING BACK
+       8. ÁLBUM RENDER & PROPUESTA 2: VITRINA PSA / GRADED 3D SHOWCASE
        ========================================================================== */
     function populateAlbumFilters() {
       const secciones = [...new Set(db.cartas.map(c => c.seccion).filter(Boolean))];
@@ -1994,34 +2075,49 @@
       SoundFX.playFlip(getRarityMeta(state.inspectorRarityId).tier);
     }
 
+    function handleMuseumShowcaseParallax(e) {
+      const modal = document.getElementById('cardInspectorModal');
+      if (!modal || modal.classList.contains('hidden')) return;
+      const rarity = getRarityMeta(state.inspectorRarityId);
+      const px = (e.clientX / window.innerWidth) * 100;
+      const py = (e.clientY / window.innerHeight) * 100;
+
+      const cursorHalo = document.getElementById('inspector-cursor-halo');
+      if (cursorHalo) {
+        cursorHalo.style.background = `radial-gradient(620px circle at ${px.toFixed(1)}% ${py.toFixed(1)}%, ${rarity.glowC1}24 0%, ${rarity.glowC2}10 42%, transparent 75%)`;
+      }
+    }
+
     function renderInspectorModal() {
       const entry = state.inspectorList[state.inspectorIdx];
       if (!entry) return;
       const card = entry.card;
       const rarity = getRarityMeta(state.inspectorRarityId);
       const ownedCount = state.inventory[`${card.id}__${rarity.id}`] || 0;
+      const currency = db.config.nombre_moneda || 'Monedas';
+      const sellVal = getSellValue(rarity.id);
 
       // Top pills
       const pill = document.getElementById('inspector-rarity-pill');
       pill.textContent = `${rarity.tier}. Rareza ${rarity.name} ${ownedCount > 0 ? `(x${ownedCount})` : '(Bloqueada)'}`;
-      pill.className = `text-xs font-extrabold uppercase tracking-widest px-3.5 py-1 rounded-full ${rarity.badgeBg}`;
+      pill.className = `text-xs font-extrabold uppercase tracking-widest px-3.5 py-1 rounded-full shadow-lg ${rarity.badgeBg}`;
 
       document.getElementById('inspector-counter-pill').textContent = `${state.inspectorIdx + 1} / ${state.inspectorList.length}`;
       document.getElementById('inspector-player-name').textContent = card.jugador;
 
-      // Ambient Rarity Glow
-      document.getElementById('inspector-ambient-glow').style.background =
-        `radial-gradient(circle at 50% 48%, ${rarity.glowC1}55 0%, ${rarity.glowC2}22 45%, transparent 72%)`;
-
-      // Reclining Dark Perspective Back of the SAME Card in Background
-      const reclinedMount = document.getElementById('inspector-reclined-mount');
-      reclinedMount.innerHTML = `
-        <div class="card-stage">
-          ${renderCardBackOnlyHTML(card, rarity.id, { hideShaders: true })}
-        </div>
+      // Multi-layer Museum Ambient Halo (Uses exact rarity glowC1 & glowC2)
+      document.getElementById('inspector-ambient-glow').style.background = `
+        radial-gradient(ellipse 52% 58% at 38% 48%, ${rarity.glowC1}38 0%, transparent 72%),
+        radial-gradient(ellipse 46% 52% at 64% 52%, ${rarity.glowC2}2c 0%, transparent 75%)
       `;
 
-      // Main Hero Floating Card
+      // Pedestal shadow glow under centerpiece card
+      const pedestal = document.getElementById('inspector-pedestal');
+      if (pedestal) {
+        pedestal.style.setProperty('--pedestal-glow', `${rarity.glowC1}77`);
+      }
+
+      // Centerpiece Interactive 3D Card
       document.getElementById('inspector-card-slot').innerHTML = renderCardHTML(card, rarity.id, {
         unowned: ownedCount === 0,
         flipped: state.inspectorFlipped,
@@ -2029,11 +2125,69 @@
         onDblClick: 'flipInspectorCard()'
       });
 
+      // Right Frosted Glass PSA / Graded Technical Sheet
+      const tierStr = String(rarity.tier).padStart(2, '0');
+      document.getElementById('psa-serial-number').textContent = `SERIE #${card.id}-${rarity.id.toUpperCase()} · TIER ${tierStr}`;
+      document.getElementById('psa-serial-number').style.color = rarity.glowC1;
+      document.getElementById('psa-ovr-value').textContent = card.media || 85;
+      document.getElementById('psa-grade-badge').style.borderColor = `${rarity.glowC1}66`;
+
+      document.getElementById('psa-player-name').textContent = card.jugador;
+      document.getElementById('psa-section-label').textContent = `Sección ${card.seccion} · Rareza ${rarity.name}`;
+      document.getElementById('psa-pos-pill').textContent = card.posicion;
+      document.getElementById('psa-dorsal-pill').textContent = `#${card.dorsal || 10}`;
+
+      const crestImg = document.getElementById('psa-club-crest');
+      crestImg.src = getTeamCrest(card.equipo);
+      crestImg.onerror = () => { crestImg.src = FALLBACK_CREST_IMG; };
+      document.getElementById('psa-club-name').textContent = card.equipo;
+      document.getElementById('psa-league-name').textContent = card.liga || 'Liga Oficial';
+
+      const flagImg = document.getElementById('psa-nation-flag');
+      flagImg.src = getCountryFlag(card.nacionalidad);
+      flagImg.onerror = () => { flagImg.src = FALLBACK_FLAG_IMG; };
+      document.getElementById('psa-nation-name').textContent = card.nacionalidad;
+
+      // 6 Compact Attribute Bars
+      const stats = [
+        { label: 'RIT', val: card.rit || 80 },
+        { label: 'REG', val: card.reg || 80 },
+        { label: 'TIR', val: card.tir || 80 },
+        { label: 'DEF', val: card.def || 60 },
+        { label: 'PAS', val: card.pas || 80 },
+        { label: 'FIS', val: card.fis || 75 }
+      ];
+      const avgStat = Math.round(stats.reduce((acc, s) => acc + s.val, 0) / stats.length);
+      document.getElementById('psa-avg-stat').textContent = `Prom. Stats: ${avgStat}`;
+
+      document.getElementById('psa-stats-grid').innerHTML = stats.map(st => `
+        <div class="space-y-1">
+          <div class="flex justify-between text-[11px] font-bold">
+            <span class="text-slate-400">${st.label}</span>
+            <span class="text-white tabular-nums">${st.val}</span>
+          </div>
+          <div class="w-full h-1.5 bg-white/10 rounded-full overflow-hidden">
+            <div class="h-full rounded-full transition-all duration-300" style="width:${st.val}%; background: linear-gradient(90deg, ${rarity.glowC1}, ${rarity.glowC2});"></div>
+          </div>
+        </div>
+      `).join('');
+
+      // Inventory & Valuation
+      const ownedEl = document.getElementById('psa-owned-copies');
+      if (ownedCount > 0) {
+        ownedEl.textContent = `${ownedCount} ${ownedCount === 1 ? 'copia' : 'copias'} (${ownedCount > 1 ? `${ownedCount - 1} repetida` : 'Única'})`;
+        ownedEl.className = 'text-emerald-300 font-extrabold';
+      } else {
+        ownedEl.textContent = '0 copias (Bloqueada en álbum)';
+        ownedEl.className = 'text-slate-400 font-bold';
+      }
+
+      document.getElementById('psa-sell-value').textContent = `${sellVal.toLocaleString('es-ES')} ${currency}`;
+
       // Sell duplicate button if > 1 copy
       const sellBtn = document.getElementById('inspector-sell-btn');
       if (ownedCount > 1) {
-        const val = getSellValue(rarity.id);
-        sellBtn.textContent = `💰 Vender 1 repetida (+${val} ${db.config.nombre_moneda || 'Monedas'})`;
+        sellBtn.innerHTML = `<span>💰</span><span>Vender 1 (+${sellVal})</span>`;
         sellBtn.classList.remove('hidden');
       } else {
         sellBtn.classList.add('hidden');
@@ -2065,7 +2219,6 @@
       document.getElementById('cardInspectorModal').classList.add('hidden');
     }
 
-    // Keyboard shortcuts for Collector 3D Inspector
     window.addEventListener('keydown', e => {
       const modal = document.getElementById('cardInspectorModal');
       if (!modal || modal.classList.contains('hidden')) return;
@@ -2076,7 +2229,7 @@
     });
 
     /* ==========================================================================
-       9. PACK STORE & MEJORA 3: CINEMATIC 3-PHASE PACK OPENING
+       9. PACK STORE & CINEMATIC 3-PHASE PACK OPENING
        ========================================================================== */
     function renderPacksStore() {
       const grid = document.getElementById('packs-grid');
@@ -2256,7 +2409,6 @@
       const beam = document.getElementById('p1-light-beam');
       beam.classList.add('beam-active');
 
-      // Shockwave ring
       const swContainer = document.getElementById('shockwave-container');
       const bestPull = state.currentPackMeta?.bestPull;
       const auraColor = bestPull ? bestPull.rarity.glowC1 : '#10b981';
@@ -2289,7 +2441,6 @@
       document.getElementById('walkout-beam-left').style.setProperty('--walkout-color', r.glowC1);
       document.getElementById('walkout-beam-right').style.setProperty('--walkout-color', r.glowC1);
 
-      // Clear any previous walkout timers
       state.walkoutTimerIds.forEach(id => clearTimeout(id));
       state.walkoutTimerIds = [];
       stage.innerHTML = '';
@@ -2383,7 +2534,6 @@
         return `
           <div class="pull-flip-stage" onclick="revealPulledCard(${idx})">
             <div id="pull-flip-inner-${idx}" class="pull-flip-inner">
-              <!-- Face-Down Mystery Back -->
               <div class="pull-face-back rounded-[22px] bg-gradient-to-br from-slate-800 via-slate-900 to-[#060912] border-2 flex flex-col items-center justify-center p-4 text-center" style="${glowStyle}">
                 <div class="w-12 h-12 rounded-full bg-white/10 border border-white/20 flex items-center justify-center mb-2">
                   <span class="font-display font-bold text-xl text-amber-300">⚽</span>
@@ -2392,7 +2542,6 @@
                 ${r.tier >= 7 ? `<span class="mt-2 text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full ${r.badgeBg}">¡Aura ${r.name}!</span>` : ''}
               </div>
 
-              <!-- Face-Up Revealed Card -->
               <div class="pull-face-front">
                 ${renderCardHTML(item.card, item.rarityId, { pullStatus: item.status, flippable: false })}
               </div>
@@ -2791,7 +2940,7 @@
     }
 
     /* ==========================================================================
-       12. GOOGLE SHEETS CONNECTOR (8 TABS + DIAGNOSTICS)
+       12. GOOGLE SHEETS CONNECTOR (6 CORE TABS + 2 OPTIONAL DESIGN TABS)
        ========================================================================== */
     function extractSheetId(input) {
       const trimmed = (input || '').trim();
@@ -2829,7 +2978,7 @@
       const btn = document.getElementById('btn-connect-sheet');
       if (btn) { btn.disabled = true; btn.textContent = 'Sincronizando...'; }
 
-      const tabs = ['Config', 'Rarezas', 'Secciones', 'Cartas', 'Equipos', 'Nacionalidades', 'Sobres', 'Objetivos'];
+      const tabs = ['Config', 'Cartas', 'Equipos', 'Nacionalidades', 'Sobres', 'Objetivos', 'Rarezas', 'Secciones'];
       const results = {};
       const diagnostics = {};
 
@@ -2995,13 +3144,14 @@
 
     function renderSheetDiagnostics() {
       const container = document.getElementById('sheet-tabs-diagnostics');
-      const tabs = ['Config', 'Rarezas', 'Secciones', 'Cartas', 'Equipos', 'Nacionalidades', 'Sobres', 'Objetivos'];
+      const tabs = ['Config', 'Cartas', 'Equipos', 'Nacionalidades', 'Sobres', 'Objetivos', 'Rarezas', 'Secciones'];
       container.innerHTML = tabs.map(t => {
         const d = state.tabDiagnostics[t];
+        const isOptional = t === 'Rarezas' || t === 'Secciones';
         if (!d) return `<div class="bg-slate-900/70 p-2.5 rounded-xl border border-white/5 text-slate-400"><strong>${t}</strong><br/>En espera</div>`;
         return d.ok
           ? `<div class="bg-emerald-950/50 p-2.5 rounded-xl border border-emerald-500/30 text-emerald-300"><strong>✓ ${t}</strong><br/>${d.count} filas</div>`
-          : `<div class="bg-rose-950/50 p-2.5 rounded-xl border border-rose-500/30 text-rose-300" title="${d.error}"><strong>✕ ${t}</strong><br/>No leída</div>`;
+          : `<div class="${isOptional ? 'bg-slate-900/70 border-white/10 text-slate-400' : 'bg-rose-950/50 border-rose-500/30 text-rose-300'} p-2.5 rounded-xl border" title="${d.error}"><strong>${isOptional ? '○' : '✕'} ${t}</strong><br/>${isOptional ? 'Opcional' : 'No leída'}</div>`;
       }).join('');
     }
 
@@ -3183,7 +3333,6 @@
       populateAlbumFilters();
       switchTab('album');
 
-      // Ctrl + Mouse Wheel Zoom on Album Grid
       const albumGrid = document.getElementById('album-grid');
       if (albumGrid) {
         albumGrid.addEventListener('wheel', e => {
