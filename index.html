@@ -376,8 +376,18 @@
     }
 
     /* ==========================================================================
-       CINEMATIC 3-PHASE PACK OPENING & CENTERED CARD SPREAD
+       CINEMATIC 4-PHASE PACK OPENING (SINGLE REVEAL, WALKOUT NO-CONFETTI & SUMMARY)
        ========================================================================== */
+    .pack-scroll-shell {
+      min-height: 100%;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(1rem, 2.5vw, 1.75rem);
+    }
+
     @keyframes packLevitate {
       0%, 100% { transform: translateY(0px) rotateY(-5deg) rotateX(3deg); }
       50% { transform: translateY(-12px) rotateY(6deg) rotateX(-3deg); }
@@ -419,20 +429,39 @@
       top: 0;
       left: 0;
       right: 0;
-      height: 58px;
+      height: 60px;
       border-radius: 22px 22px 4px 4px;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.25), rgba(0, 0, 0, 0.45));
-      border-bottom: 2px dashed rgba(255, 255, 255, 0.78);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.25), rgba(0, 0, 0, 0.48));
+      border-bottom: 2px dashed rgba(255, 255, 255, 0.82);
       display: flex;
       align-items: center;
       justify-content: center;
-      cursor: pointer;
+      cursor: grab;
       z-index: 20;
-      transition: background 0.2s ease, transform 0.2s ease;
+      overflow: hidden;
+      touch-action: none;
+      user-select: none;
+      transition: background 0.2s ease, transform 0.22s ease;
     }
 
     .pack-tear-strip:hover {
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.38), rgba(16, 185, 129, 0.35));
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.36), rgba(16, 185, 129, 0.34));
+    }
+
+    .pack-tear-strip.tear-strip-dragging {
+      cursor: grabbing;
+      transition: none;
+    }
+
+    .tear-strip-progress {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 0%;
+      background: linear-gradient(90deg, rgba(16, 185, 129, 0.55), rgba(250, 204, 21, 0.65));
+      pointer-events: none;
+      z-index: 1;
     }
 
     @keyframes tearStripRip {
@@ -489,24 +518,39 @@
       animation: shockwaveExpand 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
+    @keyframes revealFlashFade {
+      0% { opacity: 0; }
+      18% { opacity: var(--flash-max, 0.55); }
+      100% { opacity: 0; }
+    }
+
+    .reveal-flash-active {
+      animation: revealFlashFade 0.65s ease-out forwards;
+    }
+
+    /* Fase 2: Walkout Tunnel (sin confeti) */
     @keyframes beamSweepLeft {
       0%, 100% { transform: rotate(-28deg); }
-      50% { transform: rotate(-8deg); }
+      50% { transform: rotate(-6deg); }
     }
     @keyframes beamSweepRight {
       0%, 100% { transform: rotate(28deg); }
-      50% { transform: rotate(8deg); }
+      50% { transform: rotate(6deg); }
+    }
+    @keyframes tunnelRingPulse {
+      0% { transform: translate(-50%, -50%) scale(0.55); opacity: 0.7; }
+      100% { transform: translate(-50%, -50%) scale(1.9); opacity: 0; }
     }
 
     .walkout-spotlight-left {
       position: absolute;
       bottom: -15%;
-      left: 12%;
-      width: 190px;
-      height: 140%;
+      left: 10%;
+      width: 220px;
+      height: 145%;
       background: linear-gradient(to top, var(--walkout-color, #00f5d4), transparent 80%);
-      filter: blur(22px);
-      opacity: 0.42;
+      filter: blur(26px);
+      opacity: 0.45;
       transform-origin: bottom center;
       animation: beamSweepLeft 2.8s ease-in-out infinite;
       pointer-events: none;
@@ -515,53 +559,90 @@
     .walkout-spotlight-right {
       position: absolute;
       bottom: -15%;
-      right: 12%;
-      width: 190px;
-      height: 140%;
+      right: 10%;
+      width: 220px;
+      height: 145%;
       background: linear-gradient(to top, var(--walkout-color, #00f5d4), transparent 80%);
-      filter: blur(22px);
-      opacity: 0.42;
+      filter: blur(26px);
+      opacity: 0.45;
       transform-origin: bottom center;
       animation: beamSweepRight 2.8s ease-in-out infinite;
       pointer-events: none;
     }
 
+    .walkout-tunnel-ring {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: min(72vw, 520px);
+      height: min(72vw, 520px);
+      border-radius: 9999px;
+      border: 3px solid var(--walkout-color, #60a5fa);
+      box-shadow: 0 0 60px var(--walkout-color, #60a5fa), inset 0 0 40px var(--walkout-color, #60a5fa);
+      pointer-events: none;
+      opacity: 0;
+      animation: tunnelRingPulse 1.8s ease-out infinite;
+    }
+
+    .walkout-step-dot {
+      width: 28px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      transition: background 0.3s ease, box-shadow 0.3s ease, width 0.3s ease;
+    }
+
+    .walkout-step-dot.is-active {
+      width: 44px;
+      background: var(--walkout-color, #60a5fa);
+      box-shadow: 0 0 12px var(--walkout-color, #60a5fa);
+    }
+
     @keyframes walkoutSlam {
-      0% { opacity: 0; transform: scale(2.2) translateY(18px); filter: blur(8px); }
-      65% { opacity: 1; transform: scale(0.95) translateY(0); filter: blur(0); }
+      0% { opacity: 0; transform: scale(2.1) translateY(18px); filter: blur(8px); }
+      65% { opacity: 1; transform: scale(0.96) translateY(0); filter: blur(0); }
       100% { opacity: 1; transform: scale(1) translateY(0); }
     }
 
     .walkout-slam-item {
-      animation: walkoutSlam 0.46s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: walkoutSlam 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
-    .pulled-cards-tray {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      align-items: center;
-      gap: clamp(0.85rem, 2vw, 1.5rem);
-      width: 100%;
-      max-width: 1120px;
-      margin: 0 auto;
-    }
-
-    .pulled-card-slot {
-      width: clamp(142px, 28vw, 205px);
-      margin: 0 auto;
-      flex: 0 0 auto;
-    }
-
-    .pull-flip-stage {
-      perspective: 1300px;
+    /* Fase 3: Revelado uno a uno en grande + Glow Peek */
+    .pack-single-stage {
+      position: relative;
+      width: clamp(235px, 68vw, 310px);
       aspect-ratio: 5 / 7;
-      width: 100%;
       margin: 0 auto;
+    }
+
+    .pack-stack-deck {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .pack-stack-ghost {
+      position: absolute;
+      inset: 0;
+      border-radius: 26px;
+      background: linear-gradient(145deg, #1e293b, #070b14);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.65);
+      transition: transform 0.35s ease, opacity 0.35s ease;
+    }
+
+    .big-reveal-stage {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      height: 100%;
+      perspective: 1450px;
       cursor: pointer;
     }
 
-    .pull-flip-inner {
+    .big-reveal-inner {
       width: 100%;
       height: 100%;
       position: relative;
@@ -569,20 +650,177 @@
       transition: transform 0.78s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .pull-flip-inner.is-revealed {
+    .big-reveal-inner.is-revealed {
       transform: rotateY(180deg);
     }
 
-    .pull-face-back,
-    .pull-face-front {
+    .big-face-back,
+    .big-face-front {
       position: absolute;
       inset: 0;
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
+      transform-style: preserve-3d;
+      transition: visibility 0s linear 0.38s;
     }
 
-    .pull-face-front {
-      transform: rotateY(180deg);
+    .big-face-back {
+      transform: rotateY(0deg) translateZ(1px);
+      visibility: visible;
+      pointer-events: auto;
+      border-radius: 26px;
+      background:
+        radial-gradient(circle at 50% 30%, rgba(255, 255, 255, 0.12), transparent 55%),
+        linear-gradient(155deg, #1e293b 0%, #0d1322 52%, #050811 100%);
+      border: 2.5px solid var(--peek-c1, rgba(255, 255, 255, 0.25));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    .big-face-front {
+      transform: rotateY(180deg) translateZ(1px);
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .big-reveal-inner.is-revealed .big-face-back {
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .big-reveal-inner.is-revealed .big-face-front {
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    @keyframes glowPeekPulse {
+      0%, 100% {
+        box-shadow:
+          0 24px 55px rgba(0, 0, 0, 0.85),
+          0 0 var(--peek-blur, 18px) var(--peek-c1, rgba(255, 255, 255, 0.2)),
+          inset 0 0 18px var(--peek-c2, transparent);
+        transform: translateY(0px);
+      }
+      50% {
+        box-shadow:
+          0 28px 65px rgba(0, 0, 0, 0.9),
+          0 0 calc(var(--peek-blur, 18px) * 1.9) var(--peek-c1, rgba(255, 255, 255, 0.35)),
+          inset 0 0 34px var(--peek-c2, rgba(255, 255, 255, 0.12));
+        transform: translateY(-4px);
+      }
+    }
+
+    .peek-glow-active {
+      animation: glowPeekPulse var(--peek-dur, 2.2s) ease-in-out infinite;
+    }
+
+    @keyframes teaseChargeVibe {
+      0% { transform: scale(1) translate(0, 0); filter: brightness(1); }
+      20% { transform: scale(1.03) translate(-2px, 1px); filter: brightness(1.18); }
+      40% { transform: scale(1.055) translate(2px, -2px); filter: brightness(1.32); }
+      60% { transform: scale(1.04) translate(-2px, -1px); filter: brightness(1.22); }
+      80% { transform: scale(1.075) translate(2px, 2px); filter: brightness(1.42); }
+      100% { transform: scale(1.02) translate(0, 0); filter: brightness(1.15); }
+    }
+
+    .tease-charging .big-face-back {
+      animation: teaseChargeVibe 0.26s linear infinite !important;
+      box-shadow:
+        0 0 58px var(--peek-c1, #fff),
+        0 0 95px var(--peek-c2, #fff),
+        inset 0 0 42px #ffffffaa !important;
+    }
+
+    @keyframes revealCardEnter {
+      0% { opacity: 0; transform: translateY(28px) scale(0.92); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .reveal-card-enter {
+      animation: revealCardEnter 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes badgePopIn {
+      0% { opacity: 0; transform: scale(0.7) translateY(6px); }
+      70% { opacity: 1; transform: scale(1.06) translateY(-2px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .reveal-stamp-pop {
+      animation: badgePopIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .pack-progress-dot {
+      width: 24px;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      transition: all 0.28s ease;
+    }
+
+    .pack-progress-dot.is-current {
+      width: 34px;
+      background: #ffffff;
+      box-shadow: 0 0 12px rgba(255, 255, 255, 0.75);
+    }
+
+    /* Fase 4: Resumen adaptativo (5, 6, 7+ por fila sin recortes) */
+    .pack-summary-grid {
+      display: grid;
+      width: 100%;
+      margin: 0 auto;
+      gap: clamp(0.65rem, 1.35vw, 1.1rem);
+      grid-template-columns: repeat(var(--summary-cols, 5), minmax(0, 1fr));
+      justify-items: center;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .pack-summary-grid {
+        grid-template-columns: repeat(var(--summary-cols-md, 4), minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 680px) {
+      .pack-summary-grid {
+        grid-template-columns: repeat(var(--summary-cols-sm, 3), minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 440px) {
+      .pack-summary-grid {
+        grid-template-columns: repeat(var(--summary-cols-xs, 2), minmax(0, 1fr));
+      }
+    }
+
+    @keyframes mvpAuraPulse {
+      0%, 100% { filter: drop-shadow(0 0 10px var(--mvp-color, #fbbf24)); }
+      50% { filter: drop-shadow(0 0 22px var(--mvp-color, #fbbf24)); }
+    }
+
+    .summary-mvp-card .card-stage {
+      animation: mvpAuraPulse 2.1s ease-in-out infinite;
+    }
+
+    .summary-mvp-ribbon {
+      height: 22px;
+      padding: 0 0.7rem;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #f59e0b, #fde047, #f59e0b);
+      color: #090d16;
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      box-shadow: 0 0 16px rgba(251, 191, 36, 0.55);
     }
 
     @keyframes cameraImpactShake {
@@ -593,8 +831,22 @@
       80% { transform: translate(5px, 3px); }
     }
 
+    @keyframes cameraImpactShakeHeavy {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      15% { transform: translate(-11px, 7px) scale(1.01); }
+      30% { transform: translate(11px, -7px) scale(1.01); }
+      45% { transform: translate(-9px, -5px); }
+      60% { transform: translate(9px, 6px); }
+      75% { transform: translate(-5px, 3px); }
+      90% { transform: translate(5px, -3px); }
+    }
+
     .animate-camera-shake {
       animation: cameraImpactShake 0.42s ease-in-out;
+    }
+
+    .animate-camera-shake-heavy {
+      animation: cameraImpactShakeHeavy 0.58s ease-in-out;
     }
     /* ==========================================================================
        EDITOR VISUAL AVANZADO EN TALLER DE CARTAS (FUENTES, FORMAS, MEZCLAS, LUZ)
@@ -1888,81 +2140,154 @@
   </div>
 
   <!-- ==========================================================================
-       CINEMATIC 3-PHASE PACK OPENING OVERLAY
+       CINEMATIC 4-PHASE PACK OPENING OVERLAY (SIN CONFETI)
        ========================================================================== -->
-  <div id="packOpeningOverlay" class="fixed inset-0 z-50 hidden bg-[#050811]/96 backdrop-blur-2xl flex flex-col items-center justify-center p-4 overflow-y-auto">
+  <div id="packOpeningOverlay" class="fixed inset-0 z-50 hidden bg-[#050811]/96 backdrop-blur-2xl overflow-y-auto overflow-x-hidden">
     <div id="shockwave-container"></div>
+    <div id="reveal-flash-overlay" class="pointer-events-none fixed inset-0 z-40 opacity-0"></div>
 
-    <div id="opening-phase-1" class="w-full max-w-xl mx-auto flex flex-col items-center justify-center space-y-6 my-auto text-center">
-      <div class="text-center space-y-1">
-        <span id="p1-pack-section" class="text-xs font-extrabold uppercase tracking-widest px-3 py-1 rounded-full bg-white/10 text-emerald-300 border border-emerald-400/30">Sobre Oficial</span>
-        <h3 id="p1-pack-title" class="font-display text-3xl sm:text-4xl font-bold uppercase text-white">Sobre Oro Premium</h3>
+    <div class="pack-scroll-shell">
+
+      <!-- FASE 1: SOBRE 3D CON BANDA DE RASGADO (CLIC O ARRASTRE) -->
+      <div id="opening-phase-1" class="w-full max-w-xl mx-auto flex flex-col items-center justify-center space-y-6 my-auto text-center">
+        <div class="text-center space-y-1">
+          <span id="p1-pack-section" class="text-xs font-extrabold uppercase tracking-widest px-3 py-1 rounded-full bg-white/10 text-emerald-300 border border-emerald-400/30">Sobre Oficial</span>
+          <h3 id="p1-pack-title" class="font-display text-3xl sm:text-4xl font-bold uppercase text-white">Sobre Oro Premium</h3>
+        </div>
+
+        <div class="pack-3d-wrapper" onmousemove="tiltOpeningPack(event, this)" onmouseleave="resetOpeningPack(this)">
+          <div id="p1-pack-body" class="pack-3d-body flex flex-col items-center justify-between p-6 text-center border-2 border-white/30">
+            <div class="pack-foil-sheen"></div>
+            <div id="p1-light-beam" class="pack-light-beam"></div>
+
+            <div id="p1-tear-strip" class="pack-tear-strip">
+              <div id="p1-tear-progress" class="tear-strip-progress"></div>
+              <span class="relative z-10 inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-white drop-shadow pointer-events-none">
+                <span id="icon-pack-rip-strip"></span>
+                <span id="p1-tear-label">Haz clic o desliza → para abrir</span>
+              </span>
+            </div>
+
+            <div class="mt-14 space-y-2 relative z-10 pointer-events-none">
+              <div class="w-16 h-16 mx-auto rounded-2xl bg-black/40 border border-white/25 flex items-center justify-center shadow-xl" id="p1-center-ball-svg"></div>
+              <p class="font-display text-2xl font-bold uppercase text-white tracking-wide drop-shadow" id="p1-inner-name">FUTBOL TCG</p>
+              <p class="text-xs font-bold text-white/80" id="p1-inner-count">5 Cartas Coleccionables</p>
+            </div>
+
+            <div id="p1-inner-edition" class="w-full py-2 rounded-xl bg-black/45 border border-white/15 text-[10px] font-extrabold uppercase tracking-widest text-amber-300 relative z-10 pointer-events-none">
+              Edición Oficial 10 Rarezas · Sin Repetidos en Sobre
+            </div>
+          </div>
+        </div>
+
+        <button onclick="ripOpenPack()" class="mx-auto px-6 py-3 rounded-xl font-extrabold text-sm bg-gradient-to-r from-emerald-400 to-amber-400 text-slate-950 shadow-lg hover:brightness-110 transition inline-flex items-center gap-2">
+          <span id="icon-pack-rip-btn"></span>
+          <span>Rasgar Sobre Ahora</span>
+        </button>
       </div>
 
-      <div class="pack-3d-wrapper" onmousemove="tiltOpeningPack(event, this)" onmouseleave="resetOpeningPack(this)">
-        <div id="p1-pack-body" class="pack-3d-body flex flex-col items-center justify-between p-6 text-center border-2 border-white/30">
-          <div class="pack-foil-sheen"></div>
-          <div id="p1-light-beam" class="pack-light-beam"></div>
+      <!-- FASE 2: WALKOUT CINEMATOGRÁFICO (ZAFIRO+ · SIN CONFETI) -->
+      <div id="opening-phase-2" class="hidden fixed inset-0 z-30 flex flex-col items-center justify-center p-6 overflow-hidden">
+        <div id="walkout-beam-left" class="walkout-spotlight-left"></div>
+        <div id="walkout-beam-right" class="walkout-spotlight-right"></div>
+        <div id="walkout-tunnel-ring" class="walkout-tunnel-ring"></div>
 
-          <div id="p1-tear-strip" onclick="ripOpenPack()" class="pack-tear-strip">
-            <span class="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-white drop-shadow">
-              <span id="icon-pack-rip-strip"></span>
-              <span>Haz clic o desliza para abrir</span>
-            </span>
-          </div>
+        <div id="walkout-step-bar" class="absolute top-6 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2">
+          <span class="walkout-step-dot" data-step="0"></span>
+          <span class="walkout-step-dot" data-step="1"></span>
+          <span class="walkout-step-dot" data-step="2"></span>
+          <span class="walkout-step-dot" data-step="3"></span>
+        </div>
 
-          <div class="mt-14 space-y-2 relative z-10 pointer-events-none">
-            <div class="w-16 h-16 mx-auto rounded-2xl bg-black/40 border border-white/25 flex items-center justify-center shadow-xl" id="p1-center-ball-svg"></div>
-            <p class="font-display text-2xl font-bold uppercase text-white tracking-wide drop-shadow" id="p1-inner-name">FUTBOL TCG</p>
-            <p class="text-xs font-bold text-white/80" id="p1-inner-count">5 Cartas Coleccionables</p>
-          </div>
+        <button onclick="skipWalkoutToCards()" class="absolute top-5 right-5 z-30 px-4 py-2 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/20 text-white border border-white/15 transition inline-flex items-center gap-1.5">
+          <span id="icon-skip-walkout"></span>
+          <span>Saltar Intro</span>
+        </button>
 
-          <div class="w-full py-2 rounded-xl bg-black/45 border border-white/15 text-[10px] font-extrabold uppercase tracking-widest text-amber-300 relative z-10 pointer-events-none">
-            Edición Oficial 10 Rarezas · Sin Repetidos en Sobre
+        <div id="walkout-stage-content" class="relative z-20 mx-auto flex flex-col items-center justify-center text-center space-y-5 max-w-lg"></div>
+      </div>
+
+      <!-- FASE 3: APERTURA UNO A UNO EN GRANDE (DE MENOR A MAYOR RAREZA Y OVR) -->
+      <div id="opening-phase-3" class="hidden w-full max-w-3xl mx-auto flex flex-col items-center justify-center gap-5 my-auto relative z-10 text-center">
+        <div class="w-full flex flex-wrap items-center justify-between gap-2.5">
+          <div class="flex items-center gap-2">
+            <span id="p3-pack-badge" class="text-[11px] font-extrabold uppercase tracking-widest px-3 py-1 rounded-full bg-white/10 text-amber-300 border border-white/10">Sobre</span>
+            <span id="p3-counter-pill" class="text-xs font-mono font-bold px-3 py-1 rounded-full bg-slate-900/90 text-white border border-white/15">Carta 1 / 5</span>
           </div>
+          <button id="p3-skip-btn" onclick="skipRevealToSummary()" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/20 text-slate-200 border border-white/15 transition inline-flex items-center gap-1.5">
+            <span id="icon-flip-all"></span>
+            <span>Saltar al resumen</span>
+          </button>
+        </div>
+
+        <div id="p3-progress-dots" class="flex flex-wrap items-center justify-center gap-1.5"></div>
+
+        <div class="pack-single-stage my-1">
+          <div id="p3-stack-deck" class="pack-stack-deck"></div>
+          <div id="p3-big-card-stage" class="big-reveal-stage" onclick="onBigCardStageClick()">
+            <div id="p3-big-card-inner" class="big-reveal-inner">
+              <div id="p3-big-back" class="big-face-back"></div>
+              <div id="p3-big-front" class="big-face-front"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="p3-live-badge" class="min-h-[38px] flex items-center justify-center"></div>
+
+        <div class="flex flex-col items-center gap-2">
+          <button id="p3-action-btn" onclick="handlePhase3PrimaryAction()" class="px-7 py-3 rounded-xl font-extrabold text-sm bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 shadow-lg hover:brightness-110 transition inline-flex items-center gap-2 min-w-[215px] justify-center">
+            <span>Revelar Carta</span>
+          </button>
+          <p id="p3-keyboard-hint" class="text-[11px] text-slate-400">
+            Clic en la carta para revelar · <strong class="text-slate-300">Espacio / Enter</strong> para girar y avanzar · <strong class="text-slate-300">→</strong> siguiente
+          </p>
         </div>
       </div>
 
-      <button onclick="ripOpenPack()" class="mx-auto px-6 py-3 rounded-xl font-extrabold text-sm bg-gradient-to-r from-emerald-400 to-amber-400 text-slate-950 shadow-lg hover:brightness-110 transition inline-flex items-center gap-2">
-        <span id="icon-pack-rip-btn"></span>
-        <span>Rasgar Sobre Ahora</span>
-      </button>
-    </div>
+      <!-- FASE 4: RESUMEN FINAL DEL SOBRE (ADAPTABLE A CUALQUIER TAMAÑO) -->
+      <div id="opening-phase-4" class="hidden w-full max-w-[1340px] mx-auto flex flex-col items-center justify-center gap-5 my-auto relative z-10 text-center py-2">
+        <div class="space-y-1.5">
+          <span id="p4-pack-badge" class="text-[11px] font-extrabold uppercase tracking-widest px-3.5 py-1 rounded-full bg-white/10 text-amber-300 border border-white/10">Resumen del Sobre</span>
+          <h3 class="font-display text-2xl sm:text-4xl font-bold uppercase text-white">Botín Añadido al Álbum</h3>
+          <p class="text-xs text-slate-400">Ordenadas de menor a mayor rareza y valoración global · Haz clic en cualquier carta para abrirla en la <strong class="text-emerald-400">Vitrina PSA 3D</strong>.</p>
+        </div>
 
-    <div id="opening-phase-2" class="hidden fixed inset-0 flex flex-col items-center justify-center p-6 overflow-hidden">
-      <div id="walkout-beam-left" class="walkout-spotlight-left"></div>
-      <div id="walkout-beam-right" class="walkout-spotlight-right"></div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 w-full max-w-3xl">
+          <div class="glass-panel rounded-xl px-3 py-2 border border-emerald-400/25">
+            <span class="block text-[10px] font-extrabold uppercase tracking-wider text-emerald-300">Jugadores Nuevos</span>
+            <span id="p4-stat-new-players" class="font-display text-xl font-bold text-white tabular-nums">0</span>
+          </div>
+          <div class="glass-panel rounded-xl px-3 py-2 border border-cyan-400/25">
+            <span class="block text-[10px] font-extrabold uppercase tracking-wider text-cyan-300">Variantes Nuevas</span>
+            <span id="p4-stat-new-variants" class="font-display text-xl font-bold text-white tabular-nums">0</span>
+          </div>
+          <div class="glass-panel rounded-xl px-3 py-2 border border-amber-400/25">
+            <span class="block text-[10px] font-extrabold uppercase tracking-wider text-amber-300">Repetidas</span>
+            <span id="p4-stat-dupes" class="font-display text-xl font-bold text-white tabular-nums">0</span>
+          </div>
+          <div class="glass-panel rounded-xl px-3 py-2 border border-white/15">
+            <span class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-300">Valor del Sobre</span>
+            <span id="p4-stat-total-value" class="font-display text-xl font-bold text-amber-300 tabular-nums">0</span>
+          </div>
+        </div>
 
-      <button onclick="skipWalkoutToCards()" class="absolute top-5 right-5 z-30 px-4 py-2 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/20 text-white border border-white/15 transition inline-flex items-center gap-1.5">
-        <span id="icon-skip-walkout"></span>
-        <span>Saltar Intro</span>
-      </button>
+        <div id="p4-quests-banner" class="hidden w-full max-w-3xl rounded-2xl p-3.5 bg-gradient-to-r from-emerald-950/80 via-slate-900/90 to-amber-950/60 border border-emerald-400/40 text-left"></div>
 
-      <div id="walkout-stage-content" class="relative z-20 mx-auto flex flex-col items-center justify-center text-center space-y-5 max-w-lg"></div>
-    </div>
+        <div id="p4-summary-grid" class="pack-summary-grid"></div>
 
-    <div id="opening-phase-3" class="hidden max-w-6xl w-full mx-auto flex flex-col items-center justify-center space-y-6 my-auto relative z-10 text-center">
-      <div class="text-center space-y-1">
-        <span id="p3-pack-badge" class="text-xs font-extrabold uppercase tracking-widest px-3.5 py-1 rounded-full bg-white/10 text-amber-300">Sobre Abierto</span>
-        <h3 id="p3-pack-title" class="font-display text-2xl sm:text-4xl font-bold uppercase text-white">¡Haz clic en cada carta para voltearla!</h3>
+        <div class="flex flex-wrap items-center justify-center gap-2.5 pt-2 pb-4">
+          <button id="btn-p4-sell-dupes" onclick="sellPulledDuplicates()" class="hidden px-5 py-3 rounded-xl font-extrabold text-sm bg-amber-500/20 border border-amber-400/50 text-amber-200 hover:bg-amber-500/30 transition inline-flex items-center gap-2"></button>
+          <button id="btn-p4-open-another" onclick="openAnotherSamePack()" class="px-5 py-3 rounded-xl font-extrabold text-sm bg-gradient-to-r from-amber-400 to-yellow-500 text-slate-950 shadow-lg hover:brightness-110 transition disabled:opacity-40 disabled:cursor-not-allowed inline-flex items-center gap-2"></button>
+          <button id="btn-p4-go-quests" onclick="goToQuestsFromSummary()" class="hidden px-5 py-3 rounded-xl font-extrabold text-sm bg-cyan-500/20 border border-cyan-400/45 text-cyan-200 hover:bg-cyan-500/30 transition inline-flex items-center gap-2"></button>
+          <button id="btn-p4-close" onclick="closePackOpening()" class="px-6 py-3 rounded-xl font-extrabold text-sm bg-emerald-500 text-slate-950 shadow-lg hover:bg-emerald-400 transition inline-flex items-center gap-2">
+            <span id="icon-save-album"></span>
+            <span>Guardar en Álbum</span>
+          </button>
+        </div>
       </div>
 
-      <div id="opening-cards-container" class="pulled-cards-tray"></div>
-
-      <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
-        <button id="btn-flip-all" onclick="flipAllPulledCards()" class="px-6 py-3 rounded-xl font-extrabold text-sm bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 shadow-lg hover:brightness-110 transition inline-flex items-center gap-2">
-          <span id="icon-flip-all"></span>
-          <span>Revelar Todas</span>
-        </button>
-        <button id="btn-quick-sell-dupes" onclick="sellPulledDuplicates()" class="hidden px-5 py-3 rounded-xl font-bold text-sm bg-amber-500/20 border border-amber-400/50 text-amber-200 hover:bg-amber-500/30 transition inline-flex items-center gap-2"></button>
-        <button id="btn-close-opening" onclick="closePackOpening()" class="hidden px-6 py-3 rounded-xl font-extrabold text-sm bg-emerald-500 text-slate-950 shadow-lg hover:bg-emerald-400 transition inline-flex items-center gap-2">
-          <span id="icon-save-album"></span>
-          <span>Guardar en Álbum</span>
-        </button>
-      </div>
     </div>
   </div>
-
   <!-- ==========================================================================
        MODAL: IMPORT JSON FROM EDITOR-CARTAS.HTML
        ========================================================================== -->
@@ -2120,6 +2445,14 @@
     /* ==========================================================================
        1. WEB AUDIO API SYNTHESIZER (NO EXTERNAL SOUND URLS)
        ========================================================================== */
+    function triggerHaptic(pattern) {
+      try {
+        if (navigator && typeof navigator.vibrate === 'function') {
+          navigator.vibrate(pattern);
+        }
+      } catch (e) {}
+    }
+
     const SoundFX = {
       enabled: true,
       ctx: null,
@@ -2135,7 +2468,7 @@
       playRip() {
         const ctx = this.ensure();
         if (!ctx) return;
-        const dur = 0.34;
+        const dur = 0.36;
         const bufferSize = ctx.sampleRate * dur;
         const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
         const data = buffer.getChannelData(0);
@@ -2147,8 +2480,8 @@
 
         const filter = ctx.createBiquadFilter();
         filter.type = 'bandpass';
-        filter.frequency.setValueAtTime(900, ctx.currentTime);
-        filter.frequency.exponentialRampToValueAtTime(3400, ctx.currentTime + dur);
+        filter.frequency.setValueAtTime(850, ctx.currentTime);
+        filter.frequency.exponentialRampToValueAtTime(3600, ctx.currentTime + dur);
 
         const gain = ctx.createGain();
         gain.gain.setValueAtTime(0.32, ctx.currentTime);
@@ -2159,20 +2492,65 @@
         gain.connect(ctx.destination);
         noise.start();
       },
-      playWalkoutBoom(tier = 7) {
+      playCardWhoosh() {
+        const ctx = this.ensure();
+        if (!ctx) return;
+        const dur = 0.16;
+        const bufferSize = Math.floor(ctx.sampleRate * dur);
+        const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.sin((i / bufferSize) * Math.PI);
+        }
+        const noise = ctx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'highpass';
+        filter.frequency.setValueAtTime(1100, ctx.currentTime);
+
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+        noise.start();
+      },
+      playTeasePulse(tier = 6) {
+        const ctx = this.ensure();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const beats = tier >= 8 ? [0, 0.24, 0.44] : [0, 0.22];
+        beats.forEach((offset, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(75 + idx * 18 + tier * 3, now + offset);
+          osc.frequency.exponentialRampToValueAtTime(38, now + offset + 0.18);
+          gain.gain.setValueAtTime(0.22 + idx * 0.05, now + offset);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.2);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + offset);
+          osc.stop(now + offset + 0.22);
+        });
+      },
+      playWalkoutBoom(tier = 4) {
         const ctx = this.ensure();
         if (!ctx) return;
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = 'sine';
-        osc.frequency.setValueAtTime(145 + tier * 6, ctx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(42, ctx.currentTime + 0.45);
-        gain.gain.setValueAtTime(0.38, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.48);
+        osc.frequency.setValueAtTime(135 + tier * 8, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(38, ctx.currentTime + 0.5);
+        gain.gain.setValueAtTime(0.36, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.52);
         osc.connect(gain);
         gain.connect(ctx.destination);
         osc.start();
-        osc.stop(ctx.currentTime + 0.5);
+        osc.stop(ctx.currentTime + 0.55);
       },
       playFlip(tier = 1) {
         const ctx = this.ensure();
@@ -2194,6 +2572,99 @@
           gain.connect(ctx.destination);
           osc.start(now + idx * 0.055);
           osc.stop(now + idx * 0.055 + 0.38);
+        });
+      },
+      playRevealByTier(tier = 1) {
+        const ctx = this.ensure();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+
+        const playNote = (freq, delay, dur = 0.42, vol = 0.14, type = 'triangle') => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now + delay);
+          gain.gain.setValueAtTime(vol, now + delay);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + delay + dur);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + delay);
+          osc.stop(now + delay + dur + 0.03);
+        };
+
+        if (tier <= 1) {
+          // Clack limpio para Común
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(290, now);
+          osc.frequency.exponentialRampToValueAtTime(170, now + 0.09);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.11);
+          return;
+        }
+        if (tier === 2) {
+          playNote(392, 0, 0.24, 0.13, 'sine');
+          playNote(523.25, 0.05, 0.28, 0.12, 'sine');
+        } else if (tier === 3) {
+          [440, 554.37, 659.25].forEach((f, i) => playNote(f, i * 0.055, 0.36, 0.13, 'triangle'));
+        } else if (tier === 4) {
+          [493.88, 659.25, 783.99].forEach((f, i) => playNote(f, i * 0.055, 0.48, 0.15, 'triangle'));
+        } else if (tier === 5) {
+          [523.25, 659.25, 783.99, 987.77].forEach((f, i) => playNote(f, i * 0.05, 0.5, 0.14, 'triangle'));
+        } else if (tier === 6) {
+          this.playWalkoutBoom(6);
+          [392, 493.88, 587.33, 783.99].forEach((f, i) => playNote(f, 0.04 + i * 0.055, 0.55, 0.15, 'triangle'));
+        } else if (tier === 7) {
+          this.playWalkoutBoom(7);
+          [587.33, 739.99, 880, 1174.66, 1479.98].forEach((f, i) => playNote(f, 0.03 + i * 0.05, 0.6, 0.13, 'sine'));
+        } else if (tier === 8) {
+          this.playWalkoutBoom(8);
+          [293.66, 440, 523.25, 659.25, 1046.5].forEach((f, i) => playNote(f, 0.04 + i * 0.06, 0.72, 0.14, 'triangle'));
+        } else if (tier === 9) {
+          this.playWalkoutBoom(9);
+          [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98].forEach((f, i) => playNote(f, 0.02 + i * 0.05, 0.78, 0.12, 'sine'));
+        } else {
+          this.playWalkoutBoom(10);
+          [261.63, 392, 523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98].forEach((f, i) => playNote(f, i * 0.045, 0.95, 0.12, i < 3 ? 'triangle' : 'sine'));
+        }
+      },
+      playSummaryChime() {
+        const ctx = this.ensure();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        [392, 493.88, 587.33, 783.99].forEach((f, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(f, now + i * 0.06);
+          gain.gain.setValueAtTime(0.11, now + i * 0.06);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.06 + 0.55);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + i * 0.06);
+          osc.stop(now + i * 0.06 + 0.58);
+        });
+      },
+      playCoinSell() {
+        const ctx = this.ensure();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        [987.77, 1318.51].forEach((f, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(f, now + i * 0.08);
+          gain.gain.setValueAtTime(0.14, now + i * 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.25);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + i * 0.08);
+          osc.stop(now + i * 0.08 + 0.28);
         });
       }
     };
@@ -3776,6 +4247,7 @@
 
     function closeInspector() {
       document.getElementById('cardInspectorModal').classList.add('hidden');
+      if (typeof onPackInspectorClosed === 'function') onPackInspectorClosed();
     }
 
     window.addEventListener('keydown', e => {
@@ -3860,6 +4332,132 @@
       return ordered[0].id;
     }
 
+    const WALKOUT_MIN_TIER = 4; // Zafiro+
+    let packTearGesturesBound = false;
+    let packKeysBound = false;
+
+    function clearPackTimers() {
+      if (state.walkoutTimerIds) {
+        state.walkoutTimerIds.forEach(id => clearTimeout(id));
+      }
+      state.walkoutTimerIds = [];
+      if (state.packTeaseTimerId) {
+        clearTimeout(state.packTeaseTimerId);
+        state.packTeaseTimerId = null;
+      }
+      if (state.packRipTimerId) {
+        clearTimeout(state.packRipTimerId);
+        state.packRipTimerId = null;
+      }
+      state.packTeasing = false;
+    }
+
+    function triggerScreenFlash(color, maxOpacity = 0.52) {
+      const flash = document.getElementById('reveal-flash-overlay');
+      if (!flash) return;
+      flash.style.background = `radial-gradient(circle at 50% 45%, #ffffff 0%, ${color} 42%, transparent 82%)`;
+      flash.style.setProperty('--flash-max', String(maxOpacity));
+      flash.classList.remove('reveal-flash-active');
+      void flash.offsetWidth;
+      flash.classList.add('reveal-flash-active');
+    }
+
+    function bindPackTearGestures() {
+      if (packTearGesturesBound) return;
+      const strip = document.getElementById('p1-tear-strip');
+      if (!strip) return;
+      packTearGesturesBound = true;
+
+      let dragging = false;
+      let startX = 0;
+      let deltaX = 0;
+
+      const onPointerMove = e => {
+        if (!dragging) return;
+        deltaX = Math.max(0, e.clientX - startX);
+        const w = strip.getBoundingClientRect().width || 270;
+        const pct = Math.min(100, (deltaX / (w * 0.62)) * 100);
+        const prog = document.getElementById('p1-tear-progress');
+        if (prog) prog.style.width = `${pct.toFixed(1)}%`;
+        strip.style.transform = `translateX(${(deltaX * 0.68).toFixed(1)}px) rotate(${(deltaX * 0.045).toFixed(1)}deg)`;
+        if (deltaX >= w * 0.55) {
+          endDrag(true);
+        }
+      };
+
+      const endDrag = forceRip => {
+        if (!dragging) return;
+        dragging = false;
+        strip.classList.remove('tear-strip-dragging');
+        const w = strip.getBoundingClientRect().width || 270;
+        const prog = document.getElementById('p1-tear-progress');
+
+        if (forceRip || deltaX < 18 || deltaX >= w * 0.36) {
+          if (prog) prog.style.width = '100%';
+          strip.style.transform = '';
+          ripOpenPack();
+        } else {
+          if (prog) prog.style.width = '0%';
+          strip.style.transform = '';
+        }
+      };
+
+      strip.addEventListener('pointerdown', e => {
+        if (strip.classList.contains('tear-strip-ripping')) return;
+        dragging = true;
+        startX = e.clientX;
+        deltaX = 0;
+        strip.classList.add('tear-strip-dragging');
+        try { strip.setPointerCapture(e.pointerId); } catch (err) {}
+      });
+
+      strip.addEventListener('pointermove', onPointerMove);
+      strip.addEventListener('pointerup', () => endDrag(false));
+      strip.addEventListener('pointercancel', () => endDrag(false));
+    }
+
+    function bindPackKeyboardControls() {
+      if (packKeysBound) return;
+      packKeysBound = true;
+      window.addEventListener('keydown', e => {
+        const overlay = document.getElementById('packOpeningOverlay');
+        if (!overlay || overlay.classList.contains('hidden')) return;
+
+        const insp = document.getElementById('cardInspectorModal');
+        if (insp && !insp.classList.contains('hidden')) return;
+
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+        if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+
+        const phase = state.packPhase || 0;
+
+        if (phase === 1 && (e.key === ' ' || e.key === 'Enter')) {
+          e.preventDefault();
+          ripOpenPack();
+        } else if (phase === 2 && (e.key === ' ' || e.key === 'Enter' || e.key === 'Escape')) {
+          e.preventDefault();
+          skipWalkoutToCards();
+        } else if (phase === 3) {
+          if (e.key === ' ' || e.key === 'Enter') {
+            e.preventDefault();
+            handlePhase3PrimaryAction();
+          } else if (e.key === 'ArrowRight') {
+            const cur = state.currentPulledCards[state.currentPullIdx || 0];
+            if (cur && cur.flipped) {
+              e.preventDefault();
+              advanceSingleCard();
+            }
+          } else if (e.key === 'Escape') {
+            e.preventDefault();
+            skipRevealToSummary();
+          }
+        } else if (phase === 4 && e.key === 'Escape') {
+          e.preventDefault();
+          closePackOpening();
+        }
+      });
+    }
+
     function buyAndOpenPack(packId) {
       const pack = db.sobres.find(p => p.id === packId);
       if (!pack) return;
@@ -3868,6 +4466,26 @@
         showToast(`No tienes suficientes ${db.config.nombre_moneda || 'Monedas'}.`, 'error');
         return;
       }
+
+      clearPackTimers();
+
+      const toastContainer = document.getElementById('toast-container');
+      if (toastContainer) toastContainer.style.zIndex = '80';
+
+      // Foto previa de progreso de objetivos para detectar cuáles se completan con este sobre
+      const preQuests = buildAllQuests().map(q => ({
+        id: q.id,
+        titulo: q.titulo,
+        recompensa_monedas: q.recompensa_monedas,
+        req: q.cantidad_requerida,
+        before: computeQuestProgress(q),
+        claimed: Boolean(state.claimedQuests[q.id])
+      }));
+
+      // Foto previa de jugadores ya poseídos
+      const preOwnedPlayers = new Set(
+        db.cartas.filter(c => isCardOwnedInCollection(c.id)).map(c => c.id)
+      );
 
       state.coins -= pack.precio;
       state.packsOpened += 1;
@@ -3893,7 +4511,6 @@
       const pulled = [];
       const pickedIds = new Set();
       const pickedNames = new Set();
-      let bestPull = null;
 
       for (let i = 0; i < pack.cantidad_cartas; i++) {
         let candidates = uniquePool.filter(c => {
@@ -3920,31 +4537,72 @@
 
         const rarityId = rollRarity(pack.pesos_rareza);
         const rMeta = getRarityMeta(rarityId);
-
         const invKey = `${chosenCard.id}__${rarityId}`;
-        const prevCount = state.inventory[invKey] || 0;
-        state.inventory[invKey] = prevCount + 1;
 
-        const item = {
+        const hadPlayerBefore = preOwnedPlayers.has(chosenCard.id);
+        const prevCount = state.inventory[invKey] || 0;
+        const newCount = prevCount + 1;
+        state.inventory[invKey] = newCount;
+
+        const isNewPlayer = !hadPlayerBefore && prevCount === 0;
+        const isNewVariant = hadPlayerBefore && prevCount === 0;
+        const isDupe = prevCount > 0;
+        const tagKind = isNewPlayer ? 'new_player' : (isNewVariant ? 'new_variant' : 'dupe');
+
+        pulled.push({
           card: chosenCard,
           rarity: rMeta,
           rarityId,
           invKey,
-          isDupe: prevCount > 0,
-          status: prevCount === 0 ? 'NUEVA' : '+1 REPETIDA',
+          hadPlayerBefore,
+          prevCount,
+          newCount,
+          isNewPlayer,
+          isNewVariant,
+          isDupe,
+          sold: false,
+          tagKind,
+          sellValue: getSellValue(rarityId),
+          status: isNewPlayer ? 'JUGADOR NUEVO' : (isNewVariant ? 'NUEVA' : `REPE ×${newCount}`),
           flipped: false
-        };
-        pulled.push(item);
-
-        if (!bestPull || rMeta.tier > bestPull.rarity.tier) {
-          bestPull = item;
-        }
+        });
       }
 
-      state.currentPackMeta = { pack, bestPull };
+      // Orden exacto solicitado: menor a mayor rareza, y si empatan, valoración global (media) de menos a más
+      pulled.sort((a, b) => {
+        if (a.rarity.tier !== b.rarity.tier) return a.rarity.tier - b.rarity.tier;
+        const ovrA = parseStatNumber(a.card.media, a.card.ovr) ?? 0;
+        const ovrB = parseStatNumber(b.card.media, b.card.ovr) ?? 0;
+        if (ovrA !== ovrB) return ovrA - ovrB;
+        const ptsA = getAdrenalynRatings(a.card).pts || 0;
+        const ptsB = getAdrenalynRatings(b.card).pts || 0;
+        return ptsA - ptsB;
+      });
+
+      const bestPull = pulled[pulled.length - 1] || null;
+      const bestPullIdx = pulled.length - 1;
+
+      // Detectar qué objetivos/equipos se completan con este sobre
+      const postQuestsList = buildAllQuests();
+      const completedQuests = preQuests
+        .filter(q => !q.claimed && q.before < q.req)
+        .map(q => {
+          const fullQ = postQuestsList.find(x => x.id === q.id);
+          const after = fullQ ? computeQuestProgress(fullQ) : q.before;
+          return { ...q, after };
+        })
+        .filter(q => q.after >= q.req);
+
+      state.currentPackMeta = { pack, bestPull, bestPullIdx, completedQuests };
       state.currentPulledCards = pulled;
+      state.currentPullIdx = 0;
+      state.packPhase = 1;
+      state.packTeasing = false;
+
       saveState();
       updateHeaderStats();
+      bindPackTearGestures();
+      bindPackKeyboardControls();
 
       launchPhase1PackIntro(pack, bestPull);
     }
@@ -3954,27 +4612,38 @@
       const p1 = document.getElementById('opening-phase-1');
       const p2 = document.getElementById('opening-phase-2');
       const p3 = document.getElementById('opening-phase-3');
+      const p4 = document.getElementById('opening-phase-4');
 
+      state.packPhase = 1;
       p1.classList.remove('hidden');
       p2.classList.add('hidden');
       p3.classList.add('hidden');
+      p4.classList.add('hidden');
 
-      const auraColor = bestPull && bestPull.rarity.tier >= 4 ? bestPull.rarity.glowC1 : (pack.color_sobre || '#10b981');
+      const auraColor = bestPull && bestPull.rarity.tier >= WALKOUT_MIN_TIER
+        ? bestPull.rarity.glowC1
+        : (pack.color_sobre || '#10b981');
+
       const body = document.getElementById('p1-pack-body');
       body.style.setProperty('--pack-aura', auraColor);
       body.style.background = `linear-gradient(145deg, ${pack.color_sobre}, #0f172a 85%)`;
 
-      document.getElementById('p1-pack-section').textContent = (!pack.filtro_seccion || pack.filtro_seccion === 'TODAS') ? 'Colección General' : `Sección ${pack.filtro_seccion}`;
+      document.getElementById('p1-pack-section').textContent =
+        (!pack.filtro_seccion || pack.filtro_seccion === 'TODAS') ? 'Colección General' : `Sección ${pack.filtro_seccion}`;
       document.getElementById('p1-pack-title').textContent = pack.nombre;
       document.getElementById('p1-inner-name').textContent = pack.nombre;
-      document.getElementById('p1-inner-count').textContent = `${pack.cantidad_cartas} Jugadores Distintos`;
+      document.getElementById('p1-inner-count').textContent = `${pack.cantidad_cartas} ${pack.cantidad_cartas === 1 ? 'Carta' : 'Jugadores Distintos'}`;
 
       const strip = document.getElementById('p1-tear-strip');
-      strip.classList.remove('tear-strip-ripping');
+      strip.classList.remove('tear-strip-ripping', 'tear-strip-dragging');
+      strip.style.transform = '';
+      const prog = document.getElementById('p1-tear-progress');
+      if (prog) prog.style.width = '0%';
 
       const beam = document.getElementById('p1-light-beam');
       beam.classList.remove('beam-active');
 
+      overlay.scrollTop = 0;
       overlay.classList.remove('hidden');
     }
 
@@ -3994,10 +4663,11 @@
 
     function ripOpenPack() {
       const strip = document.getElementById('p1-tear-strip');
-      if (strip.classList.contains('tear-strip-ripping')) return;
+      if (!strip || strip.classList.contains('tear-strip-ripping')) return;
 
       strip.classList.add('tear-strip-ripping');
       SoundFX.playRip();
+      triggerHaptic([28]);
 
       const beam = document.getElementById('p1-light-beam');
       beam.classList.add('beam-active');
@@ -4007,22 +4677,27 @@
       const auraColor = bestPull ? bestPull.rarity.glowC1 : '#10b981';
       swContainer.innerHTML = `<div class="shockwave-ring" style="--pack-aura:${auraColor};"></div>`;
 
-      setTimeout(() => {
+      state.packRipTimerId = setTimeout(() => {
         swContainer.innerHTML = '';
-        if (bestPull && bestPull.rarity.tier >= 4) {
+        if (bestPull && bestPull.rarity.tier >= WALKOUT_MIN_TIER) {
           launchPhase2Walkout(bestPull);
         } else {
-          launchPhase3CardSpread();
+          launchPhase3SingleReveal();
         }
-      }, 720);
+      }, 680);
     }
 
     function launchPhase2Walkout(bestPull) {
       const p1 = document.getElementById('opening-phase-1');
       const p2 = document.getElementById('opening-phase-2');
+      const p3 = document.getElementById('opening-phase-3');
+      const p4 = document.getElementById('opening-phase-4');
       const stage = document.getElementById('walkout-stage-content');
 
+      state.packPhase = 2;
       p1.classList.add('hidden');
+      p3.classList.add('hidden');
+      p4.classList.add('hidden');
       p2.classList.remove('hidden');
 
       const r = bestPull.rarity;
@@ -4032,16 +4707,26 @@
 
       document.getElementById('walkout-beam-left').style.setProperty('--walkout-color', r.glowC1);
       document.getElementById('walkout-beam-right').style.setProperty('--walkout-color', r.glowC1);
+      document.getElementById('walkout-tunnel-ring').style.setProperty('--walkout-color', r.glowC1);
+
+      const stepDots = document.querySelectorAll('#walkout-step-bar .walkout-step-dot');
+      stepDots.forEach(d => {
+        d.style.setProperty('--walkout-color', r.glowC1);
+        d.classList.remove('is-active');
+      });
 
       state.walkoutTimerIds.forEach(id => clearTimeout(id));
       state.walkoutTimerIds = [];
       stage.innerHTML = '';
 
+      triggerScreenFlash(r.glowC1, r.tier >= 8 ? 0.65 : 0.42);
+
       const steps = [
         {
           delay: 0,
+          dot: 0,
           html: `
-            <div class="walkout-slam-item flex flex-col items-center space-y-1">
+            <div class="walkout-slam-item flex flex-col items-center space-y-1.5">
               <p class="text-xs font-extrabold uppercase tracking-[0.28em] text-slate-300">CARTA DESTACADA DETECTADA</p>
               <div class="px-6 py-2.5 rounded-2xl text-2xl sm:text-4xl font-display font-bold uppercase tracking-wider shadow-2xl inline-flex items-center gap-2 ${r.badgeBg}">
                 ${svgIcon('sparkle', 'w-6 h-6')}
@@ -4052,7 +4737,8 @@
           `
         },
         {
-          delay: 680,
+          delay: 640,
+          dot: 1,
           html: `
             <div class="walkout-slam-item flex flex-col items-center gap-2">
               <img src="${flagUrl}" referrerpolicy="no-referrer" onerror="this.src='${FALLBACK_FLAG_IMG}'" class="w-24 h-16 object-cover rounded-xl border-2 border-white/40 shadow-2xl mx-auto" />
@@ -4061,14 +4747,27 @@
           `
         },
         {
-          delay: 1320,
+          delay: 1260,
+          dot: 2,
           html: `
-            <div class="walkout-slam-item flex items-center justify-center gap-5 bg-black/50 backdrop-blur-md px-6 py-3 rounded-2xl border border-white/20 mx-auto">
+            <div class="walkout-slam-item flex items-center justify-center gap-4 bg-black/50 backdrop-blur-md px-6 py-2.5 rounded-2xl border border-white/20 mx-auto">
               <div class="text-center">
                 <span class="text-[10px] font-bold uppercase text-slate-400 block">Posición</span>
                 <span class="font-display text-3xl font-bold text-amber-300">${card.posicion}</span>
               </div>
-              <div class="w-px h-10 bg-white/20"></div>
+              <div class="w-px h-9 bg-white/20"></div>
+              <div class="text-center">
+                <span class="text-[10px] font-bold uppercase text-slate-400 block">Media</span>
+                <span class="font-display text-3xl font-bold text-white">${card.media || 85}</span>
+              </div>
+            </div>
+          `
+        },
+        {
+          delay: 1850,
+          dot: 3,
+          html: `
+            <div class="walkout-slam-item flex items-center justify-center gap-3.5 bg-black/55 backdrop-blur-md px-6 py-3 rounded-2xl border border-white/25 mx-auto">
               <img src="${crestUrl}" referrerpolicy="no-referrer" onerror="this.src='${FALLBACK_CREST_IMG}'" class="w-14 h-14 object-contain drop-shadow-xl" />
               <div class="text-left">
                 <span class="text-[10px] font-bold uppercase text-slate-400 block">Club</span>
@@ -4082,134 +4781,449 @@
       steps.forEach(st => {
         const tid = setTimeout(() => {
           SoundFX.playWalkoutBoom(r.tier);
+          if (st.dot === 0 || st.dot === 3) triggerHaptic(r.tier >= 8 ? [40, 25, 60] : [25]);
+          if (stepDots[st.dot]) stepDots[st.dot].classList.add('is-active');
           stage.insertAdjacentHTML('beforeend', st.html);
         }, st.delay);
         state.walkoutTimerIds.push(tid);
       });
 
       const endTid = setTimeout(() => {
-        launchPhase3CardSpread();
-      }, 2350);
+        launchPhase3SingleReveal();
+      }, 2680);
       state.walkoutTimerIds.push(endTid);
     }
 
     function skipWalkoutToCards() {
       state.walkoutTimerIds.forEach(id => clearTimeout(id));
       state.walkoutTimerIds = [];
-      launchPhase3CardSpread();
+      launchPhase3SingleReveal();
     }
 
-    function launchPhase3CardSpread() {
+    function launchPhase3SingleReveal() {
       const p1 = document.getElementById('opening-phase-1');
       const p2 = document.getElementById('opening-phase-2');
       const p3 = document.getElementById('opening-phase-3');
+      const p4 = document.getElementById('opening-phase-4');
+
+      state.packPhase = 3;
+      state.currentPullIdx = 0;
+      state.packTeasing = false;
 
       p1.classList.add('hidden');
       p2.classList.add('hidden');
+      p4.classList.add('hidden');
       p3.classList.remove('hidden');
 
-      const pack = state.currentPackMeta.pack;
-      document.getElementById('p3-pack-badge').textContent = pack.nombre;
-      document.getElementById('p3-pack-title').textContent = '¡Haz clic en cada carta para voltearla!';
-      document.getElementById('btn-flip-all').classList.remove('hidden');
-      document.getElementById('btn-close-opening').classList.add('hidden');
-      document.getElementById('btn-quick-sell-dupes').classList.add('hidden');
+      document.getElementById('p3-pack-badge').textContent = state.currentPackMeta.pack.nombre;
+      document.getElementById('packOpeningOverlay').scrollTop = 0;
 
-      const container = document.getElementById('opening-cards-container');
-      container.innerHTML = state.currentPulledCards.map((item, idx) => {
-        const r = item.rarity;
-        const glowStyle = r.tier >= 7
-          ? `box-shadow: 0 0 32px ${r.glowC1}aa, inset 0 0 18px ${r.glowC1}66; border-color: ${r.glowC1};`
-          : r.tier >= 4
-            ? `box-shadow: 0 0 20px ${r.glowC1}77; border-color: ${r.glowC1}aa;`
-            : `border-color: rgba(255,255,255,0.22);`;
+      renderCurrentSingleCard();
+    }
+
+    function renderCurrentSingleCard() {
+      const pulled = state.currentPulledCards;
+      const idx = Math.max(0, Math.min(pulled.length - 1, state.currentPullIdx || 0));
+      state.currentPullIdx = idx;
+      const item = pulled[idx];
+      if (!item) return;
+
+      const r = item.rarity;
+      const total = pulled.length;
+      const remaining = total - idx - 1;
+
+      document.getElementById('p3-counter-pill').textContent = `Carta ${idx + 1} / ${total}`;
+
+      // Barra de progreso de puntos
+      document.getElementById('p3-progress-dots').innerHTML = pulled.map((it, i) => {
+        if (i === idx) {
+          return `<span class="pack-progress-dot is-current"></span>`;
+        }
+        if (it.flipped) {
+          return `<span class="pack-progress-dot" style="background:${it.rarity.glowC1}; box-shadow:0 0 8px ${it.rarity.glowC1}99;"></span>`;
+        }
+        return `<span class="pack-progress-dot"></span>`;
+      }).join('');
+
+      // Mazo apilado detrás mostrando cartas restantes
+      const ghostCount = Math.min(3, remaining);
+      const ghostsHTML = Array.from({ length: ghostCount }, (_, g) => {
+        const layer = ghostCount - g;
+        const tx = layer * 9;
+        const ty = layer * 7;
+        const rot = layer * 2.4;
+        const op = Math.max(0.28, 0.8 - layer * 0.18);
+        return `<div class="pack-stack-ghost" style="transform:translate(${tx}px, ${ty}px) rotate(${rot}deg); opacity:${op};"></div>`;
+      }).join('');
+      document.getElementById('p3-stack-deck').innerHTML = ghostsHTML;
+
+      // Tarjeta grande face-down con Glow Peek
+      const stage = document.getElementById('p3-big-card-stage');
+      const inner = document.getElementById('p3-big-card-inner');
+      const back = document.getElementById('p3-big-back');
+      const front = document.getElementById('p3-big-front');
+
+      stage.classList.remove('tease-charging', 'reveal-card-enter');
+      void stage.offsetWidth;
+      stage.classList.add('reveal-card-enter');
+
+      inner.style.transition = 'none';
+      inner.classList.toggle('is-revealed', Boolean(item.flipped));
+      void inner.offsetWidth;
+      inner.style.transition = '';
+
+      const peekBlur = r.tier >= 8 ? 38 : (r.tier >= 6 ? 28 : (r.tier >= 4 ? 20 : 12));
+      const peekDur = r.tier >= 8 ? '1.15s' : (r.tier >= 6 ? '1.5s' : (r.tier >= 4 ? '1.9s' : '2.8s'));
+      const c1 = r.tier >= 2 ? r.glowC1 : '#94a3b8';
+      const c2 = r.tier >= 2 ? r.glowC2 : '#334155';
+
+      back.style.setProperty('--peek-c1', c1);
+      back.style.setProperty('--peek-c2', `${c2}55`);
+      back.style.setProperty('--peek-blur', `${peekBlur}px`);
+      back.style.setProperty('--peek-dur', peekDur);
+      back.classList.toggle('peek-glow-active', !item.flipped && r.tier >= 2);
+
+      back.innerHTML = `
+        <div class="w-16 h-16 rounded-full bg-white/10 border border-white/25 flex items-center justify-center mb-3 shadow-xl" style="color:${c1}; box-shadow:0 0 24px ${c1}55;">
+          ${svgIcon('ball', 'w-8 h-8')}
+        </div>
+        <p class="font-display text-lg uppercase tracking-wider text-white">Toca para revelar</p>
+        <p class="text-[11px] font-semibold text-slate-400 mt-1">${remaining > 0 ? `Quedan ${remaining} carta${remaining === 1 ? '' : 's'} detrás` : 'Última carta del sobre'}</p>
+        ${r.tier >= 7 ? `<span class="mt-4 text-[11px] font-black uppercase tracking-wider px-3 py-1 rounded-full ${r.badgeBg}">Aura ${r.name}</span>` : ''}
+      `;
+
+      front.innerHTML = renderCardHTML(item.card, item.rarityId, { flippable: false });
+
+      renderPhase3LiveBadgeAndControls(item, idx, total);
+    }
+
+    function renderPhase3LiveBadgeAndControls(item, idx, total) {
+      const liveBadge = document.getElementById('p3-live-badge');
+      const actionBtn = document.getElementById('p3-action-btn');
+      const currency = db.config.nombre_moneda || 'Monedas';
+
+      if (!item.flipped) {
+        liveBadge.innerHTML = `<span class="text-xs font-bold text-slate-400 uppercase tracking-widest">Sobre en progreso · Ordenado de menos a más</span>`;
+        actionBtn.disabled = Boolean(state.packTeasing);
+        actionBtn.className = 'px-7 py-3 rounded-xl font-extrabold text-sm bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 shadow-lg hover:brightness-110 transition inline-flex items-center gap-2 min-w-[215px] justify-center disabled:opacity-60';
+        actionBtn.innerHTML = `${svgIcon('sparkle', 'w-4 h-4')}<span>${state.packTeasing ? 'Cargando energía...' : 'Revelar Carta'}</span>`;
+        return;
+      }
+
+      let badgeHTML = '';
+      if (item.tagKind === 'new_player') {
+        badgeHTML = `<span class="reveal-stamp-pop inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-wider bg-gradient-to-r from-emerald-400 to-cyan-300 text-slate-950 shadow-lg">${svgIcon('sparkle', 'w-3.5 h-3.5')} ¡JUGADOR NUEVO! · ${item.rarity.name}</span>`;
+      } else if (item.tagKind === 'new_variant') {
+        badgeHTML = `<span class="reveal-stamp-pop inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-wider bg-emerald-500/25 border border-emerald-400/60 text-emerald-200">${svgIcon('check', 'w-3.5 h-3.5')} ¡NUEVA! (${item.rarity.name})</span>`;
+      } else {
+        badgeHTML = `<span class="reveal-stamp-pop inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-wider bg-amber-500/20 border border-amber-400/50 text-amber-200">${svgIcon('coin', 'w-3.5 h-3.5')} REPE ×${item.newCount} · Venta: +${item.sellValue} ${currency}</span>`;
+      }
+      liveBadge.innerHTML = badgeHTML;
+
+      actionBtn.disabled = false;
+      if (idx < total - 1) {
+        actionBtn.className = 'px-7 py-3 rounded-xl font-extrabold text-sm bg-white text-slate-950 shadow-lg hover:bg-slate-200 transition inline-flex items-center gap-2 min-w-[215px] justify-center';
+        actionBtn.innerHTML = `<span>Siguiente Carta (${idx + 2}/${total})</span>${svgIcon('chevronRight', 'w-4 h-4')}`;
+      } else {
+        actionBtn.className = 'px-7 py-3 rounded-xl font-extrabold text-sm bg-gradient-to-r from-amber-400 to-yellow-400 text-slate-950 shadow-lg hover:brightness-110 transition inline-flex items-center gap-2 min-w-[215px] justify-center';
+        actionBtn.innerHTML = `${svgIcon('showcase', 'w-4 h-4')}<span>Ver Resumen del Sobre</span>`;
+      }
+    }
+
+    function onBigCardStageClick() {
+      const item = state.currentPulledCards[state.currentPullIdx || 0];
+      if (!item || item.flipped || state.packTeasing) return;
+      revealCurrentSingleCard();
+    }
+
+    function handlePhase3PrimaryAction() {
+      const item = state.currentPulledCards[state.currentPullIdx || 0];
+      if (!item || state.packTeasing) return;
+      if (!item.flipped) {
+        revealCurrentSingleCard();
+      } else {
+        advanceSingleCard();
+      }
+    }
+
+    function revealCurrentSingleCard() {
+      const idx = state.currentPullIdx || 0;
+      const item = state.currentPulledCards[idx];
+      if (!item || item.flipped || state.packTeasing) return;
+
+      const tier = item.rarity.tier;
+      const stage = document.getElementById('p3-big-card-stage');
+      const inner = document.getElementById('p3-big-card-inner');
+      const back = document.getElementById('p3-big-back');
+      const p3 = document.getElementById('opening-phase-3');
+
+      const executeFlip = () => {
+        state.packTeasing = false;
+        item.flipped = true;
+        stage.classList.remove('tease-charging');
+        back.classList.remove('peek-glow-active');
+        inner.classList.add('is-revealed');
+
+        SoundFX.playRevealByTier(tier);
+
+        if (tier >= 6) {
+          triggerScreenFlash(item.rarity.glowC1, tier >= 8 ? 0.62 : 0.36);
+          const shakeClass = tier >= 8 ? 'animate-camera-shake-heavy' : 'animate-camera-shake';
+          p3.classList.remove('animate-camera-shake', 'animate-camera-shake-heavy');
+          void p3.offsetWidth;
+          p3.classList.add(shakeClass);
+          triggerHaptic(tier >= 8 ? [45, 30, 75, 30, 110] : [35, 25, 55]);
+        } else if (tier >= 4) {
+          triggerHaptic([22]);
+        }
+
+        // Actualizar punto de progreso actual
+        document.getElementById('p3-progress-dots').innerHTML = state.currentPulledCards.map((it, i) => {
+          if (i === idx) {
+            return `<span class="pack-progress-dot is-current" style="background:${it.rarity.glowC1}; box-shadow:0 0 12px ${it.rarity.glowC1};"></span>`;
+          }
+          if (it.flipped) {
+            return `<span class="pack-progress-dot" style="background:${it.rarity.glowC1};"></span>`;
+          }
+          return `<span class="pack-progress-dot"></span>`;
+        }).join('');
+
+        renderPhase3LiveBadgeAndControls(item, idx, state.currentPulledCards.length);
+      };
+
+      const teaseDelay = tier >= 8 ? 680 : (tier >= 6 ? 430 : (tier >= 4 ? 180 : 0));
+      if (teaseDelay > 0) {
+        state.packTeasing = true;
+        stage.classList.add('tease-charging');
+        SoundFX.playTeasePulse(tier);
+        renderPhase3LiveBadgeAndControls(item, idx, state.currentPulledCards.length);
+        state.packTeaseTimerId = setTimeout(executeFlip, teaseDelay);
+      } else {
+        executeFlip();
+      }
+    }
+
+    function advanceSingleCard() {
+      const nextIdx = (state.currentPullIdx || 0) + 1;
+      if (nextIdx >= state.currentPulledCards.length) {
+        launchPhase4Summary();
+        return;
+      }
+      state.currentPullIdx = nextIdx;
+      SoundFX.playCardWhoosh();
+      renderCurrentSingleCard();
+    }
+
+    function skipRevealToSummary() {
+      if (state.packTeaseTimerId) {
+        clearTimeout(state.packTeaseTimerId);
+        state.packTeaseTimerId = null;
+      }
+      state.packTeasing = false;
+      state.currentPulledCards.forEach(item => { item.flipped = true; });
+      launchPhase4Summary();
+    }
+
+    function computeSummaryCols(count) {
+      if (count <= 6) {
+        return {
+          lg: Math.max(1, count),
+          md: Math.min(count, count === 6 ? 3 : (count >= 5 ? 5 : count)),
+          sm: Math.min(count, 3),
+          xs: Math.min(count, 2)
+        };
+      }
+      if (count === 7) return { lg: 7, md: 4, sm: 3, xs: 2 };
+      if (count === 8) return { lg: 4, md: 4, sm: 3, xs: 2 };
+      if (count === 9) return { lg: 5, md: 3, sm: 3, xs: 2 };
+      if (count === 10) return { lg: 5, md: 5, sm: 3, xs: 2 };
+      return { lg: 6, md: 4, sm: 3, xs: 2 };
+    }
+
+    function launchPhase4Summary() {
+      const p1 = document.getElementById('opening-phase-1');
+      const p2 = document.getElementById('opening-phase-2');
+      const p3 = document.getElementById('opening-phase-3');
+      const p4 = document.getElementById('opening-phase-4');
+
+      state.packPhase = 4;
+      p1.classList.add('hidden');
+      p2.classList.add('hidden');
+      p3.classList.add('hidden');
+      p4.classList.remove('hidden');
+
+      SoundFX.playSummaryChime();
+      document.getElementById('packOpeningOverlay').scrollTop = 0;
+      renderPackSummaryContent();
+    }
+
+    function renderPackSummaryContent() {
+      const pack = state.currentPackMeta?.pack;
+      const pulled = state.currentPulledCards || [];
+      const bestPullIdx = state.currentPackMeta?.bestPullIdx ?? (pulled.length - 1);
+      const completedQuests = state.currentPackMeta?.completedQuests || [];
+      const currency = db.config.nombre_moneda || 'Monedas';
+
+      document.getElementById('p4-pack-badge').textContent = pack ? `${pack.nombre} · ${pulled.length} cartas` : 'Resumen del Sobre';
+
+      const newPlayersCount = pulled.filter(c => c.isNewPlayer).length;
+      const newVariantsCount = pulled.filter(c => c.isNewVariant).length;
+      const dupesUnsold = pulled.filter(c => c.isDupe && !c.sold && (state.inventory[c.invKey] || 0) > 1);
+      const totalValue = pulled.reduce((sum, c) => sum + c.sellValue, 0);
+      const dupesCoins = dupesUnsold.reduce((sum, c) => sum + c.sellValue, 0);
+
+      document.getElementById('p4-stat-new-players').textContent = String(newPlayersCount);
+      document.getElementById('p4-stat-new-variants').textContent = String(newVariantsCount);
+      document.getElementById('p4-stat-dupes').textContent = String(dupesUnsold.length);
+      document.getElementById('p4-stat-total-value').textContent = `${totalValue.toLocaleString('es-ES')} ${currency}`;
+
+      // Aviso de objetivos/equipos completados con este sobre
+      const questsBanner = document.getElementById('p4-quests-banner');
+      const goQuestsBtn = document.getElementById('btn-p4-go-quests');
+      if (completedQuests.length > 0) {
+        const listTxt = completedQuests.slice(0, 3).map(q => `<strong class="text-white">${q.titulo}</strong> (+${q.recompensa_monedas})`).join(' · ');
+        const extra = completedQuests.length > 3 ? ` y ${completedQuests.length - 3} más` : '';
+        questsBanner.innerHTML = `
+          <div class="flex items-start gap-2.5">
+            <span class="text-amber-300 mt-0.5 shrink-0">${svgIcon('objetivos', 'w-5 h-5')}</span>
+            <div class="text-xs leading-relaxed">
+              <span class="font-extrabold uppercase tracking-wider text-emerald-300 block">¡Objetivo${completedQuests.length === 1 ? '' : 's'} completado${completedQuests.length === 1 ? '' : 's'}!</span>
+              <span class="text-slate-200">${listTxt}${extra}</span>
+            </div>
+          </div>
+        `;
+        questsBanner.classList.remove('hidden');
+        goQuestsBtn.innerHTML = `${svgIcon('objetivos', 'w-4 h-4')}<span>Reclamar en Objetivos (${completedQuests.length})</span>`;
+        goQuestsBtn.classList.remove('hidden');
+      } else {
+        questsBanner.classList.add('hidden');
+        goQuestsBtn.classList.add('hidden');
+      }
+
+      // Cuadrícula adaptable sin cortes
+      const grid = document.getElementById('p4-summary-grid');
+      const cols = computeSummaryCols(pulled.length);
+      grid.style.setProperty('--summary-cols', String(cols.lg));
+      grid.style.setProperty('--summary-cols-md', String(cols.md));
+      grid.style.setProperty('--summary-cols-sm', String(cols.sm));
+      grid.style.setProperty('--summary-cols-xs', String(cols.xs));
+      grid.style.maxWidth = pulled.length >= 7 ? '1320px' : '1160px';
+
+      const crownSvg = `<svg class="w-3 h-3" viewBox="0 0 24 24" fill="currentColor"><path d="M3 18h18l-2-11-5 4-2-6-2 6-5-4-2 11zm0 2h18v2H3v-2z"/></svg>`;
+
+      grid.innerHTML = pulled.map((item, idx) => {
+        const isMvp = idx === bestPullIdx && pulled.length > 1;
+        let statusHTML = '';
+        if (item.sold) {
+          statusHTML = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-slate-800 text-slate-400 border border-white/10">Vendida</span>`;
+        } else if (item.isNewPlayer) {
+          statusHTML = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-gradient-to-r from-emerald-400 to-cyan-300 text-slate-950">Jugador Nuevo</span>`;
+        } else if (item.isNewVariant) {
+          statusHTML = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-emerald-500/25 text-emerald-200 border border-emerald-400/50">Nueva</span>`;
+        } else {
+          const curQty = state.inventory[item.invKey] || item.newCount;
+          statusHTML = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-amber-500/20 text-amber-200 border border-amber-400/45">Repe ×${curQty}</span>`;
+        }
 
         return `
-          <div class="pulled-card-slot">
-            <div class="pull-flip-stage" onclick="revealPulledCard(${idx})">
-              <div id="pull-flip-inner-${idx}" class="pull-flip-inner">
-                <div class="pull-face-back rounded-[22px] bg-gradient-to-br from-slate-800 via-slate-900 to-[#060912] border-2 flex flex-col items-center justify-center p-4 text-center" style="${glowStyle}">
-                  <div class="w-12 h-12 rounded-full bg-white/10 border border-white/20 flex items-center justify-center mb-2 text-amber-300">
-                    ${svgIcon('ball', 'w-6 h-6')}
-                  </div>
-                  <p class="font-display text-xs sm:text-sm uppercase tracking-wider text-slate-200">Toca para voltear</p>
-                  ${r.tier >= 7 ? `<span class="mt-2 text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full ${r.badgeBg}">Aura ${r.name}</span>` : ''}
-                </div>
-
-                <div class="pull-face-front">
-                  ${renderCardHTML(item.card, item.rarityId, { pullStatus: item.status, flippable: false })}
-                </div>
-              </div>
+          <div onclick="openInspectorForPackSummary(${idx})"
+               title="Clic para inspeccionar a ${item.card.jugador} en la Vitrina PSA 3D"
+               class="summary-card-item group flex flex-col items-center gap-1.5 w-full max-w-[215px] cursor-pointer ${isMvp ? 'summary-mvp-card' : ''}"
+               style="--mvp-color:${item.rarity.glowC1};">
+            ${isMvp ? `<div class="summary-mvp-ribbon">${crownSvg}<span>MVP</span></div>` : `<div class="h-[22px]"></div>`}
+            <div class="w-full transition-transform duration-200 group-hover:-translate-y-1">
+              ${renderCardHTML(item.card, item.rarityId, { flippable: false })}
+            </div>
+            <div class="flex flex-col items-center gap-1 pt-0.5">
+              ${statusHTML}
+              <span class="text-[10px] font-bold text-slate-400 tabular-nums">${item.rarity.name} · +${item.sellValue} ${currency}</span>
             </div>
           </div>
         `;
       }).join('');
-    }
 
-    function revealPulledCard(idx) {
-      const item = state.currentPulledCards[idx];
-      if (!item || item.flipped) return;
-      item.flipped = true;
-
-      const inner = document.getElementById(`pull-flip-inner-${idx}`);
-      if (inner) inner.classList.add('is-revealed');
-
-      SoundFX.playFlip(item.rarity.tier);
-
-      if (item.rarity.tier >= 8) {
-        const p3 = document.getElementById('opening-phase-3');
-        p3.classList.remove('animate-camera-shake');
-        void p3.offsetWidth;
-        p3.classList.add('animate-camera-shake');
-        showToast(`Has obtenido a ${item.card.jugador} en rareza ${item.rarity.name.toUpperCase()}.`, 'success');
+      // Botón vender repetidas
+      const sellBtn = document.getElementById('btn-p4-sell-dupes');
+      if (dupesCoins > 0) {
+        sellBtn.innerHTML = `${svgIcon('coin', 'w-4 h-4')}<span>Vender Repetidas (+${dupesCoins.toLocaleString('es-ES')} ${currency})</span>`;
+        sellBtn.classList.remove('hidden');
+      } else {
+        sellBtn.classList.add('hidden');
       }
 
-      checkAllPulledRevealed();
+      // Botón abrir otro sobre igual
+      const openAgainBtn = document.getElementById('btn-p4-open-another');
+      if (pack) {
+        const canAfford = state.coins >= pack.precio;
+        openAgainBtn.disabled = !canAfford;
+        openAgainBtn.innerHTML = canAfford
+          ? `${svgIcon('bolt', 'w-4 h-4')}<span>Abrir otro (${pack.precio.toLocaleString('es-ES')} ${currency})</span>`
+          : `<span>Saldo insuficiente (${pack.precio.toLocaleString('es-ES')} ${currency})</span>`;
+      }
     }
 
-    function flipAllPulledCards() {
-      state.currentPulledCards.forEach((_, idx) => {
-        setTimeout(() => revealPulledCard(idx), idx * 140);
-      });
+    function openInspectorForPackSummary(idx) {
+      if (!state.currentPulledCards || state.currentPulledCards.length === 0) return;
+      state.inspectorList = state.currentPulledCards.map(item => ({
+        card: item.card,
+        rarityId: item.rarityId,
+        count: state.inventory[item.invKey] || 0,
+        unowned: false
+      }));
+      const modal = document.getElementById('cardInspectorModal');
+      if (modal) modal.style.zIndex = '65';
+      openInspectorAtIndex(idx);
     }
 
-    function checkAllPulledRevealed() {
-      if (!state.currentPulledCards.every(c => c.flipped)) return;
-
-      document.getElementById('p3-pack-title').textContent = 'Cartas añadidas a tu álbum';
-      document.getElementById('btn-flip-all').classList.add('hidden');
-      document.getElementById('btn-close-opening').classList.remove('hidden');
-
-      const dupesCoins = state.currentPulledCards
-        .filter(c => c.isDupe)
-        .reduce((sum, c) => sum + getSellValue(c.rarityId), 0);
-
-      if (dupesCoins > 0) {
-        const sellDupesBtn = document.getElementById('btn-quick-sell-dupes');
-        sellDupesBtn.innerHTML = `${svgIcon('coin', 'w-4 h-4')}<span>Vender Repetidas (${dupesCoins} ${db.config.nombre_moneda || 'Monedas'})</span>`;
-        sellDupesBtn.classList.remove('hidden');
+    function onPackInspectorClosed() {
+      const overlay = document.getElementById('packOpeningOverlay');
+      if (overlay && !overlay.classList.contains('hidden') && state.packPhase === 4) {
+        state.currentPulledCards.forEach(item => {
+          if (item.isDupe && (state.inventory[item.invKey] || 0) <= 1) {
+            item.isDupe = false;
+            item.sold = true;
+          }
+        });
+        renderPackSummaryContent();
       }
     }
 
     function sellPulledDuplicates() {
       let earned = 0;
+      let soldCount = 0;
       state.currentPulledCards.forEach(item => {
-        if (item.isDupe && (state.inventory[item.invKey] || 0) > 1) {
+        if (item.isDupe && !item.sold && (state.inventory[item.invKey] || 0) > 1) {
           state.inventory[item.invKey] -= 1;
-          earned += getSellValue(item.rarityId);
+          earned += item.sellValue;
           item.isDupe = false;
+          item.sold = true;
+          soldCount += 1;
         }
       });
       if (earned > 0) {
         state.coins += earned;
         saveState();
         updateHeaderStats();
-        document.getElementById('btn-quick-sell-dupes').classList.add('hidden');
-        showToast(`Repetidas del sobre vendidas por +${earned} ${db.config.nombre_moneda || 'Monedas'}.`, 'success');
+        SoundFX.playCoinSell();
+        renderPackSummaryContent();
+        showToast(`${soldCount} repetida${soldCount === 1 ? '' : 's'} vendida${soldCount === 1 ? '' : 's'} por +${earned.toLocaleString('es-ES')} ${db.config.nombre_moneda || 'Monedas'}.`, 'success');
       }
     }
 
+    function openAnotherSamePack() {
+      const packId = state.currentPackMeta?.pack?.id;
+      if (!packId) return;
+      buyAndOpenPack(packId);
+    }
+
+    function goToQuestsFromSummary() {
+      closePackOpening();
+      switchTab('objetivos');
+    }
+
     function closePackOpening() {
+      clearPackTimers();
+      state.packPhase = 0;
       document.getElementById('packOpeningOverlay').classList.add('hidden');
       renderAllViews();
     }
