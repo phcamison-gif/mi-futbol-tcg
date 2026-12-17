@@ -2960,6 +2960,40 @@
       const con = (rar.contrast ?? 100) / 100;
       const filterCSS = `hue-rotate(var(--hue-shift)) saturate(${sat.toFixed(2)}) contrast(${con.toFixed(2)})`;
       const mainBlend = rar.blendMode || 'overlay';
+      const iri = Math.max(0, Math.min(100, Number(rar.iridescence) || 0)) / 100;
+      const intensity = Math.max(0, Math.min(100, Number(rar.intensity) || 0)) / 100;
+      const c1 = rar.glowC1 || '#eab308';
+      const c2 = rar.glowC2 || '#fef08a';
+      const blend = rar.blendMode || 'screen';
+      // 1. Brillo principal usando SOLO los colores elegidos (glowC1 y glowC2)
+      const colorGlowLayer = `
+        <div class="absolute inset-0 pointer-events-none" style="
+          background: radial-gradient(
+            circle at var(--mx, 50%) var(--my, 50%),
+            ${c1} 0%,
+            ${c2} 28%,
+            transparent 68%
+          );
+          opacity: ${(intensity * 0.85).toFixed(2)};
+          mix-blend-mode: ${blend};
+        "></div>
+      `;
+      
+      // 2. Capa arcoíris / difracción: SOLO se renderiza si iridescence es mayor que 0
+      const rainbowLayer = iri > 0 ? `
+        <div class="absolute inset-0 pointer-events-none" style="
+          background: linear-gradient(
+            var(--angle, 130deg),
+            rgba(255,0,128,0.65),
+            rgba(255,220,0,0.65),
+            rgba(0,255,200,0.65),
+            rgba(80,120,255,0.65)
+          );
+          filter: hue-rotate(calc(var(--hue-shift, 0deg) * ${iri.toFixed(2)}));
+          opacity: ${(iri * intensity).toFixed(2)};
+          mix-blend-mode: ${blend};
+        "></div>
+      ` : '';
 
       let iridHTML = '';
       if (inten > 0 || irid > 0) {
