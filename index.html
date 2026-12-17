@@ -6074,7 +6074,7 @@
             jugador: String(r.jugador || r.nombre).trim(),
             seccion: secName,
             posicion: String(r.posicion || r.pos || 'MED').trim().toUpperCase(),
-            dorsal: parseStatNumber(r.dorsal, r.numero) ?? (idx + 1),
+            dorsal: String(r.dorsal ?? '').trim() || String(r.numero ?? '').trim() || String(idx + 1),
             equipo: eq,
             liga: String(r.liga || teamLigaMap[eq.toLowerCase()] || 'Liga Oficial').trim(),
             nacionalidad: String(r.nacionalidad || r.pais || 'España').trim(),
