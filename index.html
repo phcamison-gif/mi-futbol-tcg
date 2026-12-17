@@ -1675,13 +1675,15 @@
                 <label class="space-y-1"><span class="text-slate-400 block">Color Brillo 2</span><input type="color" id="taller-rar-glow-c2" oninput="updateTallerRar('glowC2', this.value)" class="w-full h-7 rounded bg-transparent cursor-pointer" /></label>
               </div>
 
-              <div class="grid grid-cols-2 gap-x-2.5 gap-y-1.5 text-[10px]">
+             <div class="grid grid-cols-2 gap-x-2.5 gap-y-1.5 text-[10px]">
                 <div><label class="flex justify-between text-slate-400"><span>Intensidad</span><span id="taller-rar-intensity-val">50%</span></label><input type="range" id="taller-rar-intensity" min="0" max="100" oninput="updateTallerRar('intensity', Number(this.value))" class="w-full" /></div>
                 <div><label class="flex justify-between text-slate-400"><span>Arcoíris</span><span id="taller-rar-irid-val">0%</span></label><input type="range" id="taller-rar-irid" min="0" max="100" oninput="updateTallerRar('iridescence', Number(this.value))" class="w-full" /></div>
                 <div><label class="flex justify-between text-slate-400"><span>Saturación</span><span id="taller-rar-sat-val">100%</span></label><input type="range" id="taller-rar-sat" min="0" max="240" oninput="updateTallerRar('saturation', Number(this.value))" class="w-full" /></div>
                 <div><label class="flex justify-between text-slate-400"><span>Contraste</span><span id="taller-rar-con-val">100%</span></label><input type="range" id="taller-rar-con" min="50" max="220" oninput="updateTallerRar('contrast', Number(this.value))" class="w-full" /></div>
                 <div><label class="flex justify-between text-slate-400"><span>Velocidad</span><span id="taller-rar-speed-val">4.0s</span></label><input type="range" id="taller-rar-speed" min="0.8" max="12" step="0.2" oninput="updateTallerRar('speed', Number(this.value))" class="w-full" /></div>
                 <div><label class="flex justify-between text-slate-400"><span>Parallax 3D</span><span id="taller-rar-parallax-val">1.0x</span></label><input type="range" id="taller-rar-parallax" min="0" max="2.5" step="0.1" oninput="updateTallerRar('parallax', Number(this.value))" class="w-full" /></div>
+                <div><label class="flex justify-between text-slate-400"><span>Hue Shift</span><span id="taller-rar-hue-shift-val">0%</span></label><input type="range" id="taller-rar-hue-shift" min="0" max="100" value="0" oninput="updateTallerRar('hueShift', Number(this.value))" class="w-full" /></div>
+                <div><label class="flex justify-between text-slate-400"><span>Hue Offset</span><span id="taller-rar-hue-offset-val">0°</span></label><input type="range" id="taller-rar-hue-offset" min="-180" max="180" value="0" oninput="updateTallerRar('hueOffset', Number(this.value))" class="w-full" /></div>
               </div>
             </div>
 
@@ -2952,76 +2954,50 @@
     }
 
     function buildRarityOpticalLayersHTML(rar) {
-      const inten = (rar.intensity ?? 0) / 100;
-      const irid = (rar.iridescence ?? 0) / 100;
+      const inten = Math.max(0, Math.min(100, Number(rar.intensity) || 0)) / 100;
+      const irid = Math.max(0, Math.min(100, Number(rar.iridescence) || 0)) / 100;
       const dur = `${rar.speed || 4}s`;
       const rimOp = ((rar.rimGlint ?? 0) / 100) * 0.9;
       const sat = (rar.saturation ?? 100) / 100;
       const con = (rar.contrast ?? 100) / 100;
-      const filterCSS = `hue-rotate(var(--hue-shift)) saturate(${sat.toFixed(2)}) contrast(${con.toFixed(2)})`;
       const mainBlend = rar.blendMode || 'overlay';
-      const iri = Math.max(0, Math.min(100, Number(rar.iridescence) || 0)) / 100;
-      const intensity = Math.max(0, Math.min(100, Number(rar.intensity) || 0)) / 100;
-      const c1 = rar.glowC1 || '#eab308';
-      const c2 = rar.glowC2 || '#fef08a';
-      const blend = rar.blendMode || 'screen';
-      // 1. Brillo principal usando SOLO los colores elegidos (glowC1 y glowC2)
-      const colorGlowLayer = `
-        <div class="absolute inset-0 pointer-events-none" style="
-          background: radial-gradient(
-            circle at var(--mx, 50%) var(--my, 50%),
-            ${c1} 0%,
-            ${c2} 28%,
-            transparent 68%
-          );
-          opacity: ${(intensity * 0.85).toFixed(2)};
-          mix-blend-mode: ${blend};
-        "></div>
-      `;
-      
-      // 2. Capa arcoíris / difracción: SOLO se renderiza si iridescence es mayor que 0
-      const rainbowLayer = iri > 0 ? `
-        <div class="absolute inset-0 pointer-events-none" style="
-          background: linear-gradient(
-            var(--angle, 130deg),
-            rgba(255,0,128,0.65),
-            rgba(255,220,0,0.65),
-            rgba(0,255,200,0.65),
-            rgba(80,120,255,0.65)
-          );
-          filter: hue-rotate(calc(var(--hue-shift, 0deg) * ${iri.toFixed(2)}));
-          opacity: ${(iri * intensity).toFixed(2)};
-          mix-blend-mode: ${blend};
-        "></div>
-      ` : '';
+      const c1 = rar.glowC1 || '#a8a8a8';
+      const c2 = rar.glowC2 || '#38bdf8';
+
+      const hueAmt = Math.max(0, Math.min(100, Number(rar.hueShift) || 0)) / 100;
+      const hueOff = Math.max(-180, Math.min(180, Number(rar.hueOffset) || 0));
+
+      const filterHue = `hue-rotate(calc(${hueOff}deg + var(--hue-shift, 0deg) * ${hueAmt.toFixed(2)})) saturate(${sat.toFixed(2)}) contrast(${con.toFixed(2)})`;
+      const baseFilterCSS = filterHue;
+      const iridFilterCSS = filterHue;
 
       let iridHTML = '';
-      if (inten > 0 || irid > 0) {
+      if (inten > 0) {
         let iridBg = '';
         let iridOp = 0;
 
-        if (irid > 0.1) {
-          iridBg = `conic-gradient(from calc(var(--angle) + var(--hue-shift)) at var(--mx) var(--my), #ff6b6b, #ffd93d, #6bcb77, #4d96ff, #c77dff, #ff6b6b), radial-gradient(circle at var(--mx) var(--my), ${rar.glowC1}, ${rar.glowC2} 55%, transparent 85%)`;
-          iridOp = Math.min(0.92, Math.max(0.18, inten * 0.5 + irid * 0.45));
-        } else if (['metallic', 'liquid_silver', 'gold'].includes(rar.shaderType)) {
-          iridBg = `linear-gradient(var(--angle), transparent 10%, ${rar.glowC1}cc 38%, #ffffffaa 50%, ${rar.glowC2}aa 62%, transparent 90%)`;
+        if (['metallic', 'liquid_silver', 'gold'].includes(rar.shaderType)) {
+          iridBg = `linear-gradient(var(--angle), transparent 10%, ${c1}cc 38%, #ffffffaa 50%, ${c2}aa 62%, transparent 90%)`;
           iridOp = inten * 0.78;
-        } else if (['aurora', 'cyber_prism', 'holo_spectrum'].includes(rar.shaderType)) {
-          iridBg = `linear-gradient(var(--angle), ${rar.glowC1}cc 0%, #38bdf8bb 30%, #e879f9bb 60%, ${rar.glowC2}cc 100%)`;
-          iridOp = inten * 0.85;
         } else if (['solar_flare', 'plasma', 'crimson'].includes(rar.shaderType)) {
-          iridBg = `radial-gradient(circle at var(--mx) var(--my), #ffffffaa 0%, ${rar.glowC1}dd 22%, ${rar.glowC2}88 55%, transparent 86%)`;
+          iridBg = `radial-gradient(circle at var(--mx) var(--my), #ffffffaa 0%, ${c1}dd 22%, ${c2}88 55%, transparent 86%)`;
           iridOp = inten * 0.82;
         } else {
-          iridBg = `radial-gradient(circle at var(--mx) var(--my), ${rar.glowC1}cc 0%, ${rar.glowC2}66 52%, transparent 85%)`;
+          iridBg = `radial-gradient(circle at var(--mx) var(--my), ${c1}cc 0%, ${c2}66 52%, transparent 85%)`;
           iridOp = inten * 0.74;
         }
 
-        iridHTML = `<div class="shader-irid-layer" style="z-index: 28; background: ${iridBg}; filter: ${filterCSS}; mix-blend-mode: ${mainBlend}; opacity: ${iridOp.toFixed(2)};"></div>`;
+        iridHTML = `<div class="shader-irid-layer" style="z-index: 28; background: ${iridBg}; filter: ${baseFilterCSS}; mix-blend-mode: ${mainBlend}; opacity: ${iridOp.toFixed(2)};"></div>`;
       }
 
-      const raysHTML = (rar.tier === 10 || ['ether', 'solar_flare'].includes(rar.shaderType))
-        ? `<div class="shader-irid-layer" style="z-index: 8; background: repeating-conic-gradient(from 0deg at 50% 42%, ${rar.glowC1}55 0deg 8deg, transparent 8deg 22deg, ${rar.glowC2}44 22deg 28deg, transparent 28deg 45deg); mix-blend-mode: screen; opacity: 0.48; animation: spinSupernova ${Math.max(1.5, Number(rar.speed) * 4.5)}s linear infinite;"></div>`
+      // Capa arcoíris: solo aparece si TANTO Intensidad como Arcoíris son mayores que 0
+      const rainbowHTML = (inten > 0 && irid > 0)
+        ? `<div class="shader-irid-layer" style="z-index: 28; background: conic-gradient(from var(--angle) at var(--mx) var(--my), #ff6b6b, #ffd93d, #6bcb77, #4d96ff, #c77dff, #ff6b6b); filter: ${iridFilterCSS}; mix-blend-mode: ${mainBlend}; opacity: ${(inten * irid * 0.85).toFixed(2)};"></div>`
+        : '';
+
+      // Los rayos de fondo ahora también respetan Intensidad: 0%
+      const raysHTML = (inten > 0 && (rar.tier === 10 || ['ether', 'solar_flare'].includes(rar.shaderType)))
+        ? `<div class="shader-irid-layer" style="z-index: 8; background: repeating-conic-gradient(from 0deg at 50% 42%, ${c1}55 0deg 8deg, transparent 8deg 22deg, ${c2}44 22deg 28deg, transparent 28deg 45deg); mix-blend-mode: screen; opacity: ${(0.48 * inten).toFixed(2)}; animation: spinSupernova ${Math.max(1.5, Number(rar.speed) * 4.5)}s linear infinite;"></div>`
         : '';
 
       const foilCSS1 = buildFoilPatternCSS(rar.foilPattern, rar.foilOpacity);
@@ -3048,9 +3024,9 @@
           const delay = ((i * 0.31) % 2.6).toFixed(2);
           const pick = shape === 'mixed' ? (i % 2 === 0 ? 'stars' : 'dots') : shape;
           if (pick === 'stars') {
-            items.push(`<span class="spark-star" style="left:${left}%;top:${topPos}%;color:${rar.particleColor};text-shadow:0 0 8px ${rar.glowC1};--anim-dur:${dur};animation-delay:${delay}s;">&#10022;</span>`);
+            items.push(`<span class="spark-star" style="left:${left}%;top:${topPos}%;color:${rar.particleColor};text-shadow:0 0 8px ${c1};--anim-dur:${dur};animation-delay:${delay}s;">&#10022;</span>`);
           } else if (pick === 'diamonds') {
-            items.push(`<span class="spark-diamond" style="left:${left}%;bottom:${(topPos % 35) + 8}%;background:${rar.particleColor};box-shadow:0 0 10px ${rar.glowC1};--anim-dur:${dur};animation-delay:${delay}s;"></span>`);
+            items.push(`<span class="spark-diamond" style="left:${left}%;bottom:${(topPos % 35) + 8}%;background:${rar.particleColor};box-shadow:0 0 10px ${c1};--anim-dur:${dur};animation-delay:${delay}s;"></span>`);
           } else if (pick === 'rings') {
             items.push(`<span class="spark-ring" style="left:${left}%;bottom:${(topPos % 35) + 8}%;color:${rar.particleColor};--anim-dur:${dur};animation-delay:${delay}s;"></span>`);
           } else {
@@ -3060,9 +3036,9 @@
         particlesHTML = `<div class="shader-particles-layer" style="z-index: 33;">${items.join('')}</div>`;
       }
 
-      return `${raysHTML}${iridHTML}${foilHTML1}${foilHTML2}${rimHTML}${particlesHTML}`;
+      return `${raysHTML}${iridHTML}${rainbowHTML}${foilHTML1}${foilHTML2}${rimHTML}${particlesHTML}`;
     }
-
+    
     function buildBackRadarSVG(adr, accentColor) {
       const vals = [adr.def, adr.con, adr.ata, Math.min(100, Math.round(adr.pts / 3))];
       const cx = 50, cy = 42, rMax = 30;
@@ -5332,6 +5308,8 @@
       setVal('taller-rar-glow-c2', toSafeHex(rar.glowC2, '#64748b'));
       setVal('taller-rar-intensity', rar.intensity ?? 0); setTxt('taller-rar-intensity-val', `${rar.intensity ?? 0}%`);
       setVal('taller-rar-irid', rar.iridescence ?? 0); setTxt('taller-rar-irid-val', `${rar.iridescence ?? 0}%`);
+      setVal('taller-rar-hue-shift', rar.hueShift ?? 0); setTxt('taller-rar-hue-shift-val', `${rar.hueShift ?? 0}%`);
+      setVal('taller-rar-hue-offset', rar.hueOffset ?? 0); setTxt('taller-rar-hue-offset-val', `${rar.hueOffset ?? 0}°`);
       setVal('taller-rar-sat', rar.saturation ?? 100); setTxt('taller-rar-sat-val', `${rar.saturation ?? 100}%`);
       setVal('taller-rar-con', rar.contrast ?? 100); setTxt('taller-rar-con-val', `${rar.contrast ?? 100}%`);
       setVal('taller-rar-speed', rar.speed ?? 4); setTxt('taller-rar-speed-val', `${rar.speed ?? 4}s`);
@@ -5485,7 +5463,9 @@
         foilOpacity: ['taller-rar-foil-op-val', `${value}%`],
         foilOpacity2: ['taller-rar-foil-op2-val', `${value}%`],
         particleCount: ['taller-rar-part-count-val', `${value}`],
-        rimGlint: ['taller-rar-rim-val', `${value}%`]
+        rimGlint: ['taller-rar-rim-val', `${value}%`],
+        hueShift: ['taller-rar-hue-shift-val', `${value}%`],
+        hueOffset: ['taller-rar-hue-offset-val', `${value}°`]
       };
       if (mapLbl[prop]) {
         const el = document.getElementById(mapLbl[prop][0]);
