@@ -4455,6 +4455,96 @@
       });
     }
 
+    function getSectionMetaByKey(secKey) {
+      const target = normalizeSheetKey(secKey);
+      for (const [name, obj] of Object.entries(db.sections || {})) {
+        if (normalizeSheetKey(name) === target) return obj;
+      }
+      return null;
+    }
+
+    function getAllowedSectionKeysForPack(pack, availableSecKeys) {
+      const rawFilter = String(pack?.filtro_seccion ?? '').trim();
+      const normFilter = normalizeSheetKey(rawFilter);
+
+      if (!rawFilter || ['todas', 'todos', 'all', 'cualquiera'].includes(normFilter) || rawFilter === '*') {
+        const activeOnly = availableSecKeys.filter(secKey => {
+          const meta = getSectionMetaByKey(secKey);
+          return !meta || meta.activa !== false;
+        });
+        return activeOnly.length > 0 ? activeOnly : availableSecKeys;
+      }
+
+      const tokens = rawFilter
+        .split(/[,;|]+/)
+        .map(t => normalizeSheetKey(t))
+        .filter(Boolean);
+
+      const matched = availableSecKeys.filter(secKey => tokens.includes(secKey));
+      return matched.length > 0 ? matched : availableSecKeys;
+    }
+
+    function resolvePackSectionWeights(pack, availableCards) {
+      const groups = {};
+      availableCards.forEach(c => {
+        const k = normalizeSheetKey(c.seccion);
+        if (!k) return;
+        if (!groups[k]) groups[k] = [];
+        groups[k].push(c);
+      });
+
+      const availableKeys = Object.keys(groups);
+      if (availableKeys.length === 0) return {};
+
+      const allowedKeys = getAllowedSectionKeysForPack(pack, availableKeys);
+      // 1 sola sección en filtro_seccion: 100 % de esa sección (ignora prob_base_pct)
+      if (allowedKeys.length === 1) return { [allowedKeys[0]]: 100 };
+
+      // Varias secciones (TODAS o lista separada por comas): usa prob_base_pct
+      const baseMap = {};
+      let baseSum = 0;
+      allowedKeys.forEach(k => {
+        const meta = getSectionMetaByKey(k);
+        const w = meta && typeof meta.probBase === 'number' ? meta.probBase : null;
+        if (w !== null && w > 0) {
+          baseMap[k] = w;
+          baseSum += w;
+        }
+      });
+      if (baseSum > 0) return baseMap;
+
+      // Respaldo si ninguna sección permitida tiene prob_base_pct > 0
+      const fallback = {};
+      allowedKeys.forEach(k => { fallback[k] = groups[k].length; });
+      return fallback;
+    }
+
+    function pickCardBySectionWeights(pack, availableCards) {
+      if (!availableCards || availableCards.length === 0) return null;
+
+      const weightsMap = resolvePackSectionWeights(pack, availableCards);
+      const entries = Object.entries(weightsMap).filter(([, w]) => w > 0);
+      if (entries.length === 0) {
+        return availableCards[Math.floor(Math.random() * availableCards.length)];
+      }
+
+      const totalWeight = entries.reduce((acc, [, w]) => acc + w, 0);
+      let roll = Math.random() * totalWeight;
+      let chosenKey = entries[entries.length - 1][0];
+
+      for (const [k, w] of entries) {
+        roll -= w;
+        if (roll <= 0) {
+          chosenKey = k;
+          break;
+        }
+      }
+
+      const secPool = availableCards.filter(c => normalizeSheetKey(c.seccion) === chosenKey);
+      const finalPool = secPool.length > 0 ? secPool : availableCards;
+      return finalPool[Math.floor(Math.random() * finalPool.length)];
+    }
+
     function buyAndOpenPack(packId) {
       const pack = db.sobres.find(p => p.id === packId);
       if (!pack) return;
@@ -4487,30 +4577,12 @@
       state.coins -= pack.precio;
       state.packsOpened += 1;
 
-      let pool = [...db.cartas];
-      if (pack.filtro_seccion && pack.filtro_seccion.toUpperCase() !== 'TODAS') {
-        const filtered = pool.filter(c => c.seccion.toLowerCase() === pack.filtro_seccion.toLowerCase());
-        if (filtered.length > 0) pool = filtered;
-      }
-
-      const uniquePool = [];
-      const seenPoolKeys = new Set();
-      pool.forEach(c => {
-        const idKey = `id:${String(c.id || '').trim().toLowerCase()}`;
-        const nameKey = `name:${String(c.jugador || '').trim().toLowerCase()}`;
-        if (!seenPoolKeys.has(idKey) && !seenPoolKeys.has(nameKey)) {
-          seenPoolKeys.add(idKey);
-          seenPoolKeys.add(nameKey);
-          uniquePool.push(c);
-        }
-      });
-
       const pulled = [];
       const pickedIds = new Set();
       const pickedNames = new Set();
 
       for (let i = 0; i < pack.cantidad_cartas; i++) {
-        let candidates = uniquePool.filter(c => {
+        let candidates = db.cartas.filter(c => {
           const idKey = String(c.id || '').trim().toLowerCase();
           const nameKey = String(c.jugador || '').trim().toLowerCase();
           return !pickedIds.has(idKey) && !pickedNames.has(nameKey);
@@ -4519,8 +4591,7 @@
         if (candidates.length === 0) {
           candidates = db.cartas.filter(c => {
             const idKey = String(c.id || '').trim().toLowerCase();
-            const nameKey = String(c.jugador || '').trim().toLowerCase();
-            return !pickedIds.has(idKey) && !pickedNames.has(nameKey);
+            return !pickedIds.has(idKey);
           });
         }
 
@@ -4528,10 +4599,10 @@
           candidates = db.cartas;
         }
 
-        const chosenCard = candidates[Math.floor(Math.random() * candidates.length)];
+        const chosenCard = pickCardBySectionWeights(pack, candidates);
+        if (!chosenCard) continue;
         pickedIds.add(String(chosenCard.id || '').trim().toLowerCase());
         pickedNames.add(String(chosenCard.jugador || '').trim().toLowerCase());
-
         const rarityId = rollRarity(pack.pesos_rareza);
         const rMeta = getRarityMeta(rarityId);
         const invKey = `${chosenCard.id}__${rarityId}`;
@@ -7044,6 +7115,29 @@
       return null;
     }
 
+    function parseSectionBaseProb(row) {
+      const aliases = new Set([
+        'prob_base_pct', 'prob_base', 'probabilidad_base',
+        'prob_seccion', 'probabilidad_seccion', 'peso_base', 'peso_seccion'
+      ]);
+      for (const [rawKey, rawVal] of Object.entries(row || {})) {
+        if (!aliases.has(normalizeSheetKey(rawKey))) continue;
+        const val = parseFlexibleWeightNumber(rawVal);
+        if (val !== null) return val;
+      }
+      return null;
+    }
+
+    function parseSectionActiveFlag(row) {
+      for (const [rawKey, rawVal] of Object.entries(row || {})) {
+        if (normalizeSheetKey(rawKey) !== 'activa') continue;
+        const txt = String(rawVal ?? '').trim().toLowerCase();
+        if (!txt) return true;
+        return !['no', 'false', '0', 'inactiva', 'off'].includes(txt);
+      }
+      return true;
+    }
+
     async function connectGoogleSheet() {
       const rawInput = document.getElementById('input-sheet-id').value;
       const sheetId = extractSheetId(rawInput);
@@ -7224,6 +7318,8 @@
             if (r.fuente) existing.fontFamily = String(r.fuente).trim();
             if (r.acabado_texto) existing.textFinish = String(r.acabado_texto).trim();
             if (r.forma_ovr) existing.ovrShape = String(r.forma_ovr).trim();
+            existing.probBase = parseSectionBaseProb(r);
+            existing.activa = parseSectionActiveFlag(r);
             db.sections[secName] = ensureExtendedSectionSchema(existing);
           });
         }
