@@ -608,136 +608,141 @@
       animation: walkoutSlam 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
-    /* Fase 3: Revelado uno a uno en grande + Glow Peek */
+    /* Fase 3: Mazo en abanico boca arriba (las siguientes se entrevén detrás) */
     .pack-single-stage {
       position: relative;
-      width: clamp(235px, 68vw, 310px);
+      width: clamp(208px, 56vw, 290px);
       aspect-ratio: 5 / 7;
       margin: 0 auto;
+      --peek-x1: clamp(20px, 3.2vw, 34px);
+      --peek-y1: clamp(-8px, -1vw, -5px);
+      --peek-x2: clamp(36px, 5.6vw, 62px);
+      --peek-y2: clamp(-14px, -1.8vw, -9px);
+      --peek-x3: clamp(50px, 7.6vw, 86px);
+      --peek-y3: clamp(-19px, -2.5vw, -12px);
     }
 
-    .pack-stack-deck {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      z-index: 1;
-    }
-
-    .pack-stack-ghost {
-      position: absolute;
-      inset: 0;
-      border-radius: 26px;
-      background: linear-gradient(145deg, #1e293b, #070b14);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.65);
-      transition: transform 0.35s ease, opacity 0.35s ease;
-    }
-
-    .big-reveal-stage {
+    .pack-card-stack {
       position: relative;
-      z-index: 10;
       width: 100%;
       height: 100%;
-      perspective: 1450px;
-      cursor: pointer;
+      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .big-reveal-inner {
-      width: 100%;
-      height: 100%;
-      position: relative;
-      transform-style: preserve-3d;
-      transition: transform 0.78s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .big-reveal-inner.is-revealed {
-      transform: rotateY(180deg);
-    }
-
-    .big-face-back,
-    .big-face-front {
+    .stack-card-slot {
       position: absolute;
       inset: 0;
-      backface-visibility: hidden;
-      -webkit-backface-visibility: hidden;
-      transform-style: preserve-3d;
-      transition: visibility 0s linear 0.38s;
-    }
-
-    .big-face-back {
-      transform: rotateY(0deg) translateZ(1px);
-      visibility: visible;
-      pointer-events: auto;
-      border-radius: 26px;
-      background:
-        radial-gradient(circle at 50% 30%, rgba(255, 255, 255, 0.12), transparent 55%),
-        linear-gradient(155deg, #1e293b 0%, #0d1322 52%, #050811 100%);
-      border: 2.5px solid var(--peek-c1, rgba(255, 255, 255, 0.25));
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 1.5rem;
-      text-align: center;
-      overflow: hidden;
-    }
-
-    .big-face-front {
-      transform: rotateY(180deg) translateZ(1px);
-      visibility: hidden;
+      width: 100%;
+      height: 100%;
+      transform-origin: 50% 85%;
       pointer-events: none;
+      transition:
+        transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.34s ease,
+        filter 0.38s ease;
+      will-change: transform, opacity;
     }
 
-    .big-reveal-inner.is-revealed .big-face-back {
-      visibility: hidden;
-      pointer-events: none;
+    .stack-card-slot.is-dragging {
+      transition: none !important;
+      cursor: grabbing !important;
     }
 
-    .big-reveal-inner.is-revealed .big-face-front {
-      visibility: visible;
+    .stack-card-slot[data-layer="0"] {
+      z-index: 30;
+      opacity: 1;
       pointer-events: auto;
+      cursor: grab;
+      touch-action: pan-y;
+      transform: translate3d(0px, 0px, 40px) rotate(0deg) scale(1);
+      filter: brightness(1);
     }
 
-    @keyframes glowPeekPulse {
-      0%, 100% {
-        box-shadow:
-          0 24px 55px rgba(0, 0, 0, 0.85),
-          0 0 var(--peek-blur, 18px) var(--peek-c1, rgba(255, 255, 255, 0.2)),
-          inset 0 0 18px var(--peek-c2, transparent);
-        transform: translateY(0px);
-      }
-      50% {
-        box-shadow:
-          0 28px 65px rgba(0, 0, 0, 0.9),
-          0 0 calc(var(--peek-blur, 18px) * 1.9) var(--peek-c1, rgba(255, 255, 255, 0.35)),
-          inset 0 0 34px var(--peek-c2, rgba(255, 255, 255, 0.12));
-        transform: translateY(-4px);
-      }
+    .stack-card-slot[data-layer="0"]:active {
+      cursor: grabbing;
     }
 
-    .peek-glow-active {
-      animation: glowPeekPulse var(--peek-dur, 2.2s) ease-in-out infinite;
+    .stack-card-slot[data-layer="1"] {
+      z-index: 20;
+      opacity: 0.96;
+      transform: translate3d(var(--peek-x1), var(--peek-y1), 20px) rotate(3deg) scale(0.96);
+      filter: brightness(0.78);
     }
 
-    @keyframes teaseChargeVibe {
-      0% { transform: scale(1) translate(0, 0); filter: brightness(1); }
-      20% { transform: scale(1.03) translate(-2px, 1px); filter: brightness(1.18); }
-      40% { transform: scale(1.055) translate(2px, -2px); filter: brightness(1.32); }
-      60% { transform: scale(1.04) translate(-2px, -1px); filter: brightness(1.22); }
-      80% { transform: scale(1.075) translate(2px, 2px); filter: brightness(1.42); }
-      100% { transform: scale(1.02) translate(0, 0); filter: brightness(1.15); }
+    .stack-card-slot[data-layer="2"] {
+      z-index: 12;
+      opacity: 0.86;
+      transform: translate3d(var(--peek-x2), var(--peek-y2), 0px) rotate(5.8deg) scale(0.92);
+      filter: brightness(0.62);
     }
 
-    .tease-charging .big-face-back {
-      animation: teaseChargeVibe 0.26s linear infinite !important;
-      box-shadow:
-        0 0 58px var(--peek-c1, #fff),
-        0 0 95px var(--peek-c2, #fff),
-        inset 0 0 42px #ffffffaa !important;
+    .stack-card-slot[data-layer="3"] {
+      z-index: 6;
+      opacity: 0.7;
+      transform: translate3d(var(--peek-x3), var(--peek-y3), -20px) rotate(8.2deg) scale(0.88);
+      filter: brightness(0.48);
+    }
+
+    .stack-card-slot[data-layer="entering"] {
+      z-index: 4;
+      opacity: 0;
+      transform: translate3d(calc(var(--peek-x3) + 18px), calc(var(--peek-y3) - 6px), -30px) rotate(10deg) scale(0.84);
+      filter: brightness(0.4);
+    }
+
+    .stack-card-slot[data-layer="exit-left"] {
+      z-index: 40;
+      opacity: 0;
+      pointer-events: none;
+      transform: translate3d(-132%, 18px, 60px) rotate(-18deg) scale(0.9);
+      transition: transform 0.36s cubic-bezier(0.32, 0, 0.67, 0), opacity 0.3s ease;
+    }
+
+    .stack-card-slot[data-layer="exit-right"] {
+      z-index: 40;
+      opacity: 0;
+      pointer-events: none;
+      transform: translate3d(132%, 18px, 60px) rotate(18deg) scale(0.9);
+      transition: transform 0.36s cubic-bezier(0.32, 0, 0.67, 0), opacity 0.3s ease;
+    }
+
+    /* Aura suave en el borde de las cartas raras (Zafiro+) que asoman detrás */
+    .stack-card-slot.has-rare-peek[data-layer="1"] {
+      filter: brightness(0.86) drop-shadow(8px 0 18px var(--slot-glow, rgba(255, 255, 255, 0.35)));
+    }
+
+    .stack-card-slot.has-rare-peek[data-layer="2"] {
+      filter: brightness(0.68) drop-shadow(8px 0 14px var(--slot-glow, rgba(255, 255, 255, 0.25)));
+    }
+
+    /* Sombra sutil sobre las cartas de atrás que se desvanece al pasar delante */
+    .stack-peek-veil {
+      position: absolute;
+      inset: 0;
+      border-radius: 24px;
+      background: linear-gradient(90deg, rgba(2, 6, 23, 0.72) 0%, rgba(2, 6, 23, 0.25) 68%, rgba(2, 6, 23, 0.08) 100%);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.36s ease;
+      z-index: 50;
+    }
+
+    .stack-card-slot[data-layer="1"] .stack-peek-veil { opacity: 0.42; }
+    .stack-card-slot[data-layer="2"] .stack-peek-veil { opacity: 0.62; }
+    .stack-card-slot[data-layer="3"] .stack-peek-veil { opacity: 0.76; }
+
+    @keyframes rareFrontSurge {
+      0% { filter: brightness(1); }
+      35% { filter: brightness(1.38) drop-shadow(0 0 28px var(--slot-glow, #fff)); }
+      100% { filter: brightness(1); }
+    }
+
+    .stack-card-slot.front-rare-surge .card-stage {
+      animation: rareFrontSurge 0.55s ease-out;
     }
 
     @keyframes revealCardEnter {
-      0% { opacity: 0; transform: translateY(28px) scale(0.92); }
+      0% { opacity: 0; transform: translateY(24px) scale(0.94); }
       100% { opacity: 1; transform: translateY(0) scale(1); }
     }
 
@@ -2207,7 +2212,7 @@
         <div id="walkout-stage-content" class="relative z-20 mx-auto flex flex-col items-center justify-center text-center space-y-5 max-w-lg"></div>
       </div>
 
-      <!-- FASE 3: APERTURA UNO A UNO EN GRANDE (DE MENOR A MAYOR RAREZA Y OVR) -->
+      <!-- FASE 3: APERTURA BOCA ARRIBA EN ABANICO (LAS SIGUIENTES ASOMAN DETRÁS) -->
       <div id="opening-phase-3" class="hidden w-full max-w-3xl mx-auto flex flex-col items-center justify-center gap-5 my-auto relative z-10 text-center">
         <div class="w-full flex flex-wrap items-center justify-between gap-2.5">
           <div class="flex items-center gap-2">
@@ -2222,28 +2227,21 @@
 
         <div id="p3-progress-dots" class="flex flex-wrap items-center justify-center gap-1.5"></div>
 
-        <div class="pack-single-stage my-1">
-          <div id="p3-stack-deck" class="pack-stack-deck"></div>
-          <div id="p3-big-card-stage" class="big-reveal-stage" onclick="onBigCardStageClick()">
-            <div id="p3-big-card-inner" class="big-reveal-inner">
-              <div id="p3-big-back" class="big-face-back"></div>
-              <div id="p3-big-front" class="big-face-front"></div>
-            </div>
-          </div>
+        <div class="pack-single-stage my-2">
+          <div id="p3-card-stack" class="pack-card-stack"></div>
         </div>
 
         <div id="p3-live-badge" class="min-h-[38px] flex items-center justify-center"></div>
 
         <div class="flex flex-col items-center gap-2">
-          <button id="p3-action-btn" onclick="handlePhase3PrimaryAction()" class="px-7 py-3 rounded-xl font-extrabold text-sm bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 shadow-lg hover:brightness-110 transition inline-flex items-center gap-2 min-w-[215px] justify-center">
-            <span>Revelar Carta</span>
+          <button id="p3-action-btn" onclick="handlePhase3PrimaryAction()" class="px-7 py-3 rounded-xl font-extrabold text-sm bg-white text-slate-950 shadow-lg hover:bg-slate-200 transition inline-flex items-center gap-2 min-w-[225px] justify-center">
+            <span>Siguiente Carta</span>
           </button>
           <p id="p3-keyboard-hint" class="text-[11px] text-slate-400">
-            Clic en la carta para revelar · <strong class="text-slate-300">Espacio / Enter</strong> para girar y avanzar · <strong class="text-slate-300">→</strong> siguiente
+            Clic o desliza la carta hacia un lado para pasar · <strong class="text-slate-300">Espacio / Enter / →</strong> siguiente
           </p>
         </div>
       </div>
-
       <!-- FASE 4: RESUMEN FINAL DEL SOBRE (ADAPTABLE A CUALQUIER TAMAÑO) -->
       <div id="opening-phase-4" class="hidden w-full max-w-[1340px] mx-auto flex flex-col items-center justify-center gap-5 my-auto relative z-10 text-center py-2">
         <div class="space-y-1.5">
@@ -4345,11 +4343,16 @@
         clearTimeout(state.packTeaseTimerId);
         state.packTeaseTimerId = null;
       }
+      if (state.packAdvanceTimerId) {
+        clearTimeout(state.packAdvanceTimerId);
+        state.packAdvanceTimerId = null;
+      }
       if (state.packRipTimerId) {
         clearTimeout(state.packRipTimerId);
         state.packRipTimerId = null;
       }
       state.packTeasing = false;
+      state.packAdvancing = false;
     }
 
     function triggerScreenFlash(color, maxOpacity = 0.52) {
@@ -4438,15 +4441,9 @@
           e.preventDefault();
           skipWalkoutToCards();
         } else if (phase === 3) {
-          if (e.key === ' ' || e.key === 'Enter') {
+          if (e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowRight') {
             e.preventDefault();
             handlePhase3PrimaryAction();
-          } else if (e.key === 'ArrowRight') {
-            const cur = state.currentPulledCards[state.currentPullIdx || 0];
-            if (cur && cur.flipped) {
-              e.preventDefault();
-              advanceSingleCard();
-            }
           } else if (e.key === 'Escape') {
             e.preventDefault();
             skipRevealToSummary();
@@ -4809,6 +4806,7 @@
       state.packPhase = 3;
       state.currentPullIdx = 0;
       state.packTeasing = false;
+      state.packAdvancing = false;
 
       p1.classList.add('hidden');
       p2.classList.add('hidden');
@@ -4818,208 +4816,265 @@
       document.getElementById('p3-pack-badge').textContent = state.currentPackMeta.pack.nombre;
       document.getElementById('packOpeningOverlay').scrollTop = 0;
 
-      renderCurrentSingleCard();
+      const pulled = state.currentPulledCards || [];
+      if (pulled.length === 0) {
+        launchPhase4Summary();
+        return;
+      }
+
+      pulled[0].flipped = true;
+
+      const stackEl = document.getElementById('p3-card-stack');
+      stackEl.innerHTML = '';
+      stackEl.classList.remove('reveal-card-enter');
+      void stackEl.offsetWidth;
+      stackEl.classList.add('reveal-card-enter');
+
+      const maxVisible = Math.min(4, pulled.length);
+      for (let layer = maxVisible - 1; layer >= 0; layer--) {
+        const slot = createStackSlotElement(pulled[layer], layer, String(layer));
+        stackEl.appendChild(slot);
+      }
+
+      syncStackFanCenterOffset(pulled.length - 1);
+      updatePhase3UI();
+      applyFrontCardEffects(pulled[0], stackEl.querySelector('[data-layer="0"]'));
     }
 
-    function renderCurrentSingleCard() {
-      const pulled = state.currentPulledCards;
-      const idx = Math.max(0, Math.min(pulled.length - 1, state.currentPullIdx || 0));
-      state.currentPullIdx = idx;
-      const item = pulled[idx];
-      if (!item) return;
+    function createStackSlotElement(item, cardIdx, layerValue) {
+      const slot = document.createElement('div');
+      slot.className = 'stack-card-slot';
+      if (item.rarity.tier >= 4) {
+        slot.classList.add('has-rare-peek');
+      }
+      slot.dataset.cardIdx = String(cardIdx);
+      slot.dataset.layer = String(layerValue);
+      slot.style.setProperty('--slot-glow', item.rarity.glowC1 || '#94a3b8');
 
-      const r = item.rarity;
+      slot.innerHTML = `
+        <div class="w-full h-full relative">
+          ${renderCardHTML(item.card, item.rarityId, { flippable: false })}
+          <div class="stack-peek-veil"></div>
+        </div>
+      `;
+
+      bindFrontCardDrag(slot);
+      return slot;
+    }
+
+    function syncStackFanCenterOffset(remainingBehind) {
+      const stackEl = document.getElementById('p3-card-stack');
+      if (!stackEl) return;
+      const visibleBehind = Math.max(0, Math.min(3, remainingBehind));
+      const stepPx = window.innerWidth < 640 ? 9 : 13;
+      stackEl.style.transform = `translateX(-${visibleBehind * stepPx}px)`;
+    }
+
+    function bindFrontCardDrag(slotEl) {
+      let pointerDown = false;
+      let dragging = false;
+      let startX = 0;
+      let startY = 0;
+      let dx = 0;
+      let pointerId = null;
+
+      slotEl.addEventListener('pointerdown', e => {
+        if (state.packAdvancing) return;
+        if (Number(slotEl.dataset.cardIdx) !== (state.currentPullIdx || 0)) return;
+        if (e.button !== undefined && e.button !== 0) return;
+        pointerDown = true;
+        dragging = false;
+        startX = e.clientX;
+        startY = e.clientY;
+        dx = 0;
+        pointerId = e.pointerId;
+      });
+
+      slotEl.addEventListener('pointermove', e => {
+        if (!pointerDown || e.pointerId !== pointerId) return;
+        const rawDx = e.clientX - startX;
+        const rawDy = e.clientY - startY;
+
+        if (!dragging && Math.abs(rawDx) > 10 && Math.abs(rawDx) > Math.abs(rawDy) * 1.1) {
+          dragging = true;
+          slotEl.classList.add('is-dragging');
+          try { slotEl.setPointerCapture(pointerId); } catch (err) {}
+        }
+
+        if (dragging) {
+          dx = rawDx;
+          const rot = dx * 0.052;
+          const op = Math.max(0.42, 1 - Math.abs(dx) / 520);
+          slotEl.style.transform = `translate3d(${dx.toFixed(1)}px, ${(rawDy * 0.14).toFixed(1)}px, 40px) rotate(${rot.toFixed(1)}deg)`;
+          slotEl.style.opacity = op.toFixed(2);
+        }
+      });
+
+      const endPointer = e => {
+        if (!pointerDown) return;
+        if (e.pointerId !== undefined && e.pointerId !== pointerId) return;
+        pointerDown = false;
+
+        if (dragging) {
+          dragging = false;
+          slotEl.classList.remove('is-dragging');
+          try { slotEl.releasePointerCapture(pointerId); } catch (err) {}
+          const w = slotEl.getBoundingClientRect().width || 260;
+
+          if (Math.abs(dx) >= w * 0.25 || Math.abs(dx) >= 75) {
+            const dir = dx > 0 ? 'right' : 'left';
+            advanceSingleCard(dir);
+          } else {
+            slotEl.style.transform = '';
+            slotEl.style.opacity = '';
+          }
+          return;
+        }
+
+        if (e.type === 'pointerup') {
+          const movedX = Math.abs(e.clientX - startX);
+          const movedY = Math.abs(e.clientY - startY);
+          if (movedX < 10 && movedY < 10) {
+            advanceSingleCard('left');
+          }
+        }
+      };
+
+      slotEl.addEventListener('pointerup', endPointer);
+      slotEl.addEventListener('pointercancel', endPointer);
+    }
+
+    function applyFrontCardEffects(item, frontSlotEl) {
+      if (!item) return;
+      const tier = item.rarity.tier;
+      const p3 = document.getElementById('opening-phase-3');
+
+      SoundFX.playRevealByTier(tier);
+
+      if (tier >= 6) {
+        triggerScreenFlash(item.rarity.glowC1, tier >= 8 ? 0.62 : 0.36);
+        const shakeClass = tier >= 8 ? 'animate-camera-shake-heavy' : 'animate-camera-shake';
+        p3.classList.remove('animate-camera-shake', 'animate-camera-shake-heavy');
+        void p3.offsetWidth;
+        p3.classList.add(shakeClass);
+        triggerHaptic(tier >= 8 ? [45, 30, 75, 30, 110] : [35, 25, 55]);
+
+        if (frontSlotEl) {
+          frontSlotEl.classList.remove('front-rare-surge');
+          void frontSlotEl.offsetWidth;
+          frontSlotEl.classList.add('front-rare-surge');
+        }
+      } else if (tier >= 4) {
+        triggerHaptic([22]);
+      }
+    }
+
+    function updatePhase3UI() {
+      const pulled = state.currentPulledCards || [];
+      const idx = Math.max(0, Math.min(pulled.length - 1, state.currentPullIdx || 0));
+      const item = pulled[idx];
       const total = pulled.length;
-      const remaining = total - idx - 1;
+      const currency = db.config.nombre_moneda || 'Monedas';
 
       document.getElementById('p3-counter-pill').textContent = `Carta ${idx + 1} / ${total}`;
 
-      // Barra de progreso de puntos
       document.getElementById('p3-progress-dots').innerHTML = pulled.map((it, i) => {
         if (i === idx) {
-          return `<span class="pack-progress-dot is-current"></span>`;
+          return `<span class="pack-progress-dot is-current" style="background:${it.rarity.glowC1}; box-shadow:0 0 12px ${it.rarity.glowC1};"></span>`;
         }
         if (it.flipped) {
-          return `<span class="pack-progress-dot" style="background:${it.rarity.glowC1}; box-shadow:0 0 8px ${it.rarity.glowC1}99;"></span>`;
+          return `<span class="pack-progress-dot" style="background:${it.rarity.glowC1};"></span>`;
         }
         return `<span class="pack-progress-dot"></span>`;
       }).join('');
 
-      // Mazo apilado detrás mostrando cartas restantes
-      const ghostCount = Math.min(3, remaining);
-      const ghostsHTML = Array.from({ length: ghostCount }, (_, g) => {
-        const layer = ghostCount - g;
-        const tx = layer * 9;
-        const ty = layer * 7;
-        const rot = layer * 2.4;
-        const op = Math.max(0.28, 0.8 - layer * 0.18);
-        return `<div class="pack-stack-ghost" style="transform:translate(${tx}px, ${ty}px) rotate(${rot}deg); opacity:${op};"></div>`;
-      }).join('');
-      document.getElementById('p3-stack-deck').innerHTML = ghostsHTML;
-
-      // Tarjeta grande face-down con Glow Peek
-      const stage = document.getElementById('p3-big-card-stage');
-      const inner = document.getElementById('p3-big-card-inner');
-      const back = document.getElementById('p3-big-back');
-      const front = document.getElementById('p3-big-front');
-
-      stage.classList.remove('tease-charging', 'reveal-card-enter');
-      void stage.offsetWidth;
-      stage.classList.add('reveal-card-enter');
-
-      inner.style.transition = 'none';
-      inner.classList.toggle('is-revealed', Boolean(item.flipped));
-      void inner.offsetWidth;
-      inner.style.transition = '';
-
-      const peekBlur = r.tier >= 8 ? 38 : (r.tier >= 6 ? 28 : (r.tier >= 4 ? 20 : 12));
-      const peekDur = r.tier >= 8 ? '1.15s' : (r.tier >= 6 ? '1.5s' : (r.tier >= 4 ? '1.9s' : '2.8s'));
-      const c1 = r.tier >= 2 ? r.glowC1 : '#94a3b8';
-      const c2 = r.tier >= 2 ? r.glowC2 : '#334155';
-
-      back.style.setProperty('--peek-c1', c1);
-      back.style.setProperty('--peek-c2', `${c2}55`);
-      back.style.setProperty('--peek-blur', `${peekBlur}px`);
-      back.style.setProperty('--peek-dur', peekDur);
-      back.classList.toggle('peek-glow-active', !item.flipped && r.tier >= 2);
-
-      back.innerHTML = `
-        <div class="w-16 h-16 rounded-full bg-white/10 border border-white/25 flex items-center justify-center mb-3 shadow-xl" style="color:${c1}; box-shadow:0 0 24px ${c1}55;">
-          ${svgIcon('ball', 'w-8 h-8')}
-        </div>
-        <p class="font-display text-lg uppercase tracking-wider text-white">Toca para revelar</p>
-        <p class="text-[11px] font-semibold text-slate-400 mt-1">${remaining > 0 ? `Quedan ${remaining} carta${remaining === 1 ? '' : 's'} detrás` : 'Última carta del sobre'}</p>
-        ${r.tier >= 7 ? `<span class="mt-4 text-[11px] font-black uppercase tracking-wider px-3 py-1 rounded-full ${r.badgeBg}">Aura ${r.name}</span>` : ''}
-      `;
-
-      front.innerHTML = renderCardHTML(item.card, item.rarityId, { flippable: false });
-
-      renderPhase3LiveBadgeAndControls(item, idx, total);
-    }
-
-    function renderPhase3LiveBadgeAndControls(item, idx, total) {
       const liveBadge = document.getElementById('p3-live-badge');
-      const actionBtn = document.getElementById('p3-action-btn');
-      const currency = db.config.nombre_moneda || 'Monedas';
-
-      if (!item.flipped) {
-        liveBadge.innerHTML = `<span class="text-xs font-bold text-slate-400 uppercase tracking-widest">Sobre en progreso · Ordenado de menos a más</span>`;
-        actionBtn.disabled = Boolean(state.packTeasing);
-        actionBtn.className = 'px-7 py-3 rounded-xl font-extrabold text-sm bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 shadow-lg hover:brightness-110 transition inline-flex items-center gap-2 min-w-[215px] justify-center disabled:opacity-60';
-        actionBtn.innerHTML = `${svgIcon('sparkle', 'w-4 h-4')}<span>${state.packTeasing ? 'Cargando energía...' : 'Revelar Carta'}</span>`;
-        return;
-      }
-
-      let badgeHTML = '';
       if (item.tagKind === 'new_player') {
-        badgeHTML = `<span class="reveal-stamp-pop inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-wider bg-gradient-to-r from-emerald-400 to-cyan-300 text-slate-950 shadow-lg">${svgIcon('sparkle', 'w-3.5 h-3.5')} ¡JUGADOR NUEVO! · ${item.rarity.name}</span>`;
+        liveBadge.innerHTML = `<span class="reveal-stamp-pop inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-wider bg-gradient-to-r from-emerald-400 to-cyan-300 text-slate-950 shadow-lg">${svgIcon('sparkle', 'w-3.5 h-3.5')} ¡JUGADOR NUEVO! · ${item.rarity.name}</span>`;
       } else if (item.tagKind === 'new_variant') {
-        badgeHTML = `<span class="reveal-stamp-pop inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-wider bg-emerald-500/25 border border-emerald-400/60 text-emerald-200">${svgIcon('check', 'w-3.5 h-3.5')} ¡NUEVA! (${item.rarity.name})</span>`;
+        liveBadge.innerHTML = `<span class="reveal-stamp-pop inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-wider bg-emerald-500/25 border border-emerald-400/60 text-emerald-200">${svgIcon('check', 'w-3.5 h-3.5')} ¡NUEVA! (${item.rarity.name})</span>`;
       } else {
-        badgeHTML = `<span class="reveal-stamp-pop inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-wider bg-amber-500/20 border border-amber-400/50 text-amber-200">${svgIcon('coin', 'w-3.5 h-3.5')} REPE ×${item.newCount} · Venta: +${item.sellValue} ${currency}</span>`;
+        liveBadge.innerHTML = `<span class="reveal-stamp-pop inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-wider bg-amber-500/20 border border-amber-400/50 text-amber-200">${svgIcon('coin', 'w-3.5 h-3.5')} REPE ×${item.newCount} · Venta: +${item.sellValue} ${currency}</span>`;
       }
-      liveBadge.innerHTML = badgeHTML;
 
+      const actionBtn = document.getElementById('p3-action-btn');
       actionBtn.disabled = false;
       if (idx < total - 1) {
-        actionBtn.className = 'px-7 py-3 rounded-xl font-extrabold text-sm bg-white text-slate-950 shadow-lg hover:bg-slate-200 transition inline-flex items-center gap-2 min-w-[215px] justify-center';
+        actionBtn.className = 'px-7 py-3 rounded-xl font-extrabold text-sm bg-white text-slate-950 shadow-lg hover:bg-slate-200 transition inline-flex items-center gap-2 min-w-[225px] justify-center';
         actionBtn.innerHTML = `<span>Siguiente Carta (${idx + 2}/${total})</span>${svgIcon('chevronRight', 'w-4 h-4')}`;
       } else {
-        actionBtn.className = 'px-7 py-3 rounded-xl font-extrabold text-sm bg-gradient-to-r from-amber-400 to-yellow-400 text-slate-950 shadow-lg hover:brightness-110 transition inline-flex items-center gap-2 min-w-[215px] justify-center';
+        actionBtn.className = 'px-7 py-3 rounded-xl font-extrabold text-sm bg-gradient-to-r from-amber-400 to-yellow-400 text-slate-950 shadow-lg hover:brightness-110 transition inline-flex items-center gap-2 min-w-[225px] justify-center';
         actionBtn.innerHTML = `${svgIcon('showcase', 'w-4 h-4')}<span>Ver Resumen del Sobre</span>`;
       }
     }
 
-    function onBigCardStageClick() {
-      const item = state.currentPulledCards[state.currentPullIdx || 0];
-      if (!item || item.flipped || state.packTeasing) return;
-      revealCurrentSingleCard();
-    }
-
     function handlePhase3PrimaryAction() {
-      const item = state.currentPulledCards[state.currentPullIdx || 0];
-      if (!item || state.packTeasing) return;
-      if (!item.flipped) {
-        revealCurrentSingleCard();
-      } else {
-        advanceSingleCard();
-      }
+      advanceSingleCard('left');
     }
 
-    function revealCurrentSingleCard() {
-      const idx = state.currentPullIdx || 0;
-      const item = state.currentPulledCards[idx];
-      if (!item || item.flipped || state.packTeasing) return;
+    function advanceSingleCard(direction = 'left') {
+      if (state.packAdvancing) return;
+      const pulled = state.currentPulledCards || [];
+      const curIdx = state.currentPullIdx || 0;
+      const stackEl = document.getElementById('p3-card-stack');
+      if (!stackEl) return;
 
-      const tier = item.rarity.tier;
-      const stage = document.getElementById('p3-big-card-stage');
-      const inner = document.getElementById('p3-big-card-inner');
-      const back = document.getElementById('p3-big-back');
-      const p3 = document.getElementById('opening-phase-3');
-
-      const executeFlip = () => {
-        state.packTeasing = false;
-        item.flipped = true;
-        stage.classList.remove('tease-charging');
-        back.classList.remove('peek-glow-active');
-        inner.classList.add('is-revealed');
-
-        SoundFX.playRevealByTier(tier);
-
-        if (tier >= 6) {
-          triggerScreenFlash(item.rarity.glowC1, tier >= 8 ? 0.62 : 0.36);
-          const shakeClass = tier >= 8 ? 'animate-camera-shake-heavy' : 'animate-camera-shake';
-          p3.classList.remove('animate-camera-shake', 'animate-camera-shake-heavy');
-          void p3.offsetWidth;
-          p3.classList.add(shakeClass);
-          triggerHaptic(tier >= 8 ? [45, 30, 75, 30, 110] : [35, 25, 55]);
-        } else if (tier >= 4) {
-          triggerHaptic([22]);
-        }
-
-        // Actualizar punto de progreso actual
-        document.getElementById('p3-progress-dots').innerHTML = state.currentPulledCards.map((it, i) => {
-          if (i === idx) {
-            return `<span class="pack-progress-dot is-current" style="background:${it.rarity.glowC1}; box-shadow:0 0 12px ${it.rarity.glowC1};"></span>`;
-          }
-          if (it.flipped) {
-            return `<span class="pack-progress-dot" style="background:${it.rarity.glowC1};"></span>`;
-          }
-          return `<span class="pack-progress-dot"></span>`;
-        }).join('');
-
-        renderPhase3LiveBadgeAndControls(item, idx, state.currentPulledCards.length);
-      };
-
-      const teaseDelay = tier >= 8 ? 680 : (tier >= 6 ? 430 : (tier >= 4 ? 180 : 0));
-      if (teaseDelay > 0) {
-        state.packTeasing = true;
-        stage.classList.add('tease-charging');
-        SoundFX.playTeasePulse(tier);
-        renderPhase3LiveBadgeAndControls(item, idx, state.currentPulledCards.length);
-        state.packTeaseTimerId = setTimeout(executeFlip, teaseDelay);
-      } else {
-        executeFlip();
+      const outgoing = stackEl.querySelector(`[data-card-idx="${curIdx}"]`);
+      if (outgoing) {
+        outgoing.classList.remove('is-dragging');
+        outgoing.style.transform = '';
+        outgoing.style.opacity = '';
+        outgoing.dataset.layer = direction === 'right' ? 'exit-right' : 'exit-left';
       }
-    }
 
-    function advanceSingleCard() {
-      const nextIdx = (state.currentPullIdx || 0) + 1;
-      if (nextIdx >= state.currentPulledCards.length) {
-        launchPhase4Summary();
+      const nextIdx = curIdx + 1;
+
+      if (nextIdx >= pulled.length) {
+        state.packAdvancing = true;
+        SoundFX.playCardWhoosh();
+        state.packAdvanceTimerId = setTimeout(() => {
+          state.packAdvancing = false;
+          if (outgoing && outgoing.parentNode) outgoing.remove();
+          launchPhase4Summary();
+        }, 280);
         return;
       }
+
+      state.packAdvancing = true;
       state.currentPullIdx = nextIdx;
+      pulled[nextIdx].flipped = true;
+
       SoundFX.playCardWhoosh();
-      renderCurrentSingleCard();
+
+      // Adelantar suavemente las cartas que estaban asomando detrás
+      for (let layer = 0; layer <= 2; layer++) {
+        const idxToPromote = nextIdx + layer;
+        const el = stackEl.querySelector(`[data-card-idx="${idxToPromote}"]`);
+        if (el) el.dataset.layer = String(layer);
+      }
+
+      // Si hay una 4.ª carta en cola, hacerla entrar suavemente al fondo del abanico
+      const incomingIdx = nextIdx + 3;
+      if (incomingIdx < pulled.length && !stackEl.querySelector(`[data-card-idx="${incomingIdx}"]`)) {
+        const entering = createStackSlotElement(pulled[incomingIdx], incomingIdx, 'entering');
+        stackEl.insertBefore(entering, stackEl.firstChild);
+        void entering.offsetWidth;
+        entering.dataset.layer = '3';
+      }
+
+      syncStackFanCenterOffset(pulled.length - nextIdx - 1);
+      updatePhase3UI();
+
+      const newFrontEl = stackEl.querySelector(`[data-card-idx="${nextIdx}"]`);
+      state.packAdvanceTimerId = setTimeout(() => {
+        if (outgoing && outgoing.parentNode) outgoing.remove();
+        state.packAdvancing = false;
+        applyFrontCardEffects(pulled[nextIdx], newFrontEl);
+      }, 170);
     }
 
     function skipRevealToSummary() {
-      if (state.packTeaseTimerId) {
-        clearTimeout(state.packTeaseTimerId);
-        state.packTeaseTimerId = null;
-      }
-      state.packTeasing = false;
+      clearPackTimers();
       state.currentPulledCards.forEach(item => { item.flipped = true; });
       launchPhase4Summary();
     }
