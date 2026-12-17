@@ -8,7 +8,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cinzel:wght@700;900&family=Montserrat:wght@500;600;700;800;900&family=Oswald:wght@600;700&family=Rajdhani:wght@600;700&family=Teko:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Audiowide&family=Barlow+Condensed:wght@600;700;800&family=Bebas+Neue&family=Chakra+Petch:wght@600;700&family=Cinzel:wght@700;900&family=Exo+2:wght@600;700;800;900&family=Montserrat:wght@500;600;700;800;900&family=Orbitron:wght@600;700;900&family=Oswald:wght@600;700&family=Playfair+Display:wght@700;900&family=Rajdhani:wght@600;700&family=Righteous&family=Russo+One&family=Saira+Condensed:wght@600;700;800&family=Teko:wght@600;700&display=swap" rel="stylesheet">
   <style>
     :root {
       --primary: #10b981;
@@ -596,6 +596,225 @@
     .animate-camera-shake {
       animation: cameraImpactShake 0.42s ease-in-out;
     }
+    /* ==========================================================================
+       EDITOR VISUAL AVANZADO EN TALLER DE CARTAS (FUENTES, FORMAS, MEZCLAS, LUZ)
+       ========================================================================== */
+    .font-oswald { font-family: 'Oswald', sans-serif; letter-spacing: 0.03em; }
+    .font-anton { font-family: 'Anton', sans-serif; letter-spacing: 0.03em; }
+    .font-barlow { font-family: 'Barlow Condensed', sans-serif; letter-spacing: 0.02em; }
+    .font-chakra { font-family: 'Chakra Petch', sans-serif; letter-spacing: 0.03em; }
+    .font-exo2 { font-family: 'Exo 2', sans-serif; letter-spacing: 0.02em; }
+    .font-orbitron { font-family: 'Orbitron', sans-serif; letter-spacing: 0.05em; }
+    .font-playfair { font-family: 'Playfair Display', serif; letter-spacing: 0.02em; }
+    .font-righteous { font-family: 'Righteous', cursive; letter-spacing: 0.02em; }
+    .font-russo { font-family: 'Russo One', sans-serif; letter-spacing: 0.03em; }
+    .font-saira { font-family: 'Saira Condensed', sans-serif; letter-spacing: 0.02em; }
+    .font-audiowide { font-family: 'Audiowide', sans-serif; letter-spacing: 0.04em; }
+
+    /* Rejilla e iluminación del escenario 3D del Taller */
+    .taller-canvas-grid {
+      background-color: #070b16;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px);
+      background-size: 26px 26px;
+      transition: background 0.35s ease;
+    }
+    .taller-light-stadium {
+      background-color: #070b16;
+      background-image:
+        radial-gradient(circle at 50% 10%, rgba(56, 189, 248, 0.22), transparent 55%),
+        radial-gradient(circle at 18% 85%, rgba(16, 185, 129, 0.14), transparent 45%),
+        linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: auto, auto, 26px 26px, 26px 26px;
+    }
+    .taller-light-golden {
+      background-color: #140f06;
+      background-image:
+        radial-gradient(circle at 50% 15%, rgba(251, 191, 36, 0.30), transparent 58%),
+        radial-gradient(circle at 80% 90%, rgba(234, 88, 12, 0.20), transparent 45%),
+        linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: auto, auto, 26px 26px, 26px 26px;
+    }
+    .taller-light-cyber {
+      background-color: #0b0518;
+      background-image:
+        radial-gradient(circle at 20% 20%, rgba(217, 70, 239, 0.26), transparent 52%),
+        radial-gradient(circle at 85% 80%, rgba(34, 211, 238, 0.24), transparent 50%),
+        linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: auto, auto, 26px 26px, 26px 26px;
+    }
+    .taller-light-white {
+      background-color: #cbd5e1;
+      background-image:
+        radial-gradient(circle at 50% 20%, rgba(255, 255, 255, 0.9), rgba(148, 163, 184, 0.35) 70%),
+        linear-gradient(rgba(15,23,42,0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(15,23,42,0.06) 1px, transparent 1px);
+      background-size: auto, 26px 26px, 26px 26px;
+    }
+    .taller-light-uv {
+      background-color: #04010c;
+      background-image:
+        radial-gradient(circle at 50% 50%, rgba(124, 58, 237, 0.28), rgba(0, 245, 212, 0.08) 48%, transparent 72%),
+        linear-gradient(rgba(167,139,250,0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(167,139,250,0.05) 1px, transparent 1px);
+      background-size: auto, 26px 26px, 26px 26px;
+    }
+
+    /* 10 Siluetas de carta (clip-path) */
+    .silhouette-rounded { border-radius: var(--card-radius, 8.5cqw); }
+    .silhouette-fut {
+      clip-path: polygon(10% 4%, 34% 4%, 50% 0%, 66% 4%, 90% 4%, 97% 11%, 97% 79%, 74% 93%, 50% 100%, 26% 93%, 3% 79%, 3% 11%);
+    }
+    .silhouette-prizm {
+      clip-path: polygon(12% 0%, 88% 0%, 100% 9%, 100% 91%, 88% 100%, 12% 100%, 0% 91%, 0% 9%);
+    }
+    .silhouette-arch {
+      clip-path: polygon(0% 16%, 8% 7%, 24% 2%, 50% 0%, 76% 2%, 92% 7%, 100% 16%, 100% 93%, 91% 100%, 9% 100%, 0% 93%);
+    }
+    .silhouette-hex {
+      clip-path: polygon(50% 0%, 98% 14%, 98% 86%, 50% 100%, 2% 86%, 2% 14%);
+    }
+    .silhouette-ticket {
+      clip-path: polygon(6% 0%, 94% 0%, 100% 5%, 100% 24%, 95% 27%, 95% 32%, 100% 35%, 100% 95%, 94% 100%, 6% 100%, 0% 95%, 0% 35%, 5% 32%, 5% 27%, 0% 24%, 0% 5%);
+    }
+    .silhouette-chevron {
+      clip-path: polygon(0% 0%, 100% 0%, 100% 84%, 50% 100%, 0% 84%);
+    }
+    .silhouette-shield_tall {
+      clip-path: polygon(50% 0%, 96% 8%, 96% 68%, 78% 88%, 50% 100%, 22% 88%, 4% 68%, 4% 8%);
+    }
+    .silhouette-diamond_cut {
+      clip-path: polygon(18% 0%, 82% 0%, 100% 18%, 100% 82%, 82% 100%, 18% 100%, 0% 82%, 0% 18%);
+    }
+    .silhouette-chamfer_cyber {
+      clip-path: polygon(0% 8%, 9% 0%, 72% 0%, 80% 5%, 92% 5%, 100% 12%, 100% 88%, 90% 100%, 28% 100%, 20% 95%, 8% 95%, 0% 88%);
+    }
+
+    /* 10 Acabados de texto */
+    .text-finish-gold {
+      background: linear-gradient(180deg, #fffbeb 0%, #fde047 38%, #ca8a04 72%, #fef08a 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.85));
+    }
+    .text-finish-chrome {
+      background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 45%, #475569 65%, #f8fafc 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.85));
+    }
+    .text-finish-holo {
+      background: linear-gradient(var(--angle), #ff9a9e, #fef08a, #6ee7b7, #7dd3fc, #e879f9, #ff9a9e);
+      background-size: 200% 200%;
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.9));
+    }
+    .text-finish-neon {
+      text-shadow: 0 0 6px currentColor, 0 0 14px currentColor, 0 2px 4px rgba(0, 0, 0, 0.9);
+    }
+    .text-finish-rose_gold {
+      background: linear-gradient(180deg, #fff1f2 0%, #fda4af 40%, #be123c 78%, #fecdd3 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 2px 3px rgba(0,0,0,0.85));
+    }
+    .text-finish-emerald_foil {
+      background: linear-gradient(180deg, #ecfdf5 0%, #6ee7b7 42%, #047857 76%, #a7f3d0 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 2px 3px rgba(0,0,0,0.85));
+    }
+    .text-finish-ice_crystal {
+      background: linear-gradient(180deg, #ffffff 0%, #bae6fd 45%, #0284c7 80%, #e0f2fe 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 6px rgba(56,189,248,0.65));
+    }
+    .text-finish-fire_grad {
+      background: linear-gradient(180deg, #fef08a 0%, #fb923c 48%, #dc2626 88%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 2px 5px rgba(220,38,38,0.7));
+    }
+    .text-finish-outline_stroke {
+      -webkit-text-stroke: 0.35cqw rgba(255,255,255,0.92);
+      text-shadow: 0 2px 6px rgba(0,0,0,0.92);
+    }
+
+    /* 10 Formas para insignia Media (OVR) */
+    .ovr-shape-shield { clip-path: polygon(0% 0%, 100% 0%, 100% 74%, 50% 100%, 0% 74%); padding-bottom: 1.8cqw !important; }
+    .ovr-shape-hex { clip-path: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%); padding-left: 2.8cqw !important; padding-right: 2.8cqw !important; }
+    .ovr-shape-circle { border-radius: 9999px !important; aspect-ratio: 1 / 1; display: flex; align-items: center; justify-content: center; padding: 1.2cqw !important; }
+    .ovr-shape-diamond { clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%); padding: 2.2cqw 3cqw !important; }
+    .ovr-shape-ribbon { clip-path: polygon(0% 0%, 100% 0%, 90% 50%, 100% 100%, 0% 100%, 10% 50%); padding-left: 2.6cqw !important; padding-right: 2.6cqw !important; }
+    .ovr-shape-octagon { clip-path: polygon(29% 0%, 71% 0%, 100% 29%, 100% 71%, 71% 100%, 29% 100%, 0% 71%, 0% 29%); padding: 1.5cqw 2.4cqw !important; }
+    .ovr-shape-pentagon { clip-path: polygon(50% 0%, 100% 38%, 82% 100%, 18% 100%, 0% 38%); padding: 2cqw 2.2cqw 1.4cqw !important; }
+    .ovr-shape-star_badge { clip-path: polygon(50% 0%, 63% 32%, 98% 35%, 71% 57%, 79% 92%, 50% 72%, 21% 92%, 29% 57%, 2% 35%, 37% 32%); padding: 2.6cqw 3cqw !important; }
+    .ovr-shape-chevron_badge { clip-path: polygon(0% 0%, 100% 0%, 100% 72%, 50% 100%, 0% 72%); padding-bottom: 2.2cqw !important; }
+
+    /* Máscaras y encuadres de foto */
+    .portrait-circle-mask { border-radius: 9999px !important; object-fit: cover; border: 0.7cqw solid rgba(255,255,255,0.45); }
+    .portrait-hex-mask { clip-path: polygon(25% 4%, 75% 4%, 98% 50%, 75% 96%, 25% 96%, 2% 50%); object-fit: cover; }
+    .portrait-arch-mask { border-radius: 9999px 9999px 0 0 !important; object-fit: cover; }
+
+    /* Capas arrastrables dentro del Taller */
+    .taller-drag-active .tcg-el,
+    .taller-drag-active .tcg-extra-layer {
+      pointer-events: auto !important;
+      cursor: grab;
+      outline: 1.5px dashed rgba(56, 189, 248, 0.85);
+      outline-offset: 2px;
+    }
+    .taller-drag-active .tcg-el:active,
+    .taller-drag-active .tcg-extra-layer:active { cursor: grabbing; }
+    .tcg-el.is-selected-el,
+    .tcg-extra-layer.is-selected-el {
+      outline: 2px solid #38bdf8 !important;
+      outline-offset: 3px;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.65);
+    }
+
+    /* Animaciones de partículas adicionales y scanlines */
+    @keyframes scanHolo {
+      0% { background-position: 0% 0%; }
+      100% { background-position: 0% 200%; }
+    }
+    @keyframes shimmerPulse {
+      0%, 100% { opacity: 0.45; }
+      50% { opacity: 0.98; }
+    }
+    @keyframes driftDiamond {
+      0% { transform: translateY(0) rotate(45deg) scale(0.5); opacity: 0; }
+      45% { opacity: 1; }
+      100% { transform: translateY(-38cqw) rotate(225deg) scale(1.15); opacity: 0; }
+    }
+    .spark-diamond {
+      position: absolute;
+      width: 1.8cqw; height: 1.8cqw;
+      transform: rotate(45deg);
+      animation: driftDiamond var(--anim-dur, 2.8s) infinite ease-in-out;
+    }
+    .spark-ring {
+      position: absolute;
+      width: 2.8cqw; height: 2.8cqw;
+      border-radius: 9999px;
+      border: 0.4cqw solid currentColor;
+      animation: floatSpark var(--anim-dur, 3.2s) infinite ease-in-out;
+    }
+    .mini-rarity-tile {
+      aspect-ratio: 5 / 7;
+      border-radius: 9px;
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+    .mini-rarity-tile:hover { transform: translateY(-3px) scale(1.05); }
+    .layer-pattern,
+    .layer-extra-bg,
+    .layer-extra-fg {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
   </style>
 </head>
 <body class="antialiased selection:bg-emerald-500 selection:text-slate-950">
@@ -970,65 +1189,573 @@
     <!-- ========================================================================
          6. TALLER DE CARTAS (LABORATORIO 3D, MODO ADRENALYN & REVERSO)
          ======================================================================== -->
-    <section id="view-taller" class="hidden space-y-6">
-      <div class="glass-panel rounded-2xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <h2 class="font-display text-2xl sm:text-3xl font-bold uppercase tracking-wide text-white">Taller de Cartas &amp; Sistema Adrenalyn</h2>
-          <p class="text-slate-400 text-sm mt-1">
-            Prueba en tiempo real cualquier jugador, rareza y sección, alterna entre <strong class="text-amber-300">Modo Adrenalyn (DEF · CON · ATA · PTS)</strong> y <strong class="text-emerald-300">Modo Clásico (FC · OVR)</strong>, o inspecciona el reverso con el código de carta.
-          </p>
+    <!-- ========================================================================
+         6. TALLER DE CARTAS (EDITOR VISUAL ÓPTICO 3D CONECTADO A GOOGLE SHEETS)
+         ======================================================================== -->
+    <section id="view-taller" class="hidden space-y-4">
+      <!-- Barra Superior del Estudio -->
+      <div class="glass-panel rounded-2xl p-4 space-y-3 border border-white/10">
+        <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+          <div>
+            <h2 class="font-display text-2xl font-bold uppercase tracking-wide text-white leading-tight">
+              Taller de Cartas · Estudio Óptico 3D Pro
+            </h2>
+            <p class="text-slate-400 text-xs mt-0.5">
+              Edita en vivo sobre tus cartas, rarezas y secciones sincronizadas con Google Sheets. Aplica el diseño al instante a todo el juego.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="setAdrenalynMode('adrenalyn')" id="btn-mode-adrenalyn" class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition border inline-flex items-center gap-1.5">
+              <span id="icon-mode-adrenalyn"></span>
+              <span>Adrenalyn (PTS)</span>
+            </button>
+            <button onclick="setAdrenalynMode('estandar')" id="btn-mode-estandar" class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition border inline-flex items-center gap-1.5">
+              <span id="icon-mode-estandar"></span>
+              <span>Clásico (FC)</span>
+            </button>
+            <button onclick="openSheetModal()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-400/35 transition">
+              Conectar Google Sheet
+            </button>
+            <button onclick="exportWorkshopJSON()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-fuchsia-500/15 hover:bg-fuchsia-500/25 text-fuchsia-200 border border-fuchsia-400/35 transition">
+              Exportar JSON
+            </button>
+          </div>
         </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <button onclick="setAdrenalynMode('adrenalyn')" id="btn-mode-adrenalyn" class="px-3.5 py-2 rounded-xl text-xs font-extrabold transition border inline-flex items-center gap-1.5">
-            <span id="icon-mode-adrenalyn"></span>
-            <span>Modo Adrenalyn (PTS)</span>
-          </button>
-          <button onclick="setAdrenalynMode('estandar')" id="btn-mode-estandar" class="px-3.5 py-2 rounded-xl text-xs font-extrabold transition border inline-flex items-center gap-1.5">
-            <span id="icon-mode-estandar"></span>
-            <span>Modo Clásico (FC)</span>
-          </button>
+
+        <!-- Selectores principales y acciones de aplicación -->
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-12 gap-2.5 pt-2.5 border-t border-white/10 text-xs">
+          <div class="xl:col-span-3">
+            <label class="text-[10px] font-bold uppercase text-slate-400 block mb-1">Jugador (Google Sheets / Demo)</label>
+            <select id="taller-player-select" onchange="onTallerTargetChange('player')" class="w-full bg-slate-900 border border-white/15 rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none focus:border-emerald-400"></select>
+          </div>
+          <div class="xl:col-span-2">
+            <label class="text-[10px] font-bold uppercase text-amber-300 block mb-1">Sección Editada</label>
+            <select id="taller-section-select" onchange="onTallerTargetChange('section')" class="w-full bg-slate-900 border border-amber-400/35 rounded-xl px-2.5 py-2 text-xs font-bold text-white focus:outline-none focus:border-amber-400"></select>
+          </div>
+          <div class="xl:col-span-2">
+            <label class="text-[10px] font-bold uppercase text-fuchsia-300 block mb-1">Rareza Editada</label>
+            <select id="taller-rarity-select" onchange="onTallerTargetChange('rarity')" class="w-full bg-slate-900 border border-fuchsia-400/35 rounded-xl px-2.5 py-2 text-xs font-bold text-white focus:outline-none focus:border-fuchsia-400"></select>
+          </div>
+          <div class="xl:col-span-2">
+            <label class="text-[10px] font-bold uppercase text-cyan-300 block mb-1">Luz de Estudio</label>
+            <select id="taller-lighting-select" onchange="setTallerLighting(this.value)" class="w-full bg-slate-900 border border-cyan-400/30 rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none focus:border-cyan-400">
+              <option value="stadium">Estadio Nocturno</option>
+              <option value="golden">Sol Dorado</option>
+              <option value="cyber">Neón Cyberpunk</option>
+              <option value="white">Estudio Blanco</option>
+              <option value="uv">Eclipse UV</option>
+            </select>
+          </div>
+          <div class="xl:col-span-3 flex items-end gap-1.5">
+            <button onclick="applyTallerSectionToGame()" class="flex-1 py-2 px-2.5 rounded-xl text-[11px] font-extrabold bg-amber-400 hover:bg-amber-300 text-slate-950 shadow transition">
+              Aplicar a Sección
+            </button>
+            <button onclick="applyTallerRarityToGame()" class="flex-1 py-2 px-2.5 rounded-xl text-[11px] font-extrabold bg-fuchsia-400 hover:bg-fuchsia-300 text-slate-950 shadow transition">
+              Aplicar a Rareza
+            </button>
+          </div>
         </div>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <div class="lg:col-span-5 glass-panel rounded-3xl p-5 space-y-4">
-          <h3 class="font-display text-lg font-bold uppercase text-white border-b border-white/10 pb-2">Parámetros de Inspección</h3>
+      <!-- Espacio de Trabajo de 3 Columnas -->
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
 
-          <div class="space-y-1.5">
-            <label class="text-xs font-bold text-slate-300 block">Jugador de la colección</label>
-            <select id="taller-player-select" onchange="renderWorkshop()" class="w-full bg-slate-900 border border-white/15 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-400"></select>
+        <!-- COLUMNA IZQUIERDA (3 cols): TIPOGRAFÍA, CAPAS, FOTO, EXTRA PNG, REVERSO -->
+        <aside class="xl:col-span-3 glass-panel rounded-2xl p-3.5 space-y-3 xl:max-h-[820px] overflow-y-auto">
+          <div class="flex items-center justify-between pb-2 border-b border-white/10">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-sky-300">
+              Editando: <strong id="taller-left-sec-name" class="text-white">Base</strong>
+            </span>
+            <button onclick="addNewTallerSection()" class="px-2 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 text-[10px] font-bold border border-emerald-400/35 transition">
+              + Nueva Sección
+            </button>
           </div>
 
-          <div class="grid grid-cols-2 gap-3">
-            <div class="space-y-1.5">
-              <label class="text-xs font-bold text-slate-300 block">Rareza (10 Niveles)</label>
-              <select id="taller-rarity-select" onchange="renderWorkshop()" class="w-full bg-slate-900 border border-white/15 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-400"></select>
-            </div>
-            <div class="space-y-1.5">
-              <label class="text-xs font-bold text-slate-300 block">Sección Visual</label>
-              <select id="taller-section-select" onchange="renderWorkshop()" class="w-full bg-slate-900 border border-white/15 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-400"></select>
-            </div>
+          <div class="grid grid-cols-2 gap-1.5 bg-slate-950/90 p-1 rounded-xl border border-white/10">
+            <button id="taller-face-btn-front" onclick="setTallerCardFace('front')" class="py-1.5 rounded-lg text-xs font-extrabold transition bg-sky-500 text-slate-950 shadow">
+              Anverso
+            </button>
+            <button id="taller-face-btn-back" onclick="setTallerCardFace('back')" class="py-1.5 rounded-lg text-xs font-extrabold transition text-slate-400 hover:text-white">
+              Reverso
+            </button>
           </div>
 
-          <div id="taller-adrenalyn-summary" class="bg-slate-900/90 rounded-2xl p-3.5 border border-white/10 space-y-2 text-xs"></div>
+          <!-- CONTROLES DE ANVERSO -->
+          <div id="taller-left-front-controls" class="space-y-3">
+            <!-- 1. Tipografía y acabados -->
+            <div class="bg-slate-900/90 rounded-xl p-3 border border-white/10 space-y-2.5">
+              <h3 class="text-[11px] font-extrabold uppercase tracking-wider text-amber-300">Tipografía (16) y Acabado (10)</h3>
+              <div class="grid grid-cols-2 gap-2 text-xs">
+                <div>
+                  <label class="text-[10px] text-slate-400 block mb-1">Fuente</label>
+                  <select id="taller-sec-font" onchange="updateTallerSec('fontFamily', this.value)" class="w-full bg-slate-950 border border-white/15 rounded-lg px-2 py-1.5 text-[11px] text-white">
+                    <option value="font-montserrat">Montserrat (Moderna)</option>
+                    <option value="font-oswald">Oswald (Deportiva)</option>
+                    <option value="font-teko">Teko (Alta Condensada)</option>
+                    <option value="font-bebas">Bebas Neue (Impacto)</option>
+                    <option value="font-rajdhani">Rajdhani (HUD Tech)</option>
+                    <option value="font-cinzel">Cinzel (Iconos Clásica)</option>
+                    <option value="font-anton">Anton (Póster Ultra)</option>
+                    <option value="font-barlow">Barlow Condensed</option>
+                    <option value="font-saira">Saira Condensed</option>
+                    <option value="font-russo">Russo One (Arcade)</option>
+                    <option value="font-chakra">Chakra Petch (Cyber)</option>
+                    <option value="font-exo2">Exo 2 (Futurista)</option>
+                    <option value="font-orbitron">Orbitron (Sci-Fi)</option>
+                    <option value="font-audiowide">Audiowide (Retro)</option>
+                    <option value="font-righteous">Righteous (Display)</option>
+                    <option value="font-playfair">Playfair Display (Lujo)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="text-[10px] text-slate-400 block mb-1">Acabado Texto</label>
+                  <select id="taller-sec-text-finish" onchange="updateTallerSec('textFinish', this.value)" class="w-full bg-slate-950 border border-white/15 rounded-lg px-2 py-1.5 text-[11px] text-white">
+                    <option value="solid">Sólido Nítido</option>
+                    <option value="gold">Oro 24k</option>
+                    <option value="chrome">Cromo Plata</option>
+                    <option value="holo">Holográfico Prisma</option>
+                    <option value="neon">Neón Luminoso</option>
+                    <option value="rose_gold">Oro Rosa</option>
+                    <option value="emerald_foil">Foil Esmeralda</option>
+                    <option value="ice_crystal">Cristal Hielo</option>
+                    <option value="fire_grad">Fuego Magma</option>
+                    <option value="outline_stroke">Contorno Blanco</option>
+                  </select>
+                </div>
+              </div>
 
-          <div class="flex flex-wrap gap-2 pt-1">
-            <button onclick="toggleWorkshopFlip()" class="flex-1 py-2.5 px-3 rounded-xl text-xs font-extrabold bg-white/10 hover:bg-white/20 text-white border border-white/15 transition inline-flex items-center justify-center gap-1.5">
+              <div class="grid grid-cols-2 gap-2 text-xs">
+                <div>
+                  <label class="text-[10px] text-slate-400 block mb-1">Forma Insignia OVR (10)</label>
+                  <select id="taller-sec-ovr-shape" onchange="updateTallerSec('ovrShape', this.value)" class="w-full bg-slate-950 border border-white/15 rounded-lg px-2 py-1.5 text-[11px] text-white">
+                    <option value="rounded">Caja Redondeada</option>
+                    <option value="shield">Escudo Táctico</option>
+                    <option value="hex">Hexágono</option>
+                    <option value="circle">Círculo Medalla</option>
+                    <option value="diamond">Diamante / Rombo</option>
+                    <option value="ribbon">Cinta Lateral</option>
+                    <option value="octagon">Octógono</option>
+                    <option value="pentagon">Pentágono</option>
+                    <option value="star_badge">Estrella</option>
+                    <option value="chevron_badge">Chevrón</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="text-[10px] text-slate-400 flex justify-between mb-1">
+                    <span>Tracking</span><span id="taller-letter-spacing-val">0.02em</span>
+                  </label>
+                  <input type="range" id="taller-letter-spacing" min="-0.04" max="0.20" step="0.01" value="0.02" oninput="updateTallerSec('letterSpacing', Number(this.value))" class="w-full mt-2" />
+                </div>
+              </div>
+            </div>
+
+            <!-- 2. Capa Extra PNG / SVG -->
+            <div class="bg-gradient-to-br from-indigo-950/75 to-slate-900/90 rounded-xl p-3 border border-indigo-400/30 space-y-2">
+              <div class="flex items-center justify-between">
+                <h3 class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-300">Capa Extra PNG / SVG</h3>
+                <label class="flex items-center gap-1.5 text-xs cursor-pointer">
+                  <input type="checkbox" id="taller-extra-visible" onchange="updateTallerExtra('visible', this.checked)" class="accent-indigo-400" />
+                  <span class="font-bold text-white">Activa</span>
+                </label>
+              </div>
+              <select id="taller-extra-preset" onchange="applyTallerExtraPreset(this.value)" class="w-full bg-slate-950 border border-white/15 rounded-lg px-2 py-1.5 text-xs text-white">
+                <option value="none">Ninguno</option>
+                <option value="champions_stars">Anillo Estrellas Champions</option>
+                <option value="europe_trophy">Trofeo Copa Europa</option>
+                <option value="royal_crown">Corona Real Campeón</option>
+                <option value="golden_wings">Alas Doradas Legendarias</option>
+                <option value="electric_bolts">Rayos Eléctricos</option>
+                <option value="cosmic_aura">Órbita Cósmica</option>
+                <option value="fire_ring">Anillo de Fuego</option>
+                <option value="hexagon_halo">Halo Hexagonal Cyber</option>
+                <option value="custom">Personalizado (URL / PC)</option>
+              </select>
+              <input type="text" id="taller-extra-url" placeholder="URL PNG/SVG transparente..." oninput="updateTallerExtraUrl(this.value)" class="w-full bg-slate-950 border border-white/15 rounded-lg px-2.5 py-1.5 text-[11px] text-white" />
+              <div class="flex gap-1.5">
+                <label class="flex-1 text-center py-1.5 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/35 border border-indigo-400/35 text-indigo-200 text-[10px] font-bold cursor-pointer">
+                  Subir PNG PC
+                  <input type="file" accept="image/*" onchange="handleTallerExtraUpload(event)" class="hidden" />
+                </label>
+                <button onclick="applyTallerExtraToAllSections()" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-[10px] font-bold text-slate-200 border border-white/10">
+                  A todas
+                </button>
+              </div>
+              <div class="grid grid-cols-2 gap-2 text-xs">
+                <div>
+                  <label class="text-[10px] text-slate-400 block mb-1">Profundidad</label>
+                  <select id="taller-extra-depth" onchange="updateTallerExtra('depth', this.value)" class="w-full bg-slate-950 border border-white/15 rounded-lg px-2 py-1 text-[11px] text-white">
+                    <option value="background">Fondo (Atrás)</option>
+                    <option value="midground">Medio</option>
+                    <option value="foreground">Primer Plano</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="text-[10px] text-slate-400 block mb-1">Mezcla (17)</label>
+                  <select id="taller-extra-blend" onchange="updateTallerExtra('blendMode', this.value)" class="w-full bg-slate-950 border border-white/15 rounded-lg px-2 py-1 text-[11px] text-white"></select>
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-x-2 gap-y-1 text-[10px]">
+                <div><label class="flex justify-between text-slate-400"><span>X</span><span id="taller-extra-x-val">50%</span></label><input type="range" id="taller-extra-x" min="0" max="100" oninput="updateTallerExtra('x', Number(this.value))" class="w-full" /></div>
+                <div><label class="flex justify-between text-slate-400"><span>Y</span><span id="taller-extra-y-val">38%</span></label><input type="range" id="taller-extra-y" min="0" max="100" oninput="updateTallerExtra('y', Number(this.value))" class="w-full" /></div>
+                <div><label class="flex justify-between text-slate-400"><span>Escala</span><span id="taller-extra-scale-val">115%</span></label><input type="range" id="taller-extra-scale" min="15" max="260" oninput="updateTallerExtra('scale', Number(this.value))" class="w-full" /></div>
+                <div><label class="flex justify-between text-slate-400"><span>Opacidad</span><span id="taller-extra-op-val">65%</span></label><input type="range" id="taller-extra-op" min="0" max="100" oninput="updateTallerExtra('opacity', Number(this.value))" class="w-full" /></div>
+                <div><label class="flex justify-between text-slate-400"><span>Rotación</span><span id="taller-extra-rot-val">0°</span></label><input type="range" id="taller-extra-rot" min="-180" max="180" oninput="updateTallerExtra('rotation', Number(this.value))" class="w-full" /></div>
+                <div><label class="flex justify-between text-slate-400"><span>3D Z</span><span id="taller-extra-z-val">6px</span></label><input type="range" id="taller-extra-z" min="-20" max="55" oninput="updateTallerExtra('z', Number(this.value))" class="w-full" /></div>
+              </div>
+            </div>
+
+            <!-- 3. Foto y encuadre del jugador -->
+            <div class="bg-slate-900/90 rounded-xl p-3 border border-white/10 space-y-2">
+              <h3 class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-300">Encuadre y Foto del Jugador</h3>
+              <select id="taller-portrait-fit" onchange="updateTallerSec('portraitFit', this.value)" class="w-full bg-slate-950 border border-white/15 rounded-lg px-2 py-1.5 text-xs text-white">
+                <option value="fade">Retrato Difuminado (fade)</option>
+                <option value="contain">PNG Transparente (contain)</option>
+                <option value="circle">Recorte Circular</option>
+                <option value="hex">Recorte Hexagonal</option>
+                <option value="arch">Arco Superior</option>
+                <option value="full_bleed">Full Bleed (Cobertura)</option>
+              </select>
+              <div class="flex gap-1.5">
+                <input type="text" id="taller-player-url" oninput="updateTallerPlayerPhoto(this.value)" placeholder="Cambiar URL foto jugador..." class="flex-1 bg-slate-950 border border-white/15 rounded-lg px-2 py-1 text-[11px] text-white" />
+                <label class="px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-300 text-[10px] font-bold border border-sky-400/35 cursor-pointer flex items-center">
+                  PC
+                  <input type="file" accept="image/*" onchange="handleTallerPlayerUpload(event)" class="hidden" />
+                </label>
+              </div>
+            </div>
+
+            <!-- 4. Capas del anverso e inspector -->
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-300">Capas del Anverso (11)</span>
+                <button onclick="resetTallerSectionLayout()" class="text-[10px] text-slate-400 hover:text-amber-300 underline">Restaurar</button>
+              </div>
+              <div id="taller-front-elements-list" class="space-y-1 max-h-40 overflow-y-auto pr-1"></div>
+            </div>
+            <div id="taller-front-element-inspector" class="bg-slate-900/90 rounded-xl p-3 border border-white/10 space-y-2 text-xs"></div>
+          </div>
+
+          <!-- CONTROLES DE REVERSO -->
+          <div id="taller-left-back-controls" class="hidden space-y-3">
+            <div class="space-y-1.5">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-300 block">Módulos del Reverso (6)</span>
+              <div id="taller-back-modules-list" class="space-y-1.5"></div>
+            </div>
+            <div class="bg-slate-900/90 rounded-xl p-3 border border-white/10 space-y-2.5">
+              <p class="text-[11px] font-bold uppercase tracking-wider text-sky-400">Colores del Reverso</p>
+              <div class="grid grid-cols-2 gap-2 text-[10px]">
+                <label class="space-y-1"><span class="text-slate-400 block">Fondo 1</span><input type="color" id="taller-back-bg1" oninput="updateTallerBack('bg1', this.value)" class="w-full h-8 rounded bg-transparent cursor-pointer" /></label>
+                <label class="space-y-1"><span class="text-slate-400 block">Fondo 2</span><input type="color" id="taller-back-bg2" oninput="updateTallerBack('bg2', this.value)" class="w-full h-8 rounded bg-transparent cursor-pointer" /></label>
+                <label class="space-y-1"><span class="text-slate-400 block">Acento / Radar</span><input type="color" id="taller-back-accent" oninput="updateTallerBack('accent', this.value)" class="w-full h-8 rounded bg-transparent cursor-pointer" /></label>
+                <label class="space-y-1"><span class="text-slate-400 block">Texto</span><input type="color" id="taller-back-text" oninput="updateTallerBack('text', this.value)" class="w-full h-8 rounded bg-transparent cursor-pointer" /></label>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        <!-- COLUMNA CENTRAL (5 cols): VISOR 3D INTERACTIVO Y TIRA DE 10 RAREZAS -->
+        <main id="taller-center-stage" class="xl:col-span-5 glass-panel rounded-2xl p-4 taller-light-stadium flex flex-col justify-between gap-3 min-h-[640px]">
+          <div class="flex flex-wrap items-center justify-between gap-1.5 bg-slate-950/85 backdrop-blur-md p-2 rounded-xl border border-white/10">
+            <button onclick="toggleWorkshopFlip()" class="px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold bg-white/10 hover:bg-white/20 text-white border border-white/15 inline-flex items-center gap-1 transition">
               <span id="icon-taller-flip"></span>
-              <span>Girar Anverso / Reverso</span>
+              <span>Girar</span>
             </button>
-            <button onclick="openWorkshopInMuseum()" class="flex-1 py-2.5 px-3 rounded-xl text-xs font-extrabold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition inline-flex items-center justify-center gap-1.5">
+            <button id="taller-btn-orbit" onclick="toggleTallerAutoOrbit()" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 transition">
+              Órbita 3D: OFF
+            </button>
+            <button id="taller-btn-shaders" onclick="toggleTallerShaders()" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-fuchsia-500/20 text-fuchsia-200 border border-fuchsia-400/40 transition">
+              Shaders: ON
+            </button>
+            <button id="taller-btn-drag" onclick="toggleTallerDragMode()" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 transition">
+              Arrastrar: OFF
+            </button>
+            <button onclick="openWorkshopInMuseum()" class="px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold bg-emerald-500 hover:bg-emerald-400 text-slate-950 inline-flex items-center gap-1 transition">
               <span id="icon-taller-museum"></span>
-              <span>Abrir en Vitrina 3D</span>
+              <span>Vitrina</span>
             </button>
           </div>
-        </div>
 
-        <div class="lg:col-span-7 glass-panel rounded-3xl p-6 flex flex-col items-center justify-center min-h-[460px]">
-          <div id="taller-card-slot" class="w-60 sm:w-68 mx-auto drop-shadow-[0_24px_40px_rgba(0,0,0,0.9)]"></div>
-          <div id="taller-pedestal" class="psa-pedestal-shadow"></div>
-          <p class="text-[11px] text-slate-400 mt-3">Mueve el cursor sobre el cromo para ver el efecto 3D y los brillos ópticos; haz clic para voltear.</p>
-        </div>
+          <div id="taller-card-3d-viewport" class="flex-1 flex flex-col items-center justify-center py-4 select-none">
+            <div id="taller-zoom-wrap" style="transform: scale(1); transition: transform 0.14s ease;">
+              <div id="taller-card-slot" class="w-72 sm:w-80 mx-auto drop-shadow-[0_24px_45px_rgba(0,0,0,0.9)]"></div>
+            </div>
+            <div id="taller-pedestal" class="psa-pedestal-shadow"></div>
+            <div id="taller-adrenalyn-summary" class="mt-3 w-full max-w-sm bg-slate-950/80 rounded-xl p-2.5 border border-white/10 text-xs"></div>
+          </div>
+
+          <div class="space-y-2 bg-slate-950/85 backdrop-blur-md p-2.5 rounded-xl border border-white/10">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+              <span id="taller-active-combo-badge" class="font-bold text-sky-300">Sección: Base · Rareza: Común</span>
+              <div class="flex items-center gap-1.5 text-slate-300">
+                <span>Zoom</span>
+                <input type="range" id="taller-viewport-zoom" min="70" max="125" value="100" oninput="setTallerZoom(this.value)" class="w-20" />
+                <span id="taller-zoom-val" class="font-mono w-9 text-right">100%</span>
+              </div>
+            </div>
+            <div id="taller-rarities-strip" class="grid grid-cols-5 sm:grid-cols-10 gap-1.5"></div>
+          </div>
+        </main>
+
+        <!-- COLUMNA DERECHA (4 cols): FORMAS/MARCOS + BRILLOS/MEZCLAS/FOIL/PARTÍCULAS -->
+        <aside class="xl:col-span-4 glass-panel rounded-2xl p-3.5 space-y-3 xl:max-h-[820px] overflow-y-auto">
+          <div class="grid grid-cols-2 gap-1.5 bg-slate-950/90 p-1 rounded-xl border border-white/10">
+            <button id="taller-right-tab-section" onclick="setTallerRightTab('section')" class="py-2 rounded-lg text-xs font-extrabold transition bg-amber-400 text-slate-950 shadow">
+              Formas y Marcos (18)
+            </button>
+            <button id="taller-right-tab-rarity" onclick="setTallerRightTab('rarity')" class="py-2 rounded-lg text-xs font-extrabold transition text-slate-400 hover:text-white">
+              Brillos y Mezclas (17)
+            </button>
+          </div>
+
+          <!-- PESTAÑA DERECHA 1: SILUETAS, MARCOS Y FONDOS DE SECCIÓN -->
+          <div id="taller-right-panel-section" class="space-y-3">
+            <div class="bg-slate-900/90 rounded-xl p-3 border border-white/10 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <h3 class="text-[11px] font-extrabold uppercase tracking-wider text-amber-300">1. Silueta (10) y Marco (18)</h3>
+                <span id="taller-sec-label-right" class="text-[11px] font-bold text-slate-400">Base</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2 text-xs">
+                <div>
+                  <label class="text-[10px] text-slate-400 block mb-1">Silueta de Carta</label>
+                  <select id="taller-sec-silhouette" onchange="updateTallerSec('silhouette', this.value)" class="w-full bg-slate-950 border border-white/15 rounded-lg px-2 py-1.5 text-[11px] text-white">
+                    <option value="rounded">Clásica Redondeada</option>
+                    <option value="fut">Escudo FUT</option>
+                    <option value="prizm">Octógono Prizm</option>
+                    <option value="arch">Arco Catedral</option>
+                    <option value="hex">Hexágono Táctico</option>
+                    <option value="ticket">Ticket / Slab</option>
+                    <option value="chevron">Chevrón Estandarte</option>
+                    <option value="shield_tall">Escudo Heráldico</option>
+                    <option value="diamond_cut">Corte Diamante</option>
+                    <option value="chamfer_cyber">Chaflán Cyber HUD</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="text-[10px] text-slate-400 block mb-1">Estilo de Marco SVG</label>
+                  <select id="taller-sec-frame-style" onchange="updateTallerSec('frameStyle', this.value)" class="w-full bg-slate-950 border border-white/15 rounded-lg px-2 py-1.5 text-[11px] text-white">
+                    <option value="standard">1. Estándar Biselado</option>
+                    <option value="fut_hero">2. FUT Hero / TOTY</option>
+                    <option value="topps_chrome">3. Topps Chrome</option>
+                    <option value="panini_prizm">4. Panini Prizm</option>
+                    <option value="neon">5. Neón Cyber-HUD</option>
+                    <option value="gold">6. Dorado Estelar</option>
+                    <option value="stars">7. Noches Champions</option>
+                    <option value="marble">8. Mármol Imperial</option>
+                    <option value="carbon_racing">9. Carbono Racing</option>
+                    <option value="crystal_shatter">10. Cristal Fracturado</option>
+                    <option value="magma_fire">11. Fuego / Magma</option>
+                    <option value="laurel_crown">12. Corona Laurel</option>
+                    <option value="holo_prism_frame">13. Prisma Dual</option>
+                    <option value="fullart">14. Full Art Limpio</option>
+                    <option value="esports_hud">15. Esports HUD Pro</option>
+                    <option value="retro_panini_90">16. Retro Panini 90s</option>
+                    <option value="gothic_cathedral">17. Catedral Gótica</option>
+                    <option value="cyber_circuit_frame">18. Circuito Cyber</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2 text-[10px]">
+                <label class="space-y-1"><span class="text-slate-400 block">Marco 1</span><input type="color" id="taller-sec-frame-c1" oninput="updateTallerSec('frameC1', this.value)" class="w-full h-7 rounded bg-transparent cursor-pointer" /></label>
+                <label class="space-y-1"><span class="text-slate-400 block">Marco 2</span><input type="color" id="taller-sec-frame-c2" oninput="updateTallerSec('frameC2', this.value)" class="w-full h-7 rounded bg-transparent cursor-pointer" /></label>
+                <label class="space-y-1"><span class="text-slate-400 block">Bisel</span><input type="color" id="taller-sec-bevel-c" oninput="updateTallerSec('bevelC', this.value)" class="w-full h-7 rounded bg-transparent cursor-pointer" /></label>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2 text-[10px]">
+                <div><label class="flex justify-between text-slate-400"><span>Grosor</span><span id="taller-sec-border-w-val">3cqw</span></label><input type="range" id="taller-sec-border-w" min="0" max="7" step="0.2" oninput="updateTallerSec('borderWidthCqw', Number(this.value))" class="w-full mt-1" /></div>
+                <div><label class="flex justify-between text-slate-400"><span>Radio</span><span id="taller-sec-radius-val">8.5</span></label><input type="range" id="taller-sec-radius" min="0" max="15" step="0.5" oninput="updateTallerSec('borderRadiusCqw', Number(this.value))" class="w-full mt-1" /></div>
+                <div><label class="flex justify-between text-slate-400"><span>Glow</span><span id="taller-sec-glow-val">14px</span></label><input type="range" id="taller-sec-glow" min="0" max="48" oninput="updateTallerSec('frameGlow', Number(this.value))" class="w-full mt-1" /></div>
+              </div>
+            </div>
+
+            <div class="bg-slate-900/90 rounded-xl p-3 border border-white/10 space-y-2.5">
+              <h3 class="text-[11px] font-extrabold uppercase tracking-wider text-cyan-300">2. Degradado y Patrón de Fondo</h3>
+              <div class="grid grid-cols-2 gap-2 text-xs">
+                <div>
+                  <label class="text-[10px] text-slate-400 block mb-1">Tipo Degradado</label>
+                  <select id="taller-sec-grad-type" onchange="updateTallerSec('gradType', this.value)" class="w-full bg-slate-950 border border-white/15 rounded-lg px-2 py-1.5 text-[11px] text-white">
+                    <option value="linear">Lineal</option>
+                    <option value="radial">Radial</option>
+                    <option value="conic">Cónico</option>
+                    <option value="double_diag">Doble Diagonal</option>
+                    <option value="mesh">Malla Tricolor</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="text-[10px] text-slate-400 flex justify-between mb-1"><span>Ángulo</span><span id="taller-sec-grad-angle-val">150°</span></label>
+                  <input type="range" id="taller-sec-grad-angle" min="0" max="360" oninput="updateTallerSec('gradAngle', Number(this.value))" class="w-full mt-1.5" />
+                </div>
+              </div>
+              <div class="grid grid-cols-3 gap-2 text-[10px]">
+                <label class="space-y-1"><span class="text-slate-400 block">Color 1</span><input type="color" id="taller-sec-grad-c1" oninput="updateTallerSec('gradC1', this.value)" class="w-full h-7 rounded bg-transparent cursor-pointer" /></label>
+                <label class="space-y-1"><span class="text-slate-400 block">Color 2</span><input type="color" id="taller-sec-grad-c2" oninput="updateTallerSec('gradC2', this.value)" class="w-full h-7 rounded bg-transparent cursor-pointer" /></label>
+                <label class="space-y-1"><span class="text-slate-400 block">Color 3</span><input type="color" id="taller-sec-grad-c3" oninput="updateTallerSec('gradC3', this.value)" class="w-full h-7 rounded bg-transparent cursor-pointer" /></label>
+              </div>
+              <div class="grid grid-cols-3 gap-2 text-xs">
+                <div>
+                  <label class="text-[10px] text-slate-400 block mb-1">Patrón (14)</label>
+                  <select id="taller-sec-pattern" onchange="updateTallerSec('pattern', this.value)" class="w-full bg-slate-950 border border-white/15 rounded-lg px-2 py-1.5 text-[11px] text-white">
+                    <option value="none">Ninguno</option>
+                    <option value="carbon">Carbono</option>
+                    <option value="hex">Hexagonal</option>
+                    <option value="stripes">Rayas</option>
+                    <option value="stars">Estrellas</option>
+                    <option value="marble">Mármol</option>
+                    <option value="pitch">Césped</option>
+                    <option value="circuit">Circuito</option>
+                    <option value="sunburst">Rayos Sol</option>
+                    <option value="guilloche">Guilloché</option>
+                    <option value="checker">Ajedrez</option>
+                    <option value="radar_rings">Ondas Radar</option>
+                    <option value="diag_grid">Malla Diag.</option>
+                    <option value="noise_dots">Puntos Finos</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="text-[10px] text-slate-400 block mb-1">Mezcla</label>
+                  <select id="taller-sec-pattern-blend" onchange="updateTallerSec('patternBlend', this.value)" class="w-full bg-slate-950 border border-white/15 rounded-lg px-1.5 py-1.5 text-[11px] text-white"></select>
+                </div>
+                <div>
+                  <label class="text-[10px] text-slate-400 flex justify-between mb-1"><span>Opac.</span><span id="taller-sec-pattern-op-val">35%</span></label>
+                  <input type="range" id="taller-sec-pattern-op" min="0" max="100" oninput="updateTallerSec('patternOpacity', Number(this.value))" class="w-full mt-1.5" />
+                </div>
+              </div>
+            </div>
+
+            <div class="flex gap-2">
+              <button onclick="applyTallerSectionToGame()" class="flex-1 py-2.5 rounded-xl text-xs font-extrabold bg-amber-400 hover:bg-amber-300 text-slate-950 shadow transition">
+                Guardar y Aplicar Sección al Juego
+              </button>
+              <button onclick="resetCustomThemeToMaster()" class="px-3 py-2.5 rounded-xl text-xs font-bold bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 transition">
+                Base
+              </button>
+            </div>
+          </div>
+
+          <!-- PESTAÑA DERECHA 2: BRILLOS, MEZCLAS, DOBLE FOIL Y PARTÍCULAS DE RAREZA -->
+          <div id="taller-right-panel-rarity" class="hidden space-y-3">
+            <!-- A. Shader y mezcla principal -->
+            <div class="bg-slate-900/90 rounded-xl p-3 border border-fuchsia-400/30 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <h3 class="text-[11px] font-extrabold uppercase tracking-wider text-fuchsia-300">A. Brillo Principal (17)</h3>
+                <span id="taller-rar-label-right" class="text-[11px] font-bold text-white">Común</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2 text-xs">
+                <div>
+                  <label class="text-[10px] text-slate-400 block mb-1">Tipo de Brillo</label>
+                  <select id="taller-rar-shader-type" onchange="updateTallerRar('shaderType', this.value)" class="w-full bg-slate-950 border border-white/15 rounded-lg px-2 py-1.5 text-[11px] text-white">
+                    <option value="matte">Mate Satinado</option>
+                    <option value="metallic">Metálico Cepillado</option>
+                    <option value="gold">Pan de Oro 24k</option>
+                    <option value="crystal">Cristal Facetado</option>
+                    <option value="emerald">Refracción Líquida</option>
+                    <option value="crimson">Pulso Carmesí</option>
+                    <option value="diamond">Prisma Diamante</option>
+                    <option value="obsidian">Plasma Volcánico</option>
+                    <option value="opal">Nácar Iridiscente</option>
+                    <option value="ether">Supernova Cósmica</option>
+                    <option value="aurora">Aurora Boreal</option>
+                    <option value="cyber_prism">Prisma Cyber Dual</option>
+                    <option value="liquid_silver">Plata Líquida</option>
+                    <option value="solar_flare">Llamarada Solar</option>
+                    <option value="holo_spectrum">Espectro Arcoíris</option>
+                    <option value="velvet_foil">Terciopelo Foil</option>
+                    <option value="plasma">Pulso Plasma UV</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="text-[10px] text-slate-400 block mb-1">Mezcla Capa Brillo (17)</label>
+                  <select id="taller-rar-blend" onchange="updateTallerRar('blendMode', this.value)" class="w-full bg-slate-950 border border-white/15 rounded-lg px-2 py-1.5 text-[11px] text-white"></select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2 text-[10px]">
+                <label class="space-y-1"><span class="text-slate-400 block">Color Brillo 1</span><input type="color" id="taller-rar-glow-c1" oninput="updateTallerRar('glowC1', this.value)" class="w-full h-7 rounded bg-transparent cursor-pointer" /></label>
+                <label class="space-y-1"><span class="text-slate-400 block">Color Brillo 2</span><input type="color" id="taller-rar-glow-c2" oninput="updateTallerRar('glowC2', this.value)" class="w-full h-7 rounded bg-transparent cursor-pointer" /></label>
+              </div>
+
+              <div class="grid grid-cols-2 gap-x-2.5 gap-y-1.5 text-[10px]">
+                <div><label class="flex justify-between text-slate-400"><span>Intensidad</span><span id="taller-rar-intensity-val">50%</span></label><input type="range" id="taller-rar-intensity" min="0" max="100" oninput="updateTallerRar('intensity', Number(this.value))" class="w-full" /></div>
+                <div><label class="flex justify-between text-slate-400"><span>Arcoíris</span><span id="taller-rar-irid-val">0%</span></label><input type="range" id="taller-rar-irid" min="0" max="100" oninput="updateTallerRar('iridescence', Number(this.value))" class="w-full" /></div>
+                <div><label class="flex justify-between text-slate-400"><span>Saturación</span><span id="taller-rar-sat-val">100%</span></label><input type="range" id="taller-rar-sat" min="0" max="240" oninput="updateTallerRar('saturation', Number(this.value))" class="w-full" /></div>
+                <div><label class="flex justify-between text-slate-400"><span>Contraste</span><span id="taller-rar-con-val">100%</span></label><input type="range" id="taller-rar-con" min="50" max="220" oninput="updateTallerRar('contrast', Number(this.value))" class="w-full" /></div>
+                <div><label class="flex justify-between text-slate-400"><span>Velocidad</span><span id="taller-rar-speed-val">4.0s</span></label><input type="range" id="taller-rar-speed" min="0.8" max="12" step="0.2" oninput="updateTallerRar('speed', Number(this.value))" class="w-full" /></div>
+                <div><label class="flex justify-between text-slate-400"><span>Parallax 3D</span><span id="taller-rar-parallax-val">1.0x</span></label><input type="range" id="taller-rar-parallax" min="0" max="2.5" step="0.1" oninput="updateTallerRar('parallax', Number(this.value))" class="w-full" /></div>
+              </div>
+            </div>
+
+            <!-- B. Doble Micro-Textura Foil Grabada -->
+            <div class="bg-slate-900/90 rounded-xl p-3 border border-cyan-400/30 space-y-2.5">
+              <h3 class="text-[11px] font-extrabold uppercase tracking-wider text-cyan-300">B. Doble Micro-Textura Foil (15)</h3>
+              <div class="grid grid-cols-2 gap-2 text-xs">
+                <div>
+                  <label class="text-[10px] text-slate-400 block mb-1">Foil Capa 1</label>
+                  <select id="taller-rar-foil-pattern" onchange="updateTallerRar('foilPattern', this.value)" class="w-full bg-slate-950 border border-white/15 rounded-lg px-2 py-1.5 text-[11px] text-white"></select>
+                </div>
+                <div>
+                  <label class="text-[10px] text-slate-400 block mb-1">Mezcla Foil 1</label>
+                  <select id="taller-rar-foil-blend" onchange="updateTallerRar('foilBlendMode', this.value)" class="w-full bg-slate-950 border border-white/15 rounded-lg px-2 py-1.5 text-[11px] text-white"></select>
+                </div>
+              </div>
+              <div>
+                <label class="text-[10px] text-slate-400 flex justify-between"><span>Fuerza Foil 1</span><span id="taller-rar-foil-op-val">20%</span></label>
+                <input type="range" id="taller-rar-foil-op" min="0" max="100" oninput="updateTallerRar('foilOpacity', Number(this.value))" class="w-full" />
+              </div>
+
+              <div class="grid grid-cols-2 gap-2 text-xs pt-1 border-t border-white/10">
+                <div>
+                  <label class="text-[10px] text-slate-400 block mb-1">Foil Capa 2</label>
+                  <select id="taller-rar-foil-pattern2" onchange="updateTallerRar('foilPattern2', this.value)" class="w-full bg-slate-950 border border-white/15 rounded-lg px-2 py-1.5 text-[11px] text-white"></select>
+                </div>
+                <div>
+                  <label class="text-[10px] text-slate-400 block mb-1">Mezcla Foil 2</label>
+                  <select id="taller-rar-foil-blend2" onchange="updateTallerRar('foilBlendMode2', this.value)" class="w-full bg-slate-950 border border-white/15 rounded-lg px-2 py-1.5 text-[11px] text-white"></select>
+                </div>
+              </div>
+              <div>
+                <label class="text-[10px] text-slate-400 flex justify-between"><span>Fuerza Foil 2</span><span id="taller-rar-foil-op2-val">0%</span></label>
+                <input type="range" id="taller-rar-foil-op2" min="0" max="100" oninput="updateTallerRar('foilOpacity2', Number(this.value))" class="w-full" />
+              </div>
+            </div>
+
+            <!-- C. Destello de bisel, halo exterior y partículas -->
+            <div class="bg-slate-900/90 rounded-xl p-3 border border-amber-400/30 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <h3 class="text-[11px] font-extrabold uppercase tracking-wider text-amber-300">C. Bisel, Halo y Partículas (5)</h3>
+                <label class="flex items-center gap-1.5 text-xs cursor-pointer">
+                  <input type="checkbox" id="taller-rar-particles-on" onchange="updateTallerRar('particlesEnabled', this.checked)" class="accent-amber-400" />
+                  <span class="font-bold text-slate-200">Activas</span>
+                </label>
+              </div>
+              <div class="grid grid-cols-2 gap-2 text-xs">
+                <div>
+                  <label class="text-[10px] text-slate-400 block mb-1">Forma Partícula</label>
+                  <select id="taller-rar-part-shape" onchange="updateTallerRar('particleShape', this.value)" class="w-full bg-slate-950 border border-white/15 rounded-lg px-2 py-1.5 text-[11px] text-white">
+                    <option value="mixed">Estrellas + Chispas</option>
+                    <option value="stars">Solo Estrellas ✦</option>
+                    <option value="dots">Orbes / Chispas</option>
+                    <option value="diamonds">Diamantes</option>
+                    <option value="rings">Aros Cósmicos</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="text-[10px] text-slate-400 block mb-1">Mezcla Bisel Glint</label>
+                  <select id="taller-rar-rim-blend" onchange="updateTallerRar('rimBlendMode', this.value)" class="w-full bg-slate-950 border border-white/15 rounded-lg px-2 py-1.5 text-[11px] text-white"></select>
+                </div>
+              </div>
+              <div class="grid grid-cols-3 gap-2 text-[10px]">
+                <label class="space-y-1"><span class="text-slate-400 block">Color</span><input type="color" id="taller-rar-part-color" oninput="updateTallerRar('particleColor', this.value)" class="w-full h-7 rounded bg-transparent cursor-pointer" /></label>
+                <div><label class="flex justify-between text-slate-400"><span>Cant.</span><span id="taller-rar-part-count-val">10</span></label><input type="range" id="taller-rar-part-count" min="2" max="28" oninput="updateTallerRar('particleCount', Number(this.value))" class="w-full mt-1.5" /></div>
+                <div><label class="flex justify-between text-slate-400"><span>Bisel</span><span id="taller-rar-rim-val">60%</span></label><input type="range" id="taller-rar-rim" min="0" max="100" oninput="updateTallerRar('rimGlint', Number(this.value))" class="w-full mt-1.5" /></div>
+              </div>
+            </div>
+
+            <button onclick="applyTallerRarityToGame()" class="w-full py-2.5 rounded-xl text-xs font-extrabold bg-fuchsia-400 hover:bg-fuchsia-300 text-slate-950 shadow transition">
+              Guardar y Aplicar Rareza al Juego
+            </button>
+          </div>
+        </aside>
       </div>
     </section>
 
@@ -2071,8 +2798,62 @@
     }
 
     /* ==========================================================================
-       6. MASTER CARD RENDERER (ANVERSO CON DEF/CON/ATA/PTS + REVERSO 3D)
+       6. MASTER CARD RENDERER PRO (10 SILUETAS, 18 MARCOS, 17 BRILLOS Y REVERSO)
        ========================================================================== */
+    const BLEND_MODE_OPTIONS = [
+      ['normal', 'Normal'],
+      ['screen', 'Screen (Luminoso)'],
+      ['color-dodge', 'Color-Dodge (Iridiscente)'],
+      ['overlay', 'Overlay (Rico)'],
+      ['soft-light', 'Soft-Light (Suave)'],
+      ['hard-light', 'Hard-Light (Intenso)'],
+      ['plus-lighter', 'Plus-Lighter (Aditivo)'],
+      ['lighten', 'Lighten (Aclarar)'],
+      ['multiply', 'Multiply (Multiplicar)'],
+      ['darken', 'Darken (Oscurecer)'],
+      ['color-burn', 'Color-Burn (Quemado)'],
+      ['difference', 'Difference (Negativo)'],
+      ['exclusion', 'Exclusion (Pastel Inv.)'],
+      ['hue', 'Hue (Matiz)'],
+      ['saturation', 'Saturation (Saturación)'],
+      ['color', 'Color'],
+      ['luminosity', 'Luminosity (Luminosidad)']
+    ];
+
+    const FOIL_PATTERN_OPTIONS = [
+      ['none', 'Ninguno'],
+      ['topps_refractor', 'Topps Chrome Refractor'],
+      ['cracked_ice', 'Hielo Roto (Cracked Ice)'],
+      ['cosmos_dust', 'Polvo Estelar (Cosmos)'],
+      ['holo_waves', 'Ondas Holo Verticales'],
+      ['hex_tech', 'Malla Hexagonal Tech'],
+      ['toty_sunburst', 'Rayos Solares TOTY'],
+      ['damascus', 'Acero Damasco'],
+      ['royal_filigree', 'Filigrana Real'],
+      ['diamond_matrix', 'Matriz Prisma Diamante'],
+      ['star_burst', 'Estallido Estelar'],
+      ['wave_interference', 'Interferencia de Onda'],
+      ['carbon_holo', 'Fibra Carbono Holo'],
+      ['micro_dots', 'Micro Puntos Prizm'],
+      ['rainbow_scanlines', 'Líneas Scanlines Holo']
+    ];
+
+    function makeExtraSvgUri(svg) {
+      return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg.trim());
+    }
+
+    const EXTRA_PRESET_GRAPHICS = {
+      none: '',
+      champions_stars: makeExtraSvgUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240"><defs><radialGradient id="cg" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#93c5fd" stop-opacity="0.5"/><stop offset="70%" stop-color="#3b82f6" stop-opacity="0.14"/><stop offset="100%" stop-color="#1d4ed8" stop-opacity="0"/></radialGradient></defs><circle cx="120" cy="120" r="106" fill="url(#cg)" stroke="rgba(255,255,255,0.55)" stroke-width="2" stroke-dasharray="6 6"/><circle cx="120" cy="120" r="82" fill="none" stroke="rgba(147,197,253,0.55)" stroke-width="1.5"/><g fill="#fff" opacity="0.95"><polygon points="120,22 125,35 139,35 128,43 132,56 120,48 108,56 112,43 101,35 115,35"/><polygon points="184,48 188,58 199,58 190,64 193,75 184,68 175,75 178,64 169,58 180,58"/><polygon points="206,114 210,124 221,124 212,130 215,141 206,134 197,141 200,130 191,124 202,124"/><polygon points="120,196 125,209 139,209 128,217 132,230 120,222 108,230 112,217 101,209 115,209"/><polygon points="34,114 38,124 49,124 40,130 43,141 34,134 25,141 28,130 19,124 30,124"/><polygon points="56,48 60,58 71,58 62,64 65,75 56,68 47,75 50,64 41,58 52,58"/></g></svg>`),
+      europe_trophy: makeExtraSvgUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 240"><defs><linearGradient id="cup" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff"/><stop offset="45%" stop-color="#cbd5e1"/><stop offset="100%" stop-color="#64748b"/></linearGradient></defs><path d="M55 58 C24 58 20 105 56 116" fill="none" stroke="url(#cup)" stroke-width="11" stroke-linecap="round"/><path d="M165 58 C196 58 200 105 164 116" fill="none" stroke="url(#cup)" stroke-width="11" stroke-linecap="round"/><path d="M58 34 L162 34 L148 134 C144 156 124 166 110 166 C96 166 76 156 72 134 Z" fill="url(#cup)"/><rect x="97" y="164" width="26" height="32" fill="url(#cup)"/><path d="M68 196 L152 196 L162 218 L58 218 Z" fill="#1e293b" stroke="#cbd5e1" stroke-width="3"/></svg>`),
+      royal_crown: makeExtraSvgUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160"><defs><linearGradient id="crg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="55%" stop-color="#eab308"/><stop offset="100%" stop-color="#854d0e"/></linearGradient></defs><polygon points="30,125 46,45 92,88 120,25 148,88 194,45 210,125" fill="url(#crg)" stroke="#fff" stroke-width="3"/><rect x="30" y="125" width="180" height="18" rx="6" fill="#ca8a04" stroke="#fef08a" stroke-width="2"/><circle cx="120" cy="22" r="7" fill="#fff"/></svg>`),
+      golden_wings: makeExtraSvgUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 200"><path d="M130 130 C95 85 45 55 12 45 C30 78 55 95 88 106 C52 104 32 108 18 118 C48 132 82 135 125 145 Z" fill="rgba(250,204,21,0.55)" stroke="#fef08a" stroke-width="2"/><path d="M150 130 C185 85 235 55 268 45 C250 78 225 95 192 106 C228 104 248 108 262 118 C232 132 198 135 155 145 Z" fill="rgba(250,204,21,0.55)" stroke="#fef08a" stroke-width="2"/></svg>`),
+      electric_bolts: makeExtraSvgUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 240"><polygon points="125,14 58,128 106,128 88,226 168,104 118,104" fill="#38bdf8" fill-opacity="0.48" stroke="#e0f2fe" stroke-width="4"/></svg>`),
+      cosmic_aura: makeExtraSvgUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240"><circle cx="120" cy="120" r="102" fill="none" stroke="#00f5d4" stroke-width="3" stroke-dasharray="14 8"/><circle cx="120" cy="120" r="78" fill="none" stroke="#f472b6" stroke-width="2.5" stroke-dasharray="8 10"/><circle cx="120" cy="120" r="54" fill="none" stroke="#fef08a" stroke-width="2"/></svg>`),
+      fire_ring: makeExtraSvgUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240"><defs><radialGradient id="fr" cx="50%" cy="50%" r="50%"><stop offset="55%" stop-color="transparent"/><stop offset="78%" stop-color="#f97316" stop-opacity="0.85"/><stop offset="92%" stop-color="#dc2626" stop-opacity="0.45"/><stop offset="100%" stop-color="transparent"/></radialGradient></defs><circle cx="120" cy="120" r="112" fill="url(#fr)"/><circle cx="120" cy="120" r="88" fill="none" stroke="#fde047" stroke-width="2" stroke-dasharray="10 6"/></svg>`),
+      hexagon_halo: makeExtraSvgUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240"><polygon points="120,14 212,67 212,173 120,226 28,173 28,67" fill="none" stroke="#22d3ee" stroke-width="4" opacity="0.75"/><polygon points="120,38 190,79 190,161 120,202 50,161 50,79" fill="none" stroke="#a855f7" stroke-width="2" stroke-dasharray="8 6" opacity="0.8"/></svg>`)
+    };
+
     function getTeamCrest(teamName) {
       const found = db.equipos.find(e => e.equipo.toLowerCase() === (teamName || '').toLowerCase());
       return found && found.escudo_url ? found.escudo_url : FALLBACK_CREST_IMG;
@@ -2083,9 +2864,74 @@
       return found && found.bandera_url ? found.bandera_url : FALLBACK_FLAG_IMG;
     }
 
-    function buildFoilPatternCSS(rar) {
-      const op = (rar.foilOpacity ?? 0) / 100;
-      if (!rar.foilPattern || rar.foilPattern === 'none' || op <= 0) return '';
+    function buildSectionBgCSS(sec) {
+      const ang = sec.gradAngle ?? 160;
+      const c1 = sec.gradC1 || '#1e293b';
+      const c2 = sec.gradC2 || '#0f172a';
+      const c3 = sec.gradC3 || '#060a14';
+      switch (sec.gradType) {
+        case 'radial': return `radial-gradient(circle at 50% 35%, ${c1} 0%, ${c2} 55%, ${c3} 100%)`;
+        case 'conic': return `conic-gradient(from ${ang}deg at 50% 45%, ${c1}, ${c2}, ${c3}, ${c1})`;
+        case 'double_diag': return `linear-gradient(${ang}deg, ${c1} 0%, transparent 60%), linear-gradient(${(ang + 90) % 360}deg, ${c2} 0%, ${c3} 100%)`;
+        case 'mesh': return `radial-gradient(circle at 20% 20%, ${c1} 0%, transparent 55%), radial-gradient(circle at 80% 30%, ${c2} 0%, transparent 55%), radial-gradient(circle at 50% 85%, ${c3} 0%, #050811 100%)`;
+        default: return `linear-gradient(${ang}deg, ${c1} 0%, ${c2} 55%, ${c3} 100%)`;
+      }
+    }
+
+    function buildPatternCSS(sec) {
+      const op = (sec.patternOpacity || 0) / 100;
+      if (!sec.pattern || sec.pattern === 'none' || op <= 0) return '';
+      const blend = sec.patternBlend || 'overlay';
+      const patterns = {
+        carbon: `background-image: repeating-linear-gradient(45deg, rgba(255,255,255,0.16) 0 0.7cqw, transparent 0.7cqw 2cqw), repeating-linear-gradient(-45deg, rgba(0,0,0,0.34) 0 0.7cqw, transparent 0.7cqw 2cqw);`,
+        hex: `background-image: radial-gradient(circle, rgba(255,255,255,0.28) 0.5cqw, transparent 0.7cqw); background-size: 5cqw 5cqw;`,
+        stripes: `background-image: repeating-linear-gradient(-35deg, rgba(255,255,255,0.2) 0 1cqw, transparent 1cqw 4.5cqw);`,
+        stars: `background-image: radial-gradient(rgba(255,255,255,0.85) 0.35cqw, transparent 0.5cqw), radial-gradient(rgba(255,255,255,0.45) 0.3cqw, transparent 0.45cqw); background-size: 7cqw 7cqw, 11cqw 11cqw; background-position: 0 0, 3.5cqw 4cqw;`,
+        marble: `background-image: repeating-linear-gradient(112deg, transparent 0 5.5cqw, rgba(180,145,75,0.32) 6cqw, transparent 7cqw), repeating-linear-gradient(48deg, transparent 0 8.5cqw, rgba(120,113,108,0.25) 9.2cqw, transparent 10cqw);`,
+        pitch: `background-image: repeating-linear-gradient(0deg, rgba(255,255,255,0.16) 0 4.5cqw, transparent 4.5cqw 9cqw);`,
+        circuit: `background-image: linear-gradient(90deg, rgba(34,211,238,0.2) 0.3cqw, transparent 0.3cqw), linear-gradient(rgba(34,211,238,0.2) 0.3cqw, transparent 0.3cqw); background-size: 6cqw 6cqw;`,
+        sunburst: `background-image: repeating-conic-gradient(from 0deg at 50% 35%, rgba(255,255,255,0.2) 0deg 6deg, transparent 6deg 18deg);`,
+        guilloche: `background-image: repeating-radial-gradient(circle at 50% 50%, transparent 5cqw, rgba(255,255,255,0.16) 5.4cqw, transparent 5.8cqw); background-size: 9cqw 9cqw;`,
+        checker: `background-image: conic-gradient(rgba(255,255,255,0.14) 25%, transparent 0 50%, rgba(255,255,255,0.14) 0 75%, transparent 0); background-size: 8cqw 8cqw;`,
+        radar_rings: `background-image: repeating-radial-gradient(circle at 50% 42%, rgba(56,189,248,0.22) 0 0.4cqw, transparent 0.4cqw 5cqw);`,
+        diag_grid: `background-image: repeating-linear-gradient(45deg, rgba(255,255,255,0.14) 0 0.4cqw, transparent 0.4cqw 5cqw), repeating-linear-gradient(-45deg, rgba(255,255,255,0.14) 0 0.4cqw, transparent 0.4cqw 5cqw);`,
+        noise_dots: `background-image: radial-gradient(rgba(255,255,255,0.25) 0.35cqw, transparent 0.35cqw); background-size: 2.2cqw 2.2cqw;`
+      };
+      return `${patterns[sec.pattern] || ''} opacity: ${op}; mix-blend-mode: ${blend}; z-index: 2;`;
+    }
+
+    function buildArchitecturalFrameSVG(sec, rar) {
+      const c1 = sec.frameC1 || '#babcbf';
+      const c2 = sec.frameC2 || '#334155';
+      const bev = sec.bevelC || '#f8fafc';
+      const style = sec.frameStyle || 'standard';
+      if (style === 'fullart') return '';
+
+      const svgs = {
+        standard: `<rect x="5" y="5" width="290" height="410" rx="18" fill="none" stroke="${bev}" stroke-width="1.3" opacity="0.62"/>`,
+        fut_hero: `<path d="M18 18 L95 18 L110 8 L190 8 L205 18 L282 18 L282 355 L150 406 L18 355 Z" fill="none" stroke="${c1}" stroke-width="3"/><path d="M24 24 L276 24 L276 350 L150 398 L24 350 Z" fill="none" stroke="${bev}" stroke-width="1" opacity="0.7"/><polygon points="150,4 162,14 150,24 138,14" fill="${bev}"/>`,
+        topps_chrome: `<rect x="7" y="7" width="286" height="406" rx="14" fill="none" stroke="${bev}" stroke-width="2.2"/><rect x="13" y="13" width="274" height="394" rx="10" fill="none" stroke="${c1}" stroke-width="1.2" opacity="0.8"/><circle cx="18" cy="18" r="3" fill="${bev}"/><circle cx="282" cy="18" r="3" fill="${bev}"/><circle cx="18" cy="402" r="3" fill="${bev}"/><circle cx="282" cy="402" r="3" fill="${bev}"/>`,
+        panini_prizm: `<polygon points="0,0 58,0 0,58" fill="${c1}" opacity="0.85"/><polygon points="300,0 242,0 300,58" fill="${c1}" opacity="0.85"/><polygon points="0,420 58,420 0,362" fill="${c2}" opacity="0.85"/><polygon points="300,420 242,420 300,362" fill="${c2}" opacity="0.85"/><rect x="10" y="10" width="280" height="400" fill="none" stroke="${bev}" stroke-width="1.5" opacity="0.65"/>`,
+        neon: `<path d="M12 45 L12 12 L55 12 M245 12 L288 12 L288 45 M288 375 L288 408 L245 408 M55 408 L12 408 L12 375" fill="none" stroke="${c1}" stroke-width="3.5"/><line x1="85" y1="12" x2="215" y2="12" stroke="${bev}" stroke-width="1.5" stroke-dasharray="10 6"/><line x1="85" y1="408" x2="215" y2="408" stroke="${bev}" stroke-width="1.5" stroke-dasharray="10 6"/>`,
+        gold: `<rect x="8" y="8" width="284" height="404" rx="14" fill="none" stroke="${c1}" stroke-width="2.5"/><rect x="14" y="14" width="272" height="392" rx="10" fill="none" stroke="${bev}" stroke-width="1" stroke-dasharray="6 4"/>`,
+        stars: `<rect x="8" y="8" width="284" height="404" rx="16" fill="none" stroke="${c1}" stroke-width="2"/><circle cx="150" cy="145" r="108" fill="none" stroke="${bev}" stroke-width="1" stroke-dasharray="4 6" opacity="0.5"/><polygon points="150,8 154,18 165,18 156,24 159,34 150,28 141,34 144,24 135,18 146,18" fill="${bev}"/>`,
+        marble: `<rect x="8" y="8" width="284" height="404" rx="14" fill="none" stroke="${c1}" stroke-width="4"/><rect x="15" y="15" width="270" height="390" rx="10" fill="none" stroke="${bev}" stroke-width="1.5"/>`,
+        carbon_racing: `<path d="M0 24 L24 0 L52 0 L0 52 Z M248 0 L276 0 L300 24 L300 52 Z" fill="${c1}" opacity="0.72"/><rect x="9" y="9" width="282" height="402" rx="12" fill="none" stroke="${bev}" stroke-width="1.5" opacity="0.6"/>`,
+        crystal_shatter: `<polygon points="0,0 75,0 38,44 0,68" fill="${bev}" opacity="0.35"/><polygon points="300,0 225,0 262,44 300,68" fill="${bev}" opacity="0.35"/><polygon points="0,420 85,420 42,374 0,340" fill="${c1}" opacity="0.4"/><polygon points="300,420 215,420 258,374 300,340" fill="${c1}" opacity="0.4"/><rect x="8" y="8" width="284" height="404" fill="none" stroke="${bev}" stroke-width="1.5" opacity="0.7"/>`,
+        magma_fire: `<rect x="6" y="6" width="288" height="408" rx="14" fill="none" stroke="${c1}" stroke-width="3.5"/><path d="M12 395 Q75 375 150 398 Q225 375 288 395 L288 412 L12 412 Z" fill="${c1}" opacity="0.45"/>`,
+        laurel_crown: `<rect x="8" y="8" width="284" height="404" rx="14" fill="none" stroke="${c1}" stroke-width="3"/><path d="M35 340 C16 290 16 220 38 175 M265 340 C284 290 284 220 262 175" fill="none" stroke="${c1}" stroke-width="3" stroke-linecap="round"/><polygon points="126,20 135,8 150,18 165,8 174,20" fill="${c1}" stroke="${bev}" stroke-width="1.5"/>`,
+        holo_prism_frame: `<rect x="6" y="6" width="288" height="408" rx="16" fill="none" stroke="${c1}" stroke-width="2.5"/><rect x="13" y="13" width="274" height="394" rx="12" fill="none" stroke="${rar.glowC1}" stroke-width="2"/>`,
+        esports_hud: `<path d="M10 38 L38 10 L110 10 L122 18 L178 18 L190 10 L262 10 L290 38 L290 382 L262 410 L38 410 L10 382 Z" fill="none" stroke="${c1}" stroke-width="2.8"/><line x1="10" y1="120" x2="26" y2="120" stroke="${bev}" stroke-width="3"/><line x1="274" y1="120" x2="290" y2="120" stroke="${bev}" stroke-width="3"/><line x1="10" y1="300" x2="26" y2="300" stroke="${bev}" stroke-width="3"/><line x1="274" y1="300" x2="290" y2="300" stroke="${bev}" stroke-width="3"/>`,
+        retro_panini_90: `<rect x="8" y="8" width="284" height="404" fill="none" stroke="${c1}" stroke-width="8"/><rect x="16" y="16" width="268" height="388" fill="none" stroke="${c2}" stroke-width="3"/><rect x="21" y="21" width="258" height="378" fill="none" stroke="${bev}" stroke-width="1.5"/>`,
+        gothic_cathedral: `<path d="M18 402 L18 115 Q18 22 150 10 Q282 22 282 115 L282 402 Z" fill="none" stroke="${c1}" stroke-width="3"/><path d="M26 394 L26 120 Q26 32 150 20 Q274 32 274 120 L274 394 Z" fill="none" stroke="${bev}" stroke-width="1" opacity="0.7"/>`,
+        cyber_circuit_frame: `<path d="M12 12 L90 12 L106 28 L194 28 L210 12 L288 12 L288 408 L210 408 L194 392 L106 392 L90 408 L12 408 Z" fill="none" stroke="${c1}" stroke-width="2.4"/><circle cx="106" cy="28" r="4" fill="${bev}"/><circle cx="194" cy="28" r="4" fill="${bev}"/><circle cx="106" cy="392" r="4" fill="${bev}"/><circle cx="194" cy="392" r="4" fill="${bev}"/>`
+      };
+      return `<svg viewBox="0 0 300 420" class="tcg-bevel-svg" preserveAspectRatio="none">${svgs[style] || svgs.standard}</svg>`;
+    }
+
+    function buildFoilPatternCSS(patternName, opacityPct) {
+      const op = (opacityPct ?? 0) / 100;
+      if (!patternName || patternName === 'none' || op <= 0) return '';
       const map = {
         topps_refractor: `background-image: repeating-linear-gradient(115deg, rgba(255,255,255,0.06) 0 2cqw, rgba(255,255,255,0.52) 3.5cqw, rgba(255,255,255,0.06) 5.5cqw);`,
         cracked_ice: `background-image: linear-gradient(62deg, rgba(255,255,255,0.4) 24%, transparent 25%, transparent 74%, rgba(255,255,255,0.4) 75%), linear-gradient(124deg, rgba(255,255,255,0.34) 24%, transparent 25%, transparent 74%, rgba(255,255,255,0.34) 75%); background-size: 8cqw 13.5cqw;`,
@@ -2095,9 +2941,14 @@
         toty_sunburst: `background-image: repeating-conic-gradient(from var(--angle) at 50% 42%, rgba(255,255,255,0.42) 0deg 6deg, transparent 6deg 18deg);`,
         damascus: `background-image: repeating-radial-gradient(circle at 30% 40%, rgba(255,255,255,0.35) 0 0.7cqw, transparent 0.7cqw 3cqw);`,
         royal_filigree: `background-image: repeating-linear-gradient(45deg, rgba(255,255,255,0.4) 0 0.7cqw, transparent 0.7cqw 3.8cqw), repeating-linear-gradient(-45deg, rgba(255,255,255,0.4) 0 0.7cqw, transparent 0.7cqw 3.8cqw);`,
-        diamond_matrix: `background-image: linear-gradient(45deg, rgba(255,255,255,0.35) 25%, transparent 25%), linear-gradient(-45deg, rgba(255,255,255,0.35) 25%, transparent 25%); background-size: 5.5cqw 5.5cqw;`
+        diamond_matrix: `background-image: linear-gradient(45deg, rgba(255,255,255,0.35) 25%, transparent 25%), linear-gradient(-45deg, rgba(255,255,255,0.35) 25%, transparent 25%); background-size: 5.5cqw 5.5cqw;`,
+        star_burst: `background-image: repeating-conic-gradient(from calc(var(--angle) * -1) at var(--mx) var(--my), rgba(255,255,255,0.45) 0deg 3deg, transparent 3deg 15deg);`,
+        wave_interference: `background-image: repeating-radial-gradient(circle at var(--mx) var(--my), rgba(255,255,255,0.32) 0 0.7cqw, transparent 0.7cqw 2.4cqw);`,
+        carbon_holo: `background-image: repeating-linear-gradient(45deg, rgba(255,255,255,0.28) 0 0.8cqw, transparent 0.8cqw 2.4cqw), repeating-linear-gradient(-45deg, rgba(255,255,255,0.18) 0 0.8cqw, transparent 0.8cqw 2.4cqw);`,
+        micro_dots: `background-image: radial-gradient(rgba(255,255,255,0.58) 0.35cqw, transparent 0.45cqw); background-size: 2.6cqw 2.6cqw;`,
+        rainbow_scanlines: `background-image: repeating-linear-gradient(0deg, rgba(255,255,255,0.38) 0 0.45cqw, transparent 0.45cqw 1.8cqw); background-size: 100% 200%; animation: scanHolo 5s linear infinite;`
       };
-      return `${map[rar.foilPattern] || ''} opacity: ${op};`;
+      return `${map[patternName] || ''} opacity: ${op};`;
     }
 
     function buildRarityOpticalLayersHTML(rar) {
@@ -2105,6 +2956,10 @@
       const irid = (rar.iridescence ?? 0) / 100;
       const dur = `${rar.speed || 4}s`;
       const rimOp = ((rar.rimGlint ?? 0) / 100) * 0.9;
+      const sat = (rar.saturation ?? 100) / 100;
+      const con = (rar.contrast ?? 100) / 100;
+      const filterCSS = `hue-rotate(var(--hue-shift)) saturate(${sat.toFixed(2)}) contrast(${con.toFixed(2)})`;
+      const mainBlend = rar.blendMode || 'overlay';
 
       let iridHTML = '';
       if (inten > 0 || irid > 0) {
@@ -2112,77 +2967,91 @@
         let iridOp = 0;
 
         if (irid > 0.1) {
-          iridBg = `
-            conic-gradient(from calc(var(--angle) + var(--hue-shift)) at var(--mx) var(--my),
-              #ff6b6b, #ffd93d, #6bcb77, #4d96ff, #c77dff, #ff6b6b),
-            radial-gradient(circle at var(--mx) var(--my), ${rar.glowC1}, ${rar.glowC2} 55%, transparent 85%)
-          `;
-          iridOp = Math.min(0.88, Math.max(0.22, inten * 0.5 + irid * 0.45));
-        } else if (rar.shaderType === 'metallic') {
-          iridBg = `
-            linear-gradient(var(--angle),
-              transparent 10%,
-              ${rar.glowC1}cc 38%,
-              #ffffff88 50%,
-              ${rar.glowC2}aa 62%,
-              transparent 90%)
-          `;
-          iridOp = inten * 0.72;
-        } else if (rar.shaderType === 'crimson') {
-          iridBg = `
-            radial-gradient(circle at var(--mx) var(--my), ${rar.glowC1}dd 0%, ${rar.glowC2}88 45%, transparent 82%)
-          `;
+          iridBg = `conic-gradient(from calc(var(--angle) + var(--hue-shift)) at var(--mx) var(--my), #ff6b6b, #ffd93d, #6bcb77, #4d96ff, #c77dff, #ff6b6b), radial-gradient(circle at var(--mx) var(--my), ${rar.glowC1}, ${rar.glowC2} 55%, transparent 85%)`;
+          iridOp = Math.min(0.92, Math.max(0.18, inten * 0.5 + irid * 0.45));
+        } else if (['metallic', 'liquid_silver', 'gold'].includes(rar.shaderType)) {
+          iridBg = `linear-gradient(var(--angle), transparent 10%, ${rar.glowC1}cc 38%, #ffffffaa 50%, ${rar.glowC2}aa 62%, transparent 90%)`;
           iridOp = inten * 0.78;
+        } else if (['aurora', 'cyber_prism', 'holo_spectrum'].includes(rar.shaderType)) {
+          iridBg = `linear-gradient(var(--angle), ${rar.glowC1}cc 0%, #38bdf8bb 30%, #e879f9bb 60%, ${rar.glowC2}cc 100%)`;
+          iridOp = inten * 0.85;
+        } else if (['solar_flare', 'plasma', 'crimson'].includes(rar.shaderType)) {
+          iridBg = `radial-gradient(circle at var(--mx) var(--my), #ffffffaa 0%, ${rar.glowC1}dd 22%, ${rar.glowC2}88 55%, transparent 86%)`;
+          iridOp = inten * 0.82;
         } else {
-          iridBg = `
-            radial-gradient(circle at var(--mx) var(--my), ${rar.glowC1}cc 0%, ${rar.glowC2}66 52%, transparent 85%)
-          `;
-          iridOp = inten * 0.72;
+          iridBg = `radial-gradient(circle at var(--mx) var(--my), ${rar.glowC1}cc 0%, ${rar.glowC2}66 52%, transparent 85%)`;
+          iridOp = inten * 0.74;
         }
 
-        iridHTML = `<div class="shader-irid-layer" style="z-index: 28; background: ${iridBg}; filter: hue-rotate(var(--hue-shift)); mix-blend-mode: ${rar.blendMode}; opacity: ${iridOp.toFixed(2)};"></div>`;
+        iridHTML = `<div class="shader-irid-layer" style="z-index: 28; background: ${iridBg}; filter: ${filterCSS}; mix-blend-mode: ${mainBlend}; opacity: ${iridOp.toFixed(2)};"></div>`;
       }
 
-      const raysHTML = rar.tier === 10
-        ? `<div class="shader-irid-layer" style="z-index: 8; background: repeating-conic-gradient(from 0deg at 50% 42%, ${rar.glowC1}55 0deg 8deg, transparent 8deg 22deg, ${rar.glowC2}44 22deg 28deg, transparent 28deg 45deg); mix-blend-mode: screen; opacity: 0.48; animation: spinSupernova ${Number(rar.speed) * 4.5}s linear infinite;"></div>`
+      const raysHTML = (rar.tier === 10 || ['ether', 'solar_flare'].includes(rar.shaderType))
+        ? `<div class="shader-irid-layer" style="z-index: 8; background: repeating-conic-gradient(from 0deg at 50% 42%, ${rar.glowC1}55 0deg 8deg, transparent 8deg 22deg, ${rar.glowC2}44 22deg 28deg, transparent 28deg 45deg); mix-blend-mode: screen; opacity: 0.48; animation: spinSupernova ${Math.max(1.5, Number(rar.speed) * 4.5)}s linear infinite;"></div>`
         : '';
 
-      const foilCSS = buildFoilPatternCSS(rar);
-      const foilHTML = foilCSS
-        ? `<div class="shader-foil-layer" style="z-index: 29; ${foilCSS} mix-blend-mode: ${rar.blendMode};"></div>`
+      const foilCSS1 = buildFoilPatternCSS(rar.foilPattern, rar.foilOpacity);
+      const foilHTML1 = foilCSS1
+        ? `<div class="shader-foil-layer" style="z-index: 29; ${foilCSS1} mix-blend-mode: ${rar.foilBlendMode || mainBlend};"></div>`
+        : '';
+
+      const foilCSS2 = buildFoilPatternCSS(rar.foilPattern2, rar.foilOpacity2);
+      const foilHTML2 = foilCSS2
+        ? `<div class="shader-foil-layer" style="z-index: 30; ${foilCSS2} mix-blend-mode: ${rar.foilBlendMode2 || 'screen'};"></div>`
         : '';
 
       const rimHTML = rimOp > 0.01
-        ? `<div class="shader-rim-layer" style="z-index: 30; opacity: ${rimOp.toFixed(2)};"></div>`
+        ? `<div class="shader-rim-layer" style="z-index: 31; opacity: ${rimOp.toFixed(2)}; mix-blend-mode: ${rar.rimBlendMode || 'soft-light'};"></div>`
         : '';
 
       let particlesHTML = '';
       if (rar.particlesEnabled && rar.particleCount > 0) {
+        const shape = rar.particleShape || 'mixed';
         const items = [];
         for (let i = 0; i < rar.particleCount; i++) {
           const left = ((i * 37 + 13) % 82) + 9;
           const topPos = ((i * 29 + 11) % 72) + 10;
           const delay = ((i * 0.31) % 2.6).toFixed(2);
-          if (i % 2 === 0) {
+          const pick = shape === 'mixed' ? (i % 2 === 0 ? 'stars' : 'dots') : shape;
+          if (pick === 'stars') {
             items.push(`<span class="spark-star" style="left:${left}%;top:${topPos}%;color:${rar.particleColor};text-shadow:0 0 8px ${rar.glowC1};--anim-dur:${dur};animation-delay:${delay}s;">&#10022;</span>`);
+          } else if (pick === 'diamonds') {
+            items.push(`<span class="spark-diamond" style="left:${left}%;bottom:${(topPos % 35) + 8}%;background:${rar.particleColor};box-shadow:0 0 10px ${rar.glowC1};--anim-dur:${dur};animation-delay:${delay}s;"></span>`);
+          } else if (pick === 'rings') {
+            items.push(`<span class="spark-ring" style="left:${left}%;bottom:${(topPos % 35) + 8}%;color:${rar.particleColor};--anim-dur:${dur};animation-delay:${delay}s;"></span>`);
           } else {
             items.push(`<span class="spark-dot" style="width:1.4cqw;height:1.4cqw;left:${left}%;bottom:${(topPos % 35) + 8}%;background:${rar.particleColor};box-shadow:0 0 10px ${rar.particleColor};--anim-dur:${dur};animation-delay:${delay}s;"></span>`);
           }
         }
-        particlesHTML = `<div class="shader-particles-layer" style="z-index: 32;">${items.join('')}</div>`;
+        particlesHTML = `<div class="shader-particles-layer" style="z-index: 33;">${items.join('')}</div>`;
       }
 
-      return `${raysHTML}${iridHTML}${foilHTML}${rimHTML}${particlesHTML}`;
+      return `${raysHTML}${iridHTML}${foilHTML1}${foilHTML2}${rimHTML}${particlesHTML}`;
+    }
+
+    function buildBackRadarSVG(adr, accentColor) {
+      const vals = [adr.def, adr.con, adr.ata, Math.min(100, Math.round(adr.pts / 3))];
+      const cx = 50, cy = 42, rMax = 30;
+      const angles = [-90, 0, 90, 180].map(a => a * Math.PI / 180);
+      const pts = vals.map((v, i) => {
+        const rr = (Math.max(18, Math.min(100, v)) / 100) * rMax;
+        return `${(cx + Math.cos(angles[i]) * rr).toFixed(1)},${(cy + Math.sin(angles[i]) * rr).toFixed(1)}`;
+      }).join(' ');
+      const outer = angles.map(a => `${(cx + Math.cos(a) * rMax).toFixed(1)},${(cy + Math.sin(a) * rMax).toFixed(1)}`).join(' ');
+      return `<svg viewBox="0 0 100 84" class="w-[26cqw] h-[20cqw] mx-auto opacity-95"><polygon points="${outer}" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.28)" stroke-width="1"/><polygon points="${pts}" fill="${accentColor}44" stroke="${accentColor}" stroke-width="1.8"/><text x="50" y="9" font-size="6.5" font-weight="800" fill="${accentColor}" text-anchor="middle">${adr.l1}</text><text x="89" y="44" font-size="6.5" font-weight="800" fill="${accentColor}" text-anchor="middle">${adr.l2}</text><text x="50" y="80" font-size="6.5" font-weight="800" fill="${accentColor}" text-anchor="middle">${adr.l3}</text><text x="11" y="44" font-size="6.5" font-weight="800" fill="${accentColor}" text-anchor="middle">${adr.lTotal}</text></svg>`;
     }
 
     function renderCardBackOnlyHTML(card, rarityId, options = {}) {
       const rarity = getRarityMeta(rarityId);
-      const effectiveSectionName = options.sectionOverride || card.seccion || 'Base';
-      const sec = getSectionDesign(effectiveSectionName);
-
+      const sec = getSectionDesign(options.sectionOverride || card.seccion || 'Base');
       const crestUrl = getTeamCrest(card.equipo);
       const flagUrl = getCountryFlag(card.nacionalidad);
       const adr = getAdrenalynRatings(card);
+      const mods = sec.back?.modules || {};
+      const show = k => mods[k] !== false;
+      const silClass = `silhouette-${sec.silhouette || 'rounded'}`;
+      const padCqw = sec.borderWidthCqw ?? 3;
+      const radCqw = sec.borderRadiusCqw ?? 8.5;
 
       const frameGrad = rarity.tier >= 2
         ? `linear-gradient(var(--angle), ${sec.frameC1}, ${rarity.glowC1}, ${sec.frameC2})`
@@ -2191,58 +3060,34 @@
       const glowPx = Math.max(sec.frameGlow || 0, rarity.tier >= 6 ? rarity.tier * 2 : 0);
       const glowColor = rarity.tier >= 6 ? rarity.glowC1 : sec.frameC1;
 
-      const statCards = [
-        [adr.l1, adr.def],
-        [adr.l2, adr.con],
-        [adr.l3, adr.ata]
-      ];
-
       return `
-        <div class="tcg-outer-frame" style="background:${frameGrad}; --sec-glow:${glowPx}px; --sec-glow-color:${glowColor}88;">
-          <div class="tcg-inner-surface flex flex-col justify-between" style="padding:3.8cqw; background:linear-gradient(165deg, ${sec.back.bg1}, ${sec.back.bg2}); color:${sec.back.text};">
+        <div class="tcg-outer-frame ${silClass}" style="padding:${padCqw}cqw; --card-radius:${radCqw}cqw; background:${frameGrad}; --sec-glow:${glowPx}px; --sec-glow-color:${glowColor}88;">
+          <div class="tcg-inner-surface flex flex-col justify-between ${sec.fontFamily || 'font-montserrat'}" style="border-radius:${Math.max(0, radCqw - 3)}cqw; padding:3.8cqw; background:linear-gradient(165deg, ${sec.back.bg1}, ${sec.back.bg2}); color:${sec.back.text};">
             ${options.hideShaders ? '' : buildRarityOpticalLayersHTML(rarity)}
-
-            <div class="relative z-20 flex items-center justify-between gap-[1.5cqw] border-b border-current/15 pb-[1.8cqw]">
-              <span style="font-size:3.1cqw; padding:0.55cqw 2cqw; border-color:${sec.back.accent}; color:${sec.back.accent};" class="font-mono font-black tracking-wider uppercase rounded-[1.4cqw] bg-black/40 border">
-                ${card.id}
-              </span>
-              <div class="flex items-center gap-[1.2cqw]">
-                <span style="font-size:2.5cqw; padding:0.4cqw 1.5cqw;" class="font-extrabold uppercase rounded-full bg-black/30 opacity-90">${rarity.name}</span>
-                <span style="font-size:4cqw; color:${sec.back.accent}; padding:0.35cqw 1.5cqw;" class="font-black rounded bg-black/35">${card.media || 85}</span>
-              </div>
-            </div>
-
-            <div class="relative z-20 my-auto flex flex-col items-center justify-center text-center gap-[1.6cqw] py-[1.5cqw]">
-              <div style="width:16cqw; height:16cqw; padding:1.2cqw;" class="rounded-[3.5cqw] bg-black/25 border border-current/15 flex items-center justify-center shadow-lg">
-                <img src="${crestUrl}" referrerpolicy="no-referrer" onerror="this.src='${FALLBACK_CREST_IMG}'" alt="${card.equipo}" class="w-full h-full object-contain" />
-              </div>
-
-              <div class="w-full px-[1cqw]">
-                <p style="font-size:4.5cqw;" class="font-black uppercase tracking-tight leading-tight truncate">${card.jugador}</p>
-                <p style="font-size:2.6cqw;" class="opacity-75 font-semibold truncate mt-[0.3cqw]">${card.equipo} · ${card.posicion}</p>
-              </div>
-
-              <div style="padding:0.7cqw 2.4cqw; font-size:2.9cqw;" class="inline-flex items-center gap-[1.4cqw] rounded-full bg-black/30 border border-current/15 font-bold">
-                <img src="${flagUrl}" referrerpolicy="no-referrer" onerror="this.src='${FALLBACK_FLAG_IMG}'" alt="${card.nacionalidad}" style="width:5.4cqw; height:3.6cqw;" class="object-cover rounded-[0.5cqw]" />
-                <span>${card.nacionalidad}</span>
-              </div>
-            </div>
-
-            <div class="relative z-20 bg-black/30 rounded-[2.6cqw] p-[2.2cqw] border border-current/15 space-y-[1.4cqw]">
-              <div class="grid grid-cols-3 gap-[1.4cqw] text-center">
-                ${statCards.map(([lbl, val]) => `
-                  <div class="rounded-[1.6cqw] bg-black/35 py-[1.1cqw] px-[0.8cqw] border border-current/10">
-                    <span style="font-size:2.3cqw;" class="block font-extrabold uppercase tracking-wider opacity-75">${lbl}</span>
-                    <span style="font-size:4.1cqw; color:${sec.back.accent};" class="block font-black leading-tight tabular-nums">${val}</span>
-                  </div>
-                `).join('')}
-              </div>
-
-              <div style="padding:0.9cqw 2.2cqw;" class="flex items-center justify-between rounded-[1.8cqw] bg-black/45 border border-current/15">
-                <span style="font-size:2.7cqw;" class="font-black uppercase tracking-widest opacity-85">${isAdrenalynActive() ? `SUMA ${adr.lTotal}` : 'MEDIA GLOBAL'}</span>
-                <span style="font-size:4.4cqw; color:${sec.back.accent};" class="font-black tracking-tight tabular-nums">${adr.pts} ${adr.lTotal}</span>
-              </div>
-            </div>
+            ${show('header') ? `
+              <div class="relative z-20 flex items-center justify-between gap-[1.5cqw] border-b border-current/15 pb-[1.5cqw]">
+                <span style="font-size:3cqw; padding:0.45cqw 1.8cqw; border-color:${sec.back.accent}; color:${sec.back.accent};" class="font-mono font-black uppercase rounded-[1.4cqw] bg-black/40 border">${card.id}</span>
+                <div class="flex items-center gap-[1.2cqw]">
+                  <span style="font-size:2.4cqw; padding:0.35cqw 1.4cqw;" class="font-extrabold uppercase rounded-full bg-black/30 opacity-90">${rarity.name}</span>
+                  <span style="font-size:3.8cqw; color:${sec.back.accent}; padding:0.3cqw 1.4cqw;" class="font-black rounded bg-black/35">${card.media || 85}</span>
+                </div>
+              </div>` : ''}
+            ${show('bio') ? `
+              <div class="relative z-20 my-auto flex flex-col items-center text-center gap-[1.1cqw]">
+                <div style="width:13cqw; height:13cqw; padding:1cqw;" class="rounded-[3cqw] bg-black/25 border border-current/15 flex items-center justify-center"><img src="${crestUrl}" referrerpolicy="no-referrer" onerror="this.src='${FALLBACK_CREST_IMG}'" class="w-full h-full object-contain" /></div>
+                <p style="font-size:4.2cqw;" class="font-black uppercase truncate max-w-full">${card.jugador}</p>
+                <p style="font-size:2.4cqw;" class="opacity-75 font-semibold truncate">${card.equipo} · ${card.posicion} · #${card.dorsal || 10}</p>
+                <div style="padding:0.45cqw 2cqw; font-size:2.5cqw;" class="inline-flex items-center gap-[1.2cqw] rounded-full bg-black/30 border border-current/15 font-bold"><img src="${flagUrl}" referrerpolicy="no-referrer" onerror="this.src='${FALLBACK_FLAG_IMG}'" style="width:4.8cqw; height:3.2cqw;" class="object-cover rounded-[0.4cqw]" /><span>${card.nacionalidad}</span></div>
+              </div>` : ''}
+            ${show('radar') ? `<div class="relative z-20">${buildBackRadarSVG(adr, sec.back.accent)}</div>` : ''}
+            ${show('stats') ? `
+              <div class="relative z-20 bg-black/30 rounded-[2.4cqw] p-[1.8cqw] border border-current/15 space-y-[1.1cqw]">
+                <div class="grid grid-cols-3 gap-[1.2cqw] text-center">
+                  ${[[adr.l1, adr.def], [adr.l2, adr.con], [adr.l3, adr.ata]].map(([lbl, val]) => `<div class="rounded-[1.5cqw] bg-black/35 py-[0.8cqw] border border-current/10"><span style="font-size:2.2cqw;" class="block font-extrabold uppercase opacity-75">${lbl}</span><span style="font-size:3.8cqw; color:${sec.back.accent};" class="block font-black tabular-nums">${val}</span></div>`).join('')}
+                </div>
+                ${show('economy') ? `<div style="padding:0.7cqw 2cqw;" class="flex items-center justify-between rounded-[1.6cqw] bg-black/45 border border-current/15"><span style="font-size:2.4cqw;" class="font-black uppercase opacity-85">${isAdrenalynActive() ? `SUMA ${adr.lTotal}` : 'MEDIA GLOBAL'}</span><span style="font-size:4cqw; color:${sec.back.accent};" class="font-black tabular-nums">${adr.pts} ${adr.lTotal}</span></div>` : ''}
+              </div>` : ''}
+            ${show('seal') ? `<p style="font-size:2.1cqw;" class="relative z-20 text-center font-mono uppercase tracking-[0.18em] opacity-55">EDICIÓN OFICIAL · ${sec.name.toUpperCase()}</p>` : ''}
           </div>
         </div>
       `;
@@ -2263,9 +3108,15 @@
       const flippedClass = options.flipped ? 'is-flipped' : '';
       const flippable = options.flippable !== false && !options.unowned;
       const fontClass = sec.fontFamily || 'font-montserrat';
+      const textFinishClass = sec.textFinish && sec.textFinish !== 'solid' ? `text-finish-${sec.textFinish}` : '';
+      const ovrShapeClass = sec.ovrShape && sec.ovrShape !== 'rounded' ? `ovr-shape-${sec.ovrShape}` : '';
+      const silClass = `silhouette-${sec.silhouette || 'rounded'}`;
+      const padCqw = sec.borderWidthCqw ?? 3;
+      const radCqw = sec.borderRadiusCqw ?? 8.5;
+      const letterSp = `${sec.letterSpacing ?? 0.02}em`;
 
-      const bgCSS = `linear-gradient(${sec.gradAngle}deg, ${sec.gradC1} 0%, transparent 60%), linear-gradient(${(sec.gradAngle + 90) % 360}deg, ${sec.gradC2} 0%, ${sec.gradC3} 100%)`;
-
+      const bgCSS = buildSectionBgCSS(sec);
+      const patCSS = buildPatternCSS(sec);
       const frameGrad = rarity.tier >= 2
         ? `linear-gradient(var(--angle), ${sec.frameC1}, ${rarity.glowC1}, ${sec.frameC2})`
         : `linear-gradient(${sec.gradAngle}deg, ${sec.frameC1}, ${sec.frameC2})`;
@@ -2280,30 +3131,54 @@
         ? `<div class="absolute top-[4%] left-[4%] z-30 ${options.pullStatus === 'NUEVA' ? 'bg-emerald-400 text-slate-950' : 'bg-slate-900/90 text-amber-300 border border-amber-400/50'} font-extrabold px-[2.4cqw] py-[0.5cqw] rounded-full shadow" style="font-size:3.1cqw;">${options.pullStatus}</div>`
         : '';
 
+      const dragOn = !!options.workshopEditable && !!state.taller?.dragMode;
+      const stageDragCls = dragOn ? 'taller-drag-active' : '';
       const clickHandler = options.onClick
         ? `onclick="${options.onClick}"`
-        : (flippable ? `onclick="this.querySelector('.card-rotator').classList.toggle('is-flipped')"` : '');
-
+        : (flippable && !dragOn ? `onclick="this.querySelector('.card-rotator').classList.toggle('is-flipped')"` : '');
       const dblClickHandler = options.onDblClick ? `ondblclick="${options.onDblClick}"` : '';
+
+      // Capa extra PNG / SVG
+      let extraHTML = '';
+      if (sec.extraLayer && sec.extraLayer.visible && sec.extraLayer.url) {
+        const ex = sec.extraLayer;
+        const zMap = { background: 6, midground: 16, foreground: 35 };
+        const isSelEx = options.workshopEditable && state.taller?.selectedElId === '__extra_layer__' ? 'is-selected-el' : '';
+        const dragAttrEx = options.workshopEditable ? `onpointerdown="startTallerDrag(event, '__extra_layer__')"` : '';
+        extraHTML = `
+          <div ${dragAttrEx} class="tcg-extra-layer ${isSelEx}" style="position:absolute; left:${ex.x ?? 50}%; top:${ex.y ?? 38}%; z-index:${zMap[ex.depth] || 6}; opacity:${(ex.opacity ?? 65) / 100}; mix-blend-mode:${ex.blendMode || 'screen'}; transform: translate(-50%,-50%) translateZ(${ex.z ?? 6}px) scale(${(ex.scale ?? 115) / 100}) rotate(${ex.rotation ?? 0}deg); pointer-events:none;">
+            <img src="${ex.url}" referrerpolicy="no-referrer" alt="Extra" style="width:52cqw; height:52cqw;" class="object-contain select-none" />
+          </div>`;
+      }
+
+      // Encuadre foto jugador
+      const fit = sec.portraitFit || 'fade';
+      let portraitCls = 'object-cover object-top rounded-t-[4cqw] portrait-fade-mask drop-shadow-[0_10px_14px_rgba(0,0,0,0.85)]';
+      let portraitSize = 'width:48cqw; height:56cqw;';
+      if (fit === 'contain') portraitCls = 'object-contain drop-shadow-[0_10px_16px_rgba(0,0,0,0.85)]';
+      else if (fit === 'circle') { portraitCls = 'portrait-circle-mask drop-shadow-[0_10px_16px_rgba(0,0,0,0.85)]'; portraitSize = 'width:48cqw; height:48cqw;'; }
+      else if (fit === 'hex') { portraitCls = 'portrait-hex-mask drop-shadow-[0_10px_16px_rgba(0,0,0,0.85)]'; portraitSize = 'width:50cqw; height:52cqw;'; }
+      else if (fit === 'arch') { portraitCls = 'portrait-arch-mask drop-shadow-[0_10px_16px_rgba(0,0,0,0.85)]'; portraitSize = 'width:48cqw; height:56cqw;'; }
+      else if (fit === 'full_bleed') { portraitCls = 'object-cover object-top'; portraitSize = 'width:100cqw; height:140cqw;'; }
 
       const frontElsHTML = sec.frontElements.filter(el => el.visible !== false).map(el => {
         const zDepth = Math.round((el.z || 10) * (rarity.parallax ?? 1));
         const zIndex = el.id === 'portrait' ? 12 : 22;
         const hasBg = el.bg && el.bg !== 'transparent';
-        const bgStyle = hasBg
-          ? `background:${el.bg}; backdrop-filter:blur(6px); border:1px solid rgba(255,255,255,0.2);`
-          : '';
+        const bgStyle = hasBg ? `background:${el.bg}; backdrop-filter:blur(6px); border:1px solid rgba(255,255,255,0.2);` : '';
+        const selCls = options.workshopEditable && state.taller?.selectedElId === el.id ? 'is-selected-el' : '';
+        const dragAttr = options.workshopEditable ? `onpointerdown="startTallerDrag(event, '${el.id}')"` : '';
 
         let inner = '';
         switch (el.id) {
           case 'portrait':
-            inner = `<img src="${playerImg}" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${fallbackPortrait}'" alt="${card.jugador}" style="width:48cqw; height:56cqw;" class="object-cover object-top rounded-t-[4cqw] portrait-fade-mask drop-shadow-[0_10px_14px_rgba(0,0,0,0.85)]" />`;
+            inner = `<img src="${playerImg}" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${fallbackPortrait}'" alt="${card.jugador}" style="${portraitSize}" class="${portraitCls}" />`;
             break;
           case 'ovr':
-            inner = `<div style="color:${el.color}; ${bgStyle} font-size:7cqw; padding:0.6cqw 1.8cqw;" class="font-black leading-none rounded-[2cqw] drop-shadow">${card.media || 85}</div>`;
+            inner = `<div style="color:${el.color}; ${bgStyle} font-size:7cqw; padding:0.6cqw 1.8cqw;" class="font-black leading-none rounded-[2cqw] drop-shadow ${ovrShapeClass} ${textFinishClass}">${card.media || 85}</div>`;
             break;
           case 'pos':
-            inner = `<div style="color:${el.color}; ${bgStyle} font-size:3.3cqw; padding:0.6cqw 1.8cqw;" class="font-extrabold uppercase tracking-wider rounded-[1.5cqw] shadow">${card.posicion}</div>`;
+            inner = `<div style="color:${el.color}; ${bgStyle} font-size:3.3cqw; padding:0.6cqw 1.8cqw;" class="font-extrabold uppercase tracking-wider rounded-[1.5cqw] shadow ${textFinishClass}">${card.posicion}</div>`;
             break;
           case 'crest':
             inner = `<div style="${bgStyle} padding:0.5cqw;" class="rounded-[2cqw]"><img src="${crestUrl}" referrerpolicy="no-referrer" onerror="this.src='${FALLBACK_CREST_IMG}'" alt="${card.equipo}" style="width:8.2cqw; height:8.2cqw;" class="object-contain drop-shadow" /></div>`;
@@ -2312,81 +3187,55 @@
             inner = `<div style="${bgStyle} padding:0.5cqw;" class="rounded-[1.5cqw]"><img src="${flagUrl}" referrerpolicy="no-referrer" onerror="this.src='${FALLBACK_FLAG_IMG}'" alt="${card.nacionalidad}" style="width:8.2cqw; height:5.4cqw;" class="object-cover rounded-[0.8cqw] shadow-sm" /></div>`;
             break;
           case 'dorsal':
-            inner = `<div style="color:${el.color}; ${bgStyle} font-size:3.2cqw; padding:0.3cqw 1.2cqw;" class="font-extrabold rounded drop-shadow">#${card.dorsal || 10}</div>`;
+            inner = `<div style="color:${el.color}; ${bgStyle} font-size:3.2cqw; padding:0.3cqw 1.2cqw;" class="font-extrabold rounded drop-shadow ${textFinishClass}">#${card.dorsal || 10}</div>`;
             break;
           case 'playerName':
-            inner = `<div style="color:${el.color}; ${bgStyle} font-size:4.4cqw; padding:0.75cqw 3cqw; max-width:86cqw;" class="font-extrabold uppercase tracking-tight whitespace-nowrap truncate rounded-[2.2cqw] shadow-lg">${card.jugador}</div>`;
+            inner = `<div style="color:${el.color}; ${bgStyle} font-size:4.4cqw; padding:0.75cqw 3cqw; max-width:86cqw; letter-spacing:${letterSp};" class="font-extrabold uppercase whitespace-nowrap truncate rounded-[2.2cqw] shadow-lg ${textFinishClass}">${card.jugador}</div>`;
+            break;
+          case 'clubLeague':
+            inner = `<div style="color:${el.color}; ${bgStyle} font-size:2.6cqw; padding:0.45cqw 2cqw; max-width:84cqw;" class="font-bold uppercase whitespace-nowrap truncate rounded-full shadow">${card.equipo} · ${card.liga || ''}</div>`;
             break;
           case 'adrenalynStrip':
-            inner = `
-              <div style="${bgStyle} width:88cqw; padding:0.9cqw 1.4cqw;" class="rounded-[2cqw] flex items-center justify-between gap-[0.8cqw] shadow-lg text-white">
-                <div class="flex-1 text-center leading-none">
-                  <span style="font-size:2.1cqw; color:${rarity.glowC1};" class="block font-black uppercase">${adr.l1}</span>
-                  <span style="font-size:3.5cqw;" class="block font-black tabular-nums mt-[0.25cqw]">${adr.def}</span>
-                </div>
-                <div class="w-px h-[4.5cqw] bg-white/15"></div>
-                <div class="flex-1 text-center leading-none">
-                  <span style="font-size:2.1cqw; color:${rarity.glowC1};" class="block font-black uppercase">${adr.l2}</span>
-                  <span style="font-size:3.5cqw;" class="block font-black tabular-nums mt-[0.25cqw]">${adr.con}</span>
-                </div>
-                <div class="w-px h-[4.5cqw] bg-white/15"></div>
-                <div class="flex-1 text-center leading-none">
-                  <span style="font-size:2.1cqw; color:${rarity.glowC1};" class="block font-black uppercase">${adr.l3}</span>
-                  <span style="font-size:3.5cqw;" class="block font-black tabular-nums mt-[0.25cqw]">${adr.ata}</span>
-                </div>
-                <div class="w-px h-[4.5cqw] bg-white/25"></div>
-                <div style="background:rgba(245,158,11,0.2); border:1px solid rgba(251,191,36,0.45); padding:0.45cqw 1.3cqw;" class="rounded-[1.3cqw] text-center leading-none">
-                  <span style="font-size:2cqw;" class="block font-black uppercase text-amber-300">${adr.lTotal}</span>
-                  <span style="font-size:3.7cqw;" class="block font-black tabular-nums text-amber-200 mt-[0.2cqw]">${adr.pts}</span>
-                </div>
-              </div>
-            `;
+            inner = `<div style="${bgStyle} width:88cqw; padding:0.9cqw 1.4cqw;" class="rounded-[2cqw] flex items-center justify-between gap-[0.8cqw] shadow-lg text-white"><div class="flex-1 text-center leading-none"><span style="font-size:2.1cqw; color:${rarity.glowC1};" class="block font-black uppercase">${adr.l1}</span><span style="font-size:3.5cqw;" class="block font-black tabular-nums mt-[0.25cqw]">${adr.def}</span></div><div class="w-px h-[4.5cqw] bg-white/15"></div><div class="flex-1 text-center leading-none"><span style="font-size:2.1cqw; color:${rarity.glowC1};" class="block font-black uppercase">${adr.l2}</span><span style="font-size:3.5cqw;" class="block font-black tabular-nums mt-[0.25cqw]">${adr.con}</span></div><div class="w-px h-[4.5cqw] bg-white/15"></div><div class="flex-1 text-center leading-none"><span style="font-size:2.1cqw; color:${rarity.glowC1};" class="block font-black uppercase">${adr.l3}</span><span style="font-size:3.5cqw;" class="block font-black tabular-nums mt-[0.25cqw]">${adr.ata}</span></div><div class="w-px h-[4.5cqw] bg-white/25"></div><div style="background:rgba(245,158,11,0.2); border:1px solid rgba(251,191,36,0.45); padding:0.45cqw 1.3cqw;" class="rounded-[1.3cqw] text-center leading-none"><span style="font-size:2cqw;" class="block font-black uppercase text-amber-300">${adr.lTotal}</span><span style="font-size:3.7cqw;" class="block font-black tabular-nums text-amber-200 mt-[0.2cqw]">${adr.pts}</span></div></div>`;
             break;
           case 'sectionTag':
-            inner = `<div style="color:${el.color}; ${bgStyle} font-size:2.7cqw; padding:0.55cqw 2.4cqw;" class="font-black uppercase tracking-widest whitespace-nowrap rounded-full shadow">${effectiveSectionName} · ${rarity.name}</div>`;
+            inner = `<div style="color:${el.color}; ${bgStyle} font-size:2.7cqw; padding:0.55cqw 2.4cqw; letter-spacing:${letterSp};" class="font-black uppercase whitespace-nowrap rounded-full shadow">${effectiveSectionName} · ${rarity.name}</div>`;
             break;
         }
-
-        return `
-          <div class="tcg-el ${fontClass}" style="left:${el.x}%; top:${el.y}%; z-index:${zIndex}; --el-z:${zDepth}px; --el-scale:${el.scale};">
-            ${inner}
-          </div>
-        `;
+        return `<div ${dragAttr} class="tcg-el ${fontClass} ${selCls}" style="left:${el.x}%; top:${el.y}%; z-index:${zIndex}; --el-z:${zDepth}px; --el-scale:${el.scale};">${inner}</div>`;
       }).join('');
 
       return `
-        <div class="card-stage ${unownedClass}"
+        <div class="card-stage ${unownedClass} ${stageDragCls}"
              ${clickHandler}
              ${dblClickHandler}
              onmousemove="handleCardOpticalTilt(event, this)"
              onmouseleave="resetCardOpticalTilt(this)">
           ${countBadge}
           ${statusPill}
-
           <div class="card-tilt-shell">
             <div class="card-rotator ${flippedClass}">
-
               <div class="card-face card-front">
-                <div class="tcg-outer-frame" style="background:${frameGrad}; --sec-glow:${glowPx}px; --sec-glow-color:${glowColor}88;">
-                  <div class="tcg-inner-surface" style="background:${bgCSS};">
-                    <svg viewBox="0 0 300 420" class="tcg-bevel-svg" preserveAspectRatio="none">
-                      <rect x="5" y="5" width="290" height="410" rx="18" fill="none" stroke="${sec.bevelC}" stroke-width="1.3" opacity="0.62"/>
-                    </svg>
+                <div class="tcg-outer-frame ${silClass}" style="padding:${padCqw}cqw; --card-radius:${radCqw}cqw; background:${frameGrad}; --sec-glow:${glowPx}px; --sec-glow-color:${glowColor}88;">
+                  <div class="tcg-inner-surface" style="border-radius:${Math.max(0, radCqw - 3)}cqw; background:${bgCSS};">
+                    ${patCSS ? `<div class="layer-pattern" style="${patCSS}"></div>` : ''}
+                    ${buildArchitecturalFrameSVG(sec, rarity)}
+                    ${extraHTML}
                     ${frontElsHTML}
                     ${options.hideShaders ? '' : buildRarityOpticalLayersHTML(rarity)}
                   </div>
                 </div>
               </div>
-
               <div class="card-face card-back">
                 ${renderCardBackOnlyHTML(card, rarityId, options)}
               </div>
-
             </div>
           </div>
         </div>
       `;
     }
+
+    
 
     function handleCardOpticalTilt(e, stageEl) {
       const rect = stageEl.getBoundingClientRect();
@@ -4229,9 +5078,106 @@
     }
 
     /* ==========================================================================
-       13. TALLER DE CARTAS (LABORATORIO 3D, MODO ADRENALYN Y REVERSO)
+       13. TALLER DE CARTAS — EDITOR VISUAL ÓPTICO 3D INTEGRADO
        ========================================================================== */
+    const FRONT_EL_LABELS = {
+      portrait: 'Foto del Jugador',
+      ovr: 'Media (OVR)',
+      pos: 'Posición',
+      crest: 'Escudo del Club',
+      flag: 'Bandera País',
+      dorsal: 'Dorsal (#)',
+      playerName: 'Nombre Jugador',
+      clubLeague: 'Club y Liga',
+      adrenalynStrip: 'Tira Stats Adrenalyn',
+      sectionTag: 'Etiqueta Sección / Rareza'
+    };
+
+    const BACK_MOD_LABELS = {
+      header: 'Cabecera (Código, Rareza y Media)',
+      bio: 'Ficha Técnica (Escudo, Club, Bandera)',
+      radar: 'Radar SVG (DEF / CON / ATA / PTS)',
+      stats: 'Tarjetas de Stats',
+      economy: 'Suma Total / Valoración',
+      seal: 'Sello Oficial de Edición'
+    };
+
+    function ensureTallerState() {
+      if (!state.taller) {
+        state.taller = {
+          selectedElId: 'playerName',
+          rightTab: 'section',
+          dragMode: false,
+          shadersEnabled: true,
+          autoOrbit: false,
+          orbitRaf: null,
+          lighting: 'stadium',
+          zoom: 100
+        };
+      }
+      return state.taller;
+    }
+
+    function fillOptionList(selectId, pairs, currentVal) {
+      const el = document.getElementById(selectId);
+      if (!el) return;
+      if (el.options.length === 0) {
+        el.innerHTML = pairs.map(([v, l]) => `<option value="${v}">${l}</option>`).join('');
+      }
+      if (currentVal !== undefined && pairs.some(([v]) => v === currentVal)) el.value = currentVal;
+    }
+
+    function ensureExtendedSectionSchema(sec) {
+      ensureSectionHasAdrenalynStrip(sec);
+      if (!sec.silhouette) sec.silhouette = 'rounded';
+      if (!sec.frameStyle) sec.frameStyle = 'standard';
+      if (!sec.textFinish) sec.textFinish = 'solid';
+      if (!sec.ovrShape) sec.ovrShape = 'rounded';
+      if (!sec.portraitFit) sec.portraitFit = 'fade';
+      if (!sec.gradType) sec.gradType = 'double_diag';
+      if (!sec.pattern) sec.pattern = 'none';
+      if (!sec.patternBlend) sec.patternBlend = 'overlay';
+      if (sec.patternOpacity === undefined) sec.patternOpacity = 35;
+      if (sec.borderWidthCqw === undefined) sec.borderWidthCqw = 3;
+      if (sec.borderRadiusCqw === undefined) sec.borderRadiusCqw = 8.5;
+      if (sec.letterSpacing === undefined) sec.letterSpacing = 0.02;
+      if (!sec.extraLayer) {
+        sec.extraLayer = { visible: false, preset: 'none', url: '', depth: 'background', blendMode: 'screen', x: 50, y: 38, scale: 115, opacity: 65, rotation: 0, z: 6 };
+      }
+      if (!sec.frontElements.some(e => e.id === 'clubLeague')) {
+        sec.frontElements.push({ id: 'clubLeague', visible: false, x: 50, y: 71, scale: 1.0, z: 22, color: '#e2e8f0', bg: 'transparent' });
+      }
+      if (!sec.back) sec.back = { bg1: '#1e293b', bg2: '#070b14', accent: '#38bdf8', text: '#f8fafc' };
+      if (!sec.back.modules) sec.back.modules = { header: true, bio: true, radar: true, stats: true, economy: true, seal: true };
+      return sec;
+    }
+
+    function ensureExtendedRaritySchema(rar) {
+      if (!rar.foilBlendMode) rar.foilBlendMode = rar.blendMode || 'overlay';
+      if (!rar.foilPattern2) rar.foilPattern2 = 'none';
+      if (!rar.foilBlendMode2) rar.foilBlendMode2 = 'screen';
+      if (rar.foilOpacity2 === undefined) rar.foilOpacity2 = 0;
+      if (rar.saturation === undefined) rar.saturation = 100;
+      if (rar.contrast === undefined) rar.contrast = 100;
+      if (!rar.rimBlendMode) rar.rimBlendMode = 'soft-light';
+      if (!rar.particleShape) rar.particleShape = 'mixed';
+      return rar;
+    }
+
+    function getActiveTallerSelection() {
+      const pSel = document.getElementById('taller-player-select');
+      const sSel = document.getElementById('taller-section-select');
+      const rSel = document.getElementById('taller-rarity-select');
+      const card = db.cartas.find(c => c.id === pSel?.value) || db.cartas[0];
+      const sectionName = sSel?.value || card?.seccion || 'Base';
+      const rarityId = rSel?.value || 'comun';
+      const sec = ensureExtendedSectionSchema(getSectionDesign(sectionName));
+      const rar = ensureExtendedRaritySchema(getRarityMeta(rarityId));
+      return { card, sectionName, rarityId, sec, rar };
+    }
+
     function populateWorkshopSelectors() {
+      ensureTallerState();
       const pSel = document.getElementById('taller-player-select');
       const rSel = document.getElementById('taller-rarity-select');
       const sSel = document.getElementById('taller-section-select');
@@ -4249,6 +5195,12 @@
       const curS = sSel.value;
       sSel.innerHTML = secNames.map(s => `<option value="${s}">${s}</option>`).join('');
       if (curS && secNames.includes(curS)) sSel.value = curS;
+
+      // Rellenar listas extensas de modos de mezcla y texturas Foil
+      ['taller-extra-blend', 'taller-sec-pattern-blend', 'taller-rar-blend', 'taller-rar-foil-blend', 'taller-rar-foil-blend2', 'taller-rar-rim-blend']
+        .forEach(id => fillOptionList(id, BLEND_MODE_OPTIONS));
+      ['taller-rar-foil-pattern', 'taller-rar-foil-pattern2']
+        .forEach(id => fillOptionList(id, FOIL_PATTERN_OPTIONS));
     }
 
     function setAdrenalynMode(mode) {
@@ -4264,82 +5216,536 @@
       const btnAdr = document.getElementById('btn-mode-adrenalyn');
       const btnStd = document.getElementById('btn-mode-estandar');
       if (!btnAdr || !btnStd) return;
-
       btnAdr.className = isAdr
-        ? 'px-3.5 py-2 rounded-xl text-xs font-extrabold transition border inline-flex items-center gap-1.5 bg-amber-400 text-slate-950 border-amber-300 shadow'
-        : 'px-3.5 py-2 rounded-xl text-xs font-extrabold transition border inline-flex items-center gap-1.5 bg-slate-900 text-slate-300 border-white/10 hover:bg-white/10';
-
+        ? 'px-3 py-1.5 rounded-xl text-xs font-extrabold transition border inline-flex items-center gap-1.5 bg-amber-400 text-slate-950 border-amber-300 shadow'
+        : 'px-3 py-1.5 rounded-xl text-xs font-extrabold transition border inline-flex items-center gap-1.5 bg-slate-900 text-slate-300 border-white/10 hover:bg-white/10';
       btnStd.className = !isAdr
-        ? 'px-3.5 py-2 rounded-xl text-xs font-extrabold transition border inline-flex items-center gap-1.5 bg-emerald-400 text-slate-950 border-emerald-300 shadow'
-        : 'px-3.5 py-2 rounded-xl text-xs font-extrabold transition border inline-flex items-center gap-1.5 bg-slate-900 text-slate-300 border-white/10 hover:bg-white/10';
+        ? 'px-3 py-1.5 rounded-xl text-xs font-extrabold transition border inline-flex items-center gap-1.5 bg-emerald-400 text-slate-950 border-emerald-300 shadow'
+        : 'px-3 py-1.5 rounded-xl text-xs font-extrabold transition border inline-flex items-center gap-1.5 bg-slate-900 text-slate-300 border-white/10 hover:bg-white/10';
+    }
+
+    function onTallerTargetChange(kind) {
+      if (kind === 'player') {
+        const { card } = getActiveTallerSelection();
+        const sSel = document.getElementById('taller-section-select');
+        if (card?.seccion && sSel && [...sSel.options].some(o => o.value === card.seccion)) {
+          sSel.value = card.seccion;
+        }
+      }
+      syncTallerControlsFromState();
+      renderTallerPreviewOnly();
+    }
+
+    function syncTallerControlsFromState() {
+      if (!document.getElementById('taller-player-select') || db.cartas.length === 0) return;
+      const { card, sec, rar } = getActiveTallerSelection();
+
+      const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+      const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      const setChk = (id, v) => { const el = document.getElementById(id); if (el) el.checked = !!v; };
+
+      setTxt('taller-left-sec-name', sec.name);
+      setTxt('taller-sec-label-right', sec.name);
+      setTxt('taller-rar-label-right', rar.name);
+
+      setVal('taller-sec-font', sec.fontFamily || 'font-montserrat');
+      setVal('taller-sec-text-finish', sec.textFinish || 'solid');
+      setVal('taller-sec-ovr-shape', sec.ovrShape || 'rounded');
+      setVal('taller-letter-spacing', sec.letterSpacing ?? 0.02);
+      setTxt('taller-letter-spacing-val', `${(sec.letterSpacing ?? 0.02).toFixed(2)}em`);
+      setVal('taller-portrait-fit', sec.portraitFit || 'fade');
+      setVal('taller-player-url', card?.imagen_jugador || '');
+
+      const ex = sec.extraLayer;
+      setChk('taller-extra-visible', ex.visible);
+      setVal('taller-extra-preset', ex.preset || 'none');
+      setVal('taller-extra-url', ex.url || '');
+      setVal('taller-extra-depth', ex.depth || 'background');
+      setVal('taller-extra-blend', ex.blendMode || 'screen');
+      setVal('taller-extra-x', ex.x ?? 50); setTxt('taller-extra-x-val', `${ex.x ?? 50}%`);
+      setVal('taller-extra-y', ex.y ?? 38); setTxt('taller-extra-y-val', `${ex.y ?? 38}%`);
+      setVal('taller-extra-scale', ex.scale ?? 115); setTxt('taller-extra-scale-val', `${ex.scale ?? 115}%`);
+      setVal('taller-extra-op', ex.opacity ?? 65); setTxt('taller-extra-op-val', `${ex.opacity ?? 65}%`);
+      setVal('taller-extra-rot', ex.rotation ?? 0); setTxt('taller-extra-rot-val', `${ex.rotation ?? 0}°`);
+      setVal('taller-extra-z', ex.z ?? 6); setTxt('taller-extra-z-val', `${ex.z ?? 6}px`);
+
+      setVal('taller-sec-silhouette', sec.silhouette || 'rounded');
+      setVal('taller-sec-frame-style', sec.frameStyle || 'standard');
+      setVal('taller-sec-frame-c1', toSafeHex(sec.frameC1, '#94a3b8'));
+      setVal('taller-sec-frame-c2', toSafeHex(sec.frameC2, '#334155'));
+      setVal('taller-sec-bevel-c', toSafeHex(sec.bevelC, '#f8fafc'));
+      setVal('taller-sec-border-w', sec.borderWidthCqw ?? 3); setTxt('taller-sec-border-w-val', `${sec.borderWidthCqw ?? 3}cqw`);
+      setVal('taller-sec-radius', sec.borderRadiusCqw ?? 8.5); setTxt('taller-sec-radius-val', `${sec.borderRadiusCqw ?? 8.5}`);
+      setVal('taller-sec-glow', sec.frameGlow ?? 0); setTxt('taller-sec-glow-val', `${sec.frameGlow ?? 0}px`);
+
+      setVal('taller-sec-grad-type', sec.gradType || 'double_diag');
+      setVal('taller-sec-grad-angle', sec.gradAngle ?? 160); setTxt('taller-sec-grad-angle-val', `${sec.gradAngle ?? 160}°`);
+      setVal('taller-sec-grad-c1', toSafeHex(sec.gradC1, '#1e293b'));
+      setVal('taller-sec-grad-c2', toSafeHex(sec.gradC2, '#0f172a'));
+      setVal('taller-sec-grad-c3', toSafeHex(sec.gradC3, '#060a14'));
+      setVal('taller-sec-pattern', sec.pattern || 'none');
+      setVal('taller-sec-pattern-blend', sec.patternBlend || 'overlay');
+      setVal('taller-sec-pattern-op', sec.patternOpacity ?? 35); setTxt('taller-sec-pattern-op-val', `${sec.patternOpacity ?? 35}%`);
+
+      setVal('taller-back-bg1', toSafeHex(sec.back.bg1, '#1e293b'));
+      setVal('taller-back-bg2', toSafeHex(sec.back.bg2, '#070b14'));
+      setVal('taller-back-accent', toSafeHex(sec.back.accent, '#38bdf8'));
+      setVal('taller-back-text', toSafeHex(sec.back.text, '#f8fafc'));
+
+      setVal('taller-rar-shader-type', rar.shaderType || 'matte');
+      setVal('taller-rar-blend', rar.blendMode || 'overlay');
+      setVal('taller-rar-glow-c1', toSafeHex(rar.glowC1, '#adb2b8'));
+      setVal('taller-rar-glow-c2', toSafeHex(rar.glowC2, '#64748b'));
+      setVal('taller-rar-intensity', rar.intensity ?? 0); setTxt('taller-rar-intensity-val', `${rar.intensity ?? 0}%`);
+      setVal('taller-rar-irid', rar.iridescence ?? 0); setTxt('taller-rar-irid-val', `${rar.iridescence ?? 0}%`);
+      setVal('taller-rar-sat', rar.saturation ?? 100); setTxt('taller-rar-sat-val', `${rar.saturation ?? 100}%`);
+      setVal('taller-rar-con', rar.contrast ?? 100); setTxt('taller-rar-con-val', `${rar.contrast ?? 100}%`);
+      setVal('taller-rar-speed', rar.speed ?? 4); setTxt('taller-rar-speed-val', `${rar.speed ?? 4}s`);
+      setVal('taller-rar-parallax', rar.parallax ?? 1); setTxt('taller-rar-parallax-val', `${rar.parallax ?? 1}x`);
+
+      setVal('taller-rar-foil-pattern', rar.foilPattern || 'none');
+      setVal('taller-rar-foil-blend', rar.foilBlendMode || rar.blendMode || 'overlay');
+      setVal('taller-rar-foil-op', rar.foilOpacity ?? 0); setTxt('taller-rar-foil-op-val', `${rar.foilOpacity ?? 0}%`);
+      setVal('taller-rar-foil-pattern2', rar.foilPattern2 || 'none');
+      setVal('taller-rar-foil-blend2', rar.foilBlendMode2 || 'screen');
+      setVal('taller-rar-foil-op2', rar.foilOpacity2 ?? 0); setTxt('taller-rar-foil-op2-val', `${rar.foilOpacity2 ?? 0}%`);
+
+      setChk('taller-rar-particles-on', rar.particlesEnabled);
+      setVal('taller-rar-part-shape', rar.particleShape || 'mixed');
+      setVal('taller-rar-rim-blend', rar.rimBlendMode || 'soft-light');
+      setVal('taller-rar-part-color', toSafeHex(rar.particleColor, '#ffffff'));
+      setVal('taller-rar-part-count', rar.particleCount ?? 8); setTxt('taller-rar-part-count-val', rar.particleCount ?? 8);
+      setVal('taller-rar-rim', rar.rimGlint ?? 0); setTxt('taller-rar-rim-val', `${rar.rimGlint ?? 0}%`);
+
+      renderTallerLayersList();
+      renderTallerElementInspector();
+      renderTallerBackModulesList();
+    }
+
+    function toSafeHex(val, fallback) {
+      return typeof val === 'string' && /^#[0-9a-fA-F]{6}$/.test(val.trim()) ? val.trim() : fallback;
+    }
+
+    function renderTallerLayersList() {
+      const listEl = document.getElementById('taller-front-elements-list');
+      if (!listEl) return;
+      const { sec } = getActiveTallerSelection();
+      const selId = ensureTallerState().selectedElId;
+      listEl.innerHTML = sec.frontElements.map(el => `
+        <div onclick="selectTallerElement('${el.id}')" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg cursor-pointer border text-[11px] transition ${selId === el.id ? 'bg-sky-500/20 border-sky-400 text-white font-bold' : 'bg-slate-950/70 border-white/10 text-slate-300 hover:bg-white/5'}">
+          <span class="truncate">${FRONT_EL_LABELS[el.id] || el.id}</span>
+          <input type="checkbox" ${el.visible !== false ? 'checked' : ''} onclick="event.stopPropagation(); toggleTallerElementVis('${el.id}', this.checked)" class="accent-emerald-400 cursor-pointer" />
+        </div>
+      `).join('');
+    }
+
+    function renderTallerElementInspector() {
+      const box = document.getElementById('taller-front-element-inspector');
+      if (!box) return;
+      const { sec } = getActiveTallerSelection();
+      const selId = ensureTallerState().selectedElId;
+      const el = sec.frontElements.find(e => e.id === selId) || sec.frontElements[0];
+      if (!el) return;
+      box.innerHTML = `
+        <div class="flex items-center justify-between">
+          <span class="font-bold text-sky-300">${FRONT_EL_LABELS[el.id] || el.id}</span>
+          <button onclick="updateTallerEl('${el.id}','bg', '${el.bg && el.bg !== 'transparent' ? 'transparent' : 'rgba(7,11,20,0.82)'}')" class="text-[10px] px-2 py-0.5 rounded bg-white/10 text-slate-200 hover:bg-white/20">
+            ${el.bg && el.bg !== 'transparent' ? 'Quitar fondo' : 'Poner fondo'}
+          </button>
+        </div>
+        <div class="grid grid-cols-2 gap-x-2 gap-y-1.5 text-[10px]">
+          <div><label class="flex justify-between text-slate-400"><span>Pos X</span><span>${Math.round(el.x)}%</span></label><input type="range" min="0" max="100" step="0.5" value="${el.x}" oninput="updateTallerEl('${el.id}','x',Number(this.value))" class="w-full" /></div>
+          <div><label class="flex justify-between text-slate-400"><span>Pos Y</span><span>${Math.round(el.y)}%</span></label><input type="range" min="0" max="100" step="0.5" value="${el.y}" oninput="updateTallerEl('${el.id}','y',Number(this.value))" class="w-full" /></div>
+          <div><label class="flex justify-between text-slate-400"><span>Escala</span><span>${Number(el.scale).toFixed(2)}x</span></label><input type="range" min="0.4" max="2.6" step="0.05" value="${el.scale}" oninput="updateTallerEl('${el.id}','scale',Number(this.value))" class="w-full" /></div>
+          <div><label class="flex justify-between text-slate-400"><span>Prof. Z</span><span>${el.z || 0}px</span></label><input type="range" min="0" max="60" value="${el.z || 0}" oninput="updateTallerEl('${el.id}','z',Number(this.value))" class="w-full" /></div>
+          <label class="col-span-2 flex items-center justify-between pt-1">
+            <span class="text-slate-400">Color de texto / tinta</span>
+            <input type="color" value="${toSafeHex(el.color, '#ffffff')}" oninput="updateTallerEl('${el.id}','color',this.value)" class="w-14 h-6 rounded bg-transparent cursor-pointer" />
+          </label>
+        </div>
+      `;
+    }
+
+    function renderTallerBackModulesList() {
+      const box = document.getElementById('taller-back-modules-list');
+      if (!box) return;
+      const { sec } = getActiveTallerSelection();
+      box.innerHTML = Object.entries(BACK_MOD_LABELS).map(([k, lbl]) => `
+        <label class="flex items-center justify-between px-3 py-2 rounded-lg bg-slate-950/75 border border-white/10 text-xs text-slate-200 cursor-pointer">
+          <span>${lbl}</span>
+          <input type="checkbox" ${sec.back.modules[k] !== false ? 'checked' : ''} onchange="updateTallerBackMod('${k}', this.checked)" class="accent-sky-400" />
+        </label>
+      `).join('');
+    }
+
+    function renderTallerPreviewOnly() {
+      const slot = document.getElementById('taller-card-slot');
+      if (!slot || db.cartas.length === 0) return;
+      const { card, sectionName, rarityId, rar } = getActiveTallerSelection();
+      const adr = getAdrenalynRatings(card);
+
+      slot.innerHTML = renderCardHTML(card, rarityId, {
+        sectionOverride: sectionName,
+        flipped: state.workshopFlipped,
+        flippable: true,
+        hideShaders: !ensureTallerState().shadersEnabled,
+        workshopEditable: true
+      });
+
+      const ped = document.getElementById('taller-pedestal');
+      if (ped) ped.style.setProperty('--pedestal-glow', `${rar.glowC1}77`);
+
+      const badge = document.getElementById('taller-active-combo-badge');
+      if (badge) badge.textContent = `Sección: ${sectionName} · Rareza: ${rar.name}`;
+
+      const summary = document.getElementById('taller-adrenalyn-summary');
+      if (summary) {
+        summary.innerHTML = `<div class="grid grid-cols-4 gap-1.5 text-center"><div class="bg-black/40 rounded p-1"><span class="block text-[9px] text-slate-400 font-bold">${adr.l1}</span><span class="font-black text-white">${adr.def}</span></div><div class="bg-black/40 rounded p-1"><span class="block text-[9px] text-slate-400 font-bold">${adr.l2}</span><span class="font-black text-white">${adr.con}</span></div><div class="bg-black/40 rounded p-1"><span class="block text-[9px] text-slate-400 font-bold">${adr.l3}</span><span class="font-black text-white">${adr.ata}</span></div><div class="bg-amber-500/20 rounded p-1 border border-amber-400/40"><span class="block text-[9px] text-amber-300 font-bold">${adr.lTotal}</span><span class="font-black text-amber-200">${adr.pts}</span></div></div>`;
+      }
+
+      const strip = document.getElementById('taller-rarities-strip');
+      if (strip) {
+        strip.innerHTML = getOrderedRarities().map(r => `
+          <div onclick="document.getElementById('taller-rarity-select').value='${r.id}'; onTallerTargetChange('rarity');" title="${r.tier}. ${r.name}" class="mini-rarity-tile flex items-end justify-center p-0.5 text-[7.5px] font-black uppercase text-center border ${r.id === rarityId ? 'ring-2 ring-white border-white scale-105' : 'border-white/15 opacity-80'}" style="background: linear-gradient(145deg, ${r.glowC1}, ${r.glowC2}); color:#0f172a;">
+            <span class="bg-black/65 text-white px-1 rounded truncate w-full">${r.name}</span>
+          </div>
+        `).join('');
+      }
     }
 
     function renderWorkshop() {
       syncAdrenalynModeButtons();
-      const pSel = document.getElementById('taller-player-select');
-      const rSel = document.getElementById('taller-rarity-select');
-      const sSel = document.getElementById('taller-section-select');
-      if (!pSel || !rSel || !sSel || db.cartas.length === 0) return;
+      syncTallerControlsFromState();
+      renderTallerPreviewOnly();
+    }
 
-      const card = db.cartas.find(c => c.id === pSel.value) || db.cartas[0];
-      const rarityId = rSel.value || 'comun';
-      const sectionName = sSel.value || card.seccion || 'Base';
-      const rar = getRarityMeta(rarityId);
-      const adr = getAdrenalynRatings(card);
-
-      const summary = document.getElementById('taller-adrenalyn-summary');
-      if (summary) {
-        summary.innerHTML = `
-          <div class="flex items-center justify-between border-b border-white/10 pb-1.5">
-            <span class="font-bold text-slate-300">Desglose de Valoración (${isAdrenalynActive() ? 'Adrenalyn' : 'Clásico'}):</span>
-            <span class="font-mono font-bold text-emerald-300">${card.id}</span>
-          </div>
-          <div class="grid grid-cols-4 gap-2 text-center pt-1">
-            <div class="bg-black/40 rounded-lg p-1.5 border border-white/5">
-              <span class="block text-[10px] text-slate-400 font-bold">${adr.l1}</span>
-              <span class="text-sm font-black text-white">${adr.def}</span>
-            </div>
-            <div class="bg-black/40 rounded-lg p-1.5 border border-white/5">
-              <span class="block text-[10px] text-slate-400 font-bold">${adr.l2}</span>
-              <span class="text-sm font-black text-white">${adr.con}</span>
-            </div>
-            <div class="bg-black/40 rounded-lg p-1.5 border border-white/5">
-              <span class="block text-[10px] text-slate-400 font-bold">${adr.l3}</span>
-              <span class="text-sm font-black text-white">${adr.ata}</span>
-            </div>
-            <div class="bg-amber-500/20 rounded-lg p-1.5 border border-amber-400/40">
-              <span class="block text-[10px] text-amber-300 font-bold">${adr.lTotal}</span>
-              <span class="text-sm font-black text-amber-200">${adr.pts}</span>
-            </div>
-          </div>
-        `;
+    /* Mutadores en tiempo real sin pérdida de foco */
+    function updateTallerSec(prop, value) {
+      const { sec } = getActiveTallerSelection();
+      sec[prop] = value;
+      const mapLbl = {
+        borderWidthCqw: ['taller-sec-border-w-val', `${value}cqw`],
+        borderRadiusCqw: ['taller-sec-radius-val', `${value}`],
+        frameGlow: ['taller-sec-glow-val', `${value}px`],
+        gradAngle: ['taller-sec-grad-angle-val', `${value}°`],
+        patternOpacity: ['taller-sec-pattern-op-val', `${value}%`],
+        letterSpacing: ['taller-letter-spacing-val', `${Number(value).toFixed(2)}em`]
+      };
+      if (mapLbl[prop]) {
+        const el = document.getElementById(mapLbl[prop][0]);
+        if (el) el.textContent = mapLbl[prop][1];
       }
+      renderTallerPreviewOnly();
+    }
 
-      const slot = document.getElementById('taller-card-slot');
-      if (slot) {
-        slot.innerHTML = renderCardHTML(card, rarityId, {
-          sectionOverride: sectionName,
-          flipped: state.workshopFlipped,
-          flippable: true
-        });
+    function updateTallerRar(prop, value) {
+      const { rar } = getActiveTallerSelection();
+      rar[prop] = value;
+      const mapLbl = {
+        intensity: ['taller-rar-intensity-val', `${value}%`],
+        iridescence: ['taller-rar-irid-val', `${value}%`],
+        saturation: ['taller-rar-sat-val', `${value}%`],
+        contrast: ['taller-rar-con-val', `${value}%`],
+        speed: ['taller-rar-speed-val', `${value}s`],
+        parallax: ['taller-rar-parallax-val', `${value}x`],
+        foilOpacity: ['taller-rar-foil-op-val', `${value}%`],
+        foilOpacity2: ['taller-rar-foil-op2-val', `${value}%`],
+        particleCount: ['taller-rar-part-count-val', `${value}`],
+        rimGlint: ['taller-rar-rim-val', `${value}%`]
+      };
+      if (mapLbl[prop]) {
+        const el = document.getElementById(mapLbl[prop][0]);
+        if (el) el.textContent = mapLbl[prop][1];
       }
+      renderTallerPreviewOnly();
+    }
 
-      const ped = document.getElementById('taller-pedestal');
-      if (ped) ped.style.setProperty('--pedestal-glow', `${rar.glowC1}77`);
+    function updateTallerEl(elId, prop, value) {
+      const { sec } = getActiveTallerSelection();
+      const el = sec.frontElements.find(e => e.id === elId);
+      if (!el) return;
+      el[prop] = value;
+      if (prop === 'bg') renderTallerElementInspector();
+      renderTallerPreviewOnly();
+    }
+
+    function toggleTallerElementVis(elId, checked) {
+      updateTallerEl(elId, 'visible', checked);
+    }
+
+    function selectTallerElement(elId) {
+      ensureTallerState().selectedElId = elId;
+      renderTallerLayersList();
+      renderTallerElementInspector();
+      renderTallerPreviewOnly();
+    }
+
+    function updateTallerExtra(prop, value) {
+      const { sec } = getActiveTallerSelection();
+      sec.extraLayer[prop] = value;
+      const mapLbl = {
+        x: ['taller-extra-x-val', `${value}%`],
+        y: ['taller-extra-y-val', `${value}%`],
+        scale: ['taller-extra-scale-val', `${value}%`],
+        opacity: ['taller-extra-op-val', `${value}%`],
+        rotation: ['taller-extra-rot-val', `${value}°`],
+        z: ['taller-extra-z-val', `${value}px`]
+      };
+      if (mapLbl[prop]) {
+        const el = document.getElementById(mapLbl[prop][0]);
+        if (el) el.textContent = mapLbl[prop][1];
+      }
+      renderTallerPreviewOnly();
+    }
+
+    function applyTallerExtraPreset(preset) {
+      const { sec } = getActiveTallerSelection();
+      sec.extraLayer.preset = preset;
+      if (preset === 'none') { sec.extraLayer.visible = false; sec.extraLayer.url = ''; }
+      else if (EXTRA_PRESET_GRAPHICS[preset]) { sec.extraLayer.visible = true; sec.extraLayer.url = EXTRA_PRESET_GRAPHICS[preset]; }
+      syncTallerControlsFromState();
+      renderTallerPreviewOnly();
+    }
+
+    function updateTallerExtraUrl(url) {
+      const { sec } = getActiveTallerSelection();
+      sec.extraLayer.preset = 'custom';
+      sec.extraLayer.url = url.trim();
+      if (sec.extraLayer.url) sec.extraLayer.visible = true;
+      renderTallerPreviewOnly();
+    }
+
+    function handleTallerExtraUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const { sec } = getActiveTallerSelection();
+        sec.extraLayer.preset = 'custom';
+        sec.extraLayer.url = reader.result;
+        sec.extraLayer.visible = true;
+        syncTallerControlsFromState();
+        renderTallerPreviewOnly();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function applyTallerExtraToAllSections() {
+      const { sec } = getActiveTallerSelection();
+      Object.values(db.sections).forEach(other => {
+        other.extraLayer = JSON.parse(JSON.stringify(sec.extraLayer));
+      });
+      persistTallerTheme();
+      showToast('Capa extra aplicada a todas las secciones.', 'success');
+    }
+
+    function updateTallerPlayerPhoto(url) {
+      const { card } = getActiveTallerSelection();
+      if (!card) return;
+      card.imagen_jugador = url.trim();
+      renderTallerPreviewOnly();
+    }
+
+    function handleTallerPlayerUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const { card } = getActiveTallerSelection();
+        if (!card) return;
+        card.imagen_jugador = reader.result;
+        syncTallerControlsFromState();
+        renderTallerPreviewOnly();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function updateTallerBack(prop, value) {
+      const { sec } = getActiveTallerSelection();
+      sec.back[prop] = value;
+      renderTallerPreviewOnly();
+    }
+
+    function updateTallerBackMod(modKey, checked) {
+      const { sec } = getActiveTallerSelection();
+      sec.back.modules[modKey] = checked;
+      renderTallerPreviewOnly();
+    }
+
+    function setTallerCardFace(face) {
+      state.workshopFlipped = face === 'back';
+      document.getElementById('taller-left-front-controls')?.classList.toggle('hidden', state.workshopFlipped);
+      document.getElementById('taller-left-back-controls')?.classList.toggle('hidden', !state.workshopFlipped);
+      document.getElementById('taller-face-btn-front').className = !state.workshopFlipped ? 'py-1.5 rounded-lg text-xs font-extrabold transition bg-sky-500 text-slate-950 shadow' : 'py-1.5 rounded-lg text-xs font-extrabold transition text-slate-400 hover:text-white';
+      document.getElementById('taller-face-btn-back').className = state.workshopFlipped ? 'py-1.5 rounded-lg text-xs font-extrabold transition bg-sky-500 text-slate-950 shadow' : 'py-1.5 rounded-lg text-xs font-extrabold transition text-slate-400 hover:text-white';
+      renderTallerPreviewOnly();
+    }
+
+    function setTallerRightTab(tab) {
+      ensureTallerState().rightTab = tab;
+      document.getElementById('taller-right-panel-section')?.classList.toggle('hidden', tab !== 'section');
+      document.getElementById('taller-right-panel-rarity')?.classList.toggle('hidden', tab !== 'rarity');
+      document.getElementById('taller-right-tab-section').className = tab === 'section' ? 'py-2 rounded-lg text-xs font-extrabold transition bg-amber-400 text-slate-950 shadow' : 'py-2 rounded-lg text-xs font-extrabold transition text-slate-400 hover:text-white';
+      document.getElementById('taller-right-tab-rarity').className = tab === 'rarity' ? 'py-2 rounded-lg text-xs font-extrabold transition bg-fuchsia-400 text-slate-950 shadow' : 'py-2 rounded-lg text-xs font-extrabold transition text-slate-400 hover:text-white';
+    }
+
+    function setTallerLighting(preset) {
+      ensureTallerState().lighting = preset;
+      const stage = document.getElementById('taller-center-stage');
+      if (!stage) return;
+      stage.classList.remove('taller-light-stadium', 'taller-light-golden', 'taller-light-cyber', 'taller-light-white', 'taller-light-uv');
+      stage.classList.add(`taller-light-${preset}`);
+    }
+
+    function setTallerZoom(pct) {
+      ensureTallerState().zoom = Number(pct);
+      const wrap = document.getElementById('taller-zoom-wrap');
+      const lbl = document.getElementById('taller-zoom-val');
+      if (wrap) wrap.style.transform = `scale(${(pct / 100).toFixed(2)})`;
+      if (lbl) lbl.textContent = `${pct}%`;
+    }
+
+    function toggleTallerShaders() {
+      const ts = ensureTallerState();
+      ts.shadersEnabled = !ts.shadersEnabled;
+      const btn = document.getElementById('taller-btn-shaders');
+      if (btn) btn.textContent = ts.shadersEnabled ? 'Shaders: ON' : 'Shaders: OFF';
+      renderTallerPreviewOnly();
+    }
+
+    function toggleTallerDragMode() {
+      const ts = ensureTallerState();
+      ts.dragMode = !ts.dragMode;
+      const btn = document.getElementById('taller-btn-drag');
+      if (btn) btn.textContent = ts.dragMode ? 'Arrastrar: ON' : 'Arrastrar: OFF';
+      renderTallerPreviewOnly();
+    }
+
+    function toggleTallerAutoOrbit() {
+      const ts = ensureTallerState();
+      ts.autoOrbit = !ts.autoOrbit;
+      const btn = document.getElementById('taller-btn-orbit');
+      if (btn) btn.textContent = ts.autoOrbit ? 'Órbita 3D: ON' : 'Órbita 3D: OFF';
+      if (ts.autoOrbit) {
+        const tick = (t) => {
+          if (!ts.autoOrbit) return;
+          const stageEl = document.querySelector('#taller-card-slot .card-stage');
+          if (stageEl) {
+            const ry = Math.sin(t / 1100) * 18;
+            const rx = Math.cos(t / 1500) * 10;
+            const mx = 50 + Math.sin(t / 1100) * 38;
+            const my = 50 + Math.cos(t / 1500) * 34;
+            stageEl.style.setProperty('--rx', `${rx.toFixed(2)}deg`);
+            stageEl.style.setProperty('--ry', `${ry.toFixed(2)}deg`);
+            stageEl.style.setProperty('--mx', `${mx.toFixed(1)}%`);
+            stageEl.style.setProperty('--my', `${my.toFixed(1)}%`);
+            stageEl.style.setProperty('--angle', `${Math.round((t / 18) % 360)}deg`);
+            stageEl.style.setProperty('--hue-shift', `${Math.round(ry * 4)}deg`);
+          }
+          ts.orbitRaf = requestAnimationFrame(tick);
+        };
+        ts.orbitRaf = requestAnimationFrame(tick);
+      } else if (ts.orbitRaf) {
+        cancelAnimationFrame(ts.orbitRaf);
+      }
+    }
+
+    function startTallerDrag(e, elId) {
+      if (!ensureTallerState().dragMode) return;
+      e.stopPropagation();
+      e.preventDefault();
+      ensureTallerState().selectedElId = elId;
+      const stageEl = document.querySelector('#taller-card-slot .card-stage');
+      if (!stageEl) return;
+      const rect = stageEl.getBoundingClientRect();
+      const { sec } = getActiveTallerSelection();
+      const target = elId === '__extra_layer__'
+        ? sec.extraLayer
+        : sec.frontElements.find(x => x.id === elId);
+      if (!target) return;
+
+      const onMove = (ev) => {
+        const px = Math.max(0, Math.min(100, ((ev.clientX - rect.left) / rect.width) * 100));
+        const py = Math.max(0, Math.min(100, ((ev.clientY - rect.top) / rect.height) * 100));
+        target.x = Number(px.toFixed(1));
+        target.y = Number(py.toFixed(1));
+        renderTallerPreviewOnly();
+      };
+      const onUp = () => {
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onUp);
+        syncTallerControlsFromState();
+      };
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onUp);
+    }
+
+    function resetTallerSectionLayout() {
+      const { sectionName } = getActiveTallerSelection();
+      db.sections[sectionName] = ensureExtendedSectionSchema(deriveSectionFromMaster(sectionName));
+      persistTallerTheme();
+      syncTallerControlsFromState();
+      renderAllViews();
+      showToast(`Diseño de "${sectionName}" restaurado.`, 'info');
+    }
+
+    function addNewTallerSection() {
+      const name = prompt('Nombre de la nueva sección visual (coincidente con tu columna "seccion" de Google Sheets):');
+      if (!name || !name.trim()) return;
+      const clean = name.trim();
+      db.sections[clean] = ensureExtendedSectionSchema(deriveSectionFromMaster(clean));
+      persistTallerTheme();
+      populateAlbumFilters();
+      populateWorkshopSelectors();
+      document.getElementById('taller-section-select').value = clean;
+      syncTallerControlsFromState();
+      renderTallerPreviewOnly();
+      showToast(`Sección "${clean}" creada y lista para editar.`, 'success');
+    }
+
+    function persistTallerTheme() {
+      localStorage.setItem(CUSTOM_DESIGN_KEY, JSON.stringify({
+        sections: db.sections,
+        rarities: db.rarities
+      }));
+    }
+
+    function applyTallerSectionToGame() {
+      const { sectionName } = getActiveTallerSelection();
+      persistTallerTheme();
+      populateAlbumFilters();
+      renderAlbum();
+      renderPacksStore();
+      renderExchange();
+      showToast(`Diseño aplicado y guardado en la sección "${sectionName}".`, 'success');
+    }
+
+    function applyTallerRarityToGame() {
+      const { rar } = getActiveTallerSelection();
+      persistTallerTheme();
+      renderAlbum();
+      renderPacksStore();
+      renderExchange();
+      showToast(`Brillos y mezclas aplicados a la rareza "${rar.name}".`, 'success');
+    }
+
+    function exportWorkshopJSON() {
+      const payload = JSON.stringify({ version: '4.0', sections: db.sections, rarities: db.rarities }, null, 2);
+      const area = document.getElementById('json-editor-input');
+      if (area) area.value = payload;
+      openJsonModal();
+      showToast('JSON actual cargado en el modal (puedes copiarlo o pegarlo en otro navegador).', 'info');
     }
 
     function toggleWorkshopFlip() {
-      state.workshopFlipped = !state.workshopFlipped;
-      renderWorkshop();
+      setTallerCardFace(state.workshopFlipped ? 'front' : 'back');
       const rSel = document.getElementById('taller-rarity-select');
       SoundFX.playFlip(getRarityMeta(rSel?.value || 'comun').tier);
     }
 
     function openWorkshopInMuseum() {
-      const pSel = document.getElementById('taller-player-select');
-      const rSel = document.getElementById('taller-rarity-select');
-      const card = db.cartas.find(c => c.id === pSel?.value) || db.cartas[0];
-      openInspectorForCard(card, rSel?.value || 'comun');
+      const { card, rarityId } = getActiveTallerSelection();
+      openInspectorForCard(card, rarityId);
     }
 
     /* ==========================================================================
@@ -4715,6 +6121,9 @@
               if (r.multiplicador_valor) db.rarities[key].mult = Number(r.multiplicador_valor);
               if (r.color_1) db.rarities[key].glowC1 = String(r.color_1).trim();
               if (r.color_2) db.rarities[key].glowC2 = String(r.color_2).trim();
+              if (r.blend_mode) db.rarities[key].blendMode = String(r.blend_mode).trim();
+              if (r.foil_pattern) db.rarities[key].foilPattern = String(r.foil_pattern).trim();
+              if (r.shader_type) db.rarities[key].shaderType = String(r.shader_type).trim();
             }
           });
         }
@@ -4722,13 +6131,17 @@
         if (secRes.status === 'fulfilled' && secRes.value.length > 0) {
           secRes.value.forEach(r => {
             const secName = String(r.seccion || r.nombre || '').trim();
-            if (secName) {
-              const baseSec = deriveSectionFromMaster(secName, String(r.color_acento || r.color_1 || '').trim());
-              if (r.color_1 && String(r.color_1).startsWith('#')) baseSec.gradC1 = String(r.color_1).trim();
-              if (r.color_2 && String(r.color_2).startsWith('#')) baseSec.gradC2 = String(r.color_2).trim();
-              if (r.color_borde && String(r.color_borde).startsWith('#')) baseSec.frameC1 = String(r.color_borde).trim();
-              db.sections[secName] = baseSec;
-            }
+            if (!secName) return;
+            const existing = db.sections[secName] || deriveSectionFromMaster(secName, String(r.color_acento || r.color_1 || '').trim());
+            if (r.color_1 && String(r.color_1).startsWith('#')) existing.gradC1 = String(r.color_1).trim();
+            if (r.color_2 && String(r.color_2).startsWith('#')) existing.gradC2 = String(r.color_2).trim();
+            if (r.color_borde && String(r.color_borde).startsWith('#')) existing.frameC1 = String(r.color_borde).trim();
+            if (r.silueta) existing.silhouette = String(r.silueta).trim();
+            if (r.marco) existing.frameStyle = String(r.marco).trim();
+            if (r.fuente) existing.fontFamily = String(r.fuente).trim();
+            if (r.acabado_texto) existing.textFinish = String(r.acabado_texto).trim();
+            if (r.forma_ovr) existing.ovrShape = String(r.forma_ovr).trim();
+            db.sections[secName] = ensureExtendedSectionSchema(existing);
           });
         }
 
