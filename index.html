@@ -2996,7 +2996,7 @@
         : '';
 
       // Los rayos de fondo ahora también respetan Intensidad: 0%
-      const raysHTML = (inten > 0 && (rar.tier === 10 || ['ether', 'solar_flare'].includes(rar.shaderType)))
+      const raysHTML = (inten > 0 && ['ether', 'solar_flare'].includes(rar.shaderType))
         ? `<div class="shader-irid-layer" style="z-index: 8; background: repeating-conic-gradient(from 0deg at 50% 42%, ${c1}55 0deg 8deg, transparent 8deg 22deg, ${c2}44 22deg 28deg, transparent 28deg 45deg); mix-blend-mode: screen; opacity: ${(0.48 * inten).toFixed(2)}; animation: spinSupernova ${Math.max(1.5, Number(rar.speed) * 4.5)}s linear infinite;"></div>`
         : '';
 
