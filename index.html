@@ -5999,6 +5999,13 @@
       const step = rnd.clueStep;
       const revealAll = !!(rnd.solved || rnd.failed);
 
+      if (revealAll) {
+        return renderCardHTML(card, 'comun', {
+          sectionOverride: effectiveSectionName,
+          flippable: true
+        });
+      }
+      
       const flagUrl = getCountryFlag(card.nacionalidad);
       const crestUrl = getTeamCrest(card.equipo);
       const fallbackPortrait = card.fallback_svg || FALLBACK_PLAYER_IMG;
