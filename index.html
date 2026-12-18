@@ -6150,8 +6150,8 @@
       const visualSlot = document.getElementById('mg-card-visual-slot');
       if (rnd.solved || rnd.failed) {
         visualSlot.innerHTML = renderCardHTML(rnd.card, 'comun', {
-          sectionOverride: 'Base',
-          flippable: true
+        sectionOverride: rnd.card.seccion || 'Base',          
+        flippable: true
         });
       } else {
         visualSlot.innerHTML = renderMinigameSilhouetteCard(rnd);
