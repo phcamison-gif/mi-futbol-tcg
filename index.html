@@ -2360,6 +2360,8 @@
   </div>
 
   <script>
+
+    
     /* ==========================================================================
        0. CLEAN VECTOR SVG ICON HELPER
        ========================================================================== */
@@ -3651,7 +3653,7 @@
         let inner = '';
         switch (el.id) {
           case 'portrait':
-            inner = `<img src="${playerImg}" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${fallbackPortrait}'" alt="${card.jugador}" style="${portraitSize}" class="${portraitCls}" />`;
+            inner = `<img src="${playerImg}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${fallbackPortrait}'" alt="${card.jugador}" style="${portraitSize}" class="${portraitCls}" />`;
             break;
           case 'ovr':
             inner = `<div style="color:${el.color}; ${bgStyle} font-size:7cqw; padding:0.6cqw 1.8cqw;" class="font-black leading-none rounded-[2cqw] drop-shadow ${ovrShapeClass} ${textFinishClass}">${card.media || 85}</div>`;
@@ -3660,10 +3662,10 @@
             inner = `<div style="color:${el.color}; ${bgStyle} font-size:3.3cqw; padding:0.6cqw 1.8cqw;" class="font-extrabold uppercase tracking-wider rounded-[1.5cqw] shadow ${textFinishClass}">${card.posicion}</div>`;
             break;
           case 'crest':
-            inner = `<div style="${bgStyle} padding:0.5cqw;" class="rounded-[2cqw]"><img src="${crestUrl}" referrerpolicy="no-referrer" onerror="this.src='${FALLBACK_CREST_IMG}'" alt="${card.equipo}" style="width:8.2cqw; height:8.2cqw;" class="object-contain drop-shadow" /></div>`;
+            inner = `<div style="${bgStyle} padding:0.5cqw;" class="rounded-[2cqw]"><img src="${crestUrl}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.src='${FALLBACK_CREST_IMG}'" alt="${card.equipo}" style="width:8.2cqw; height:8.2cqw;" class="object-contain drop-shadow" /></div>`;
             break;
           case 'flag':
-            inner = `<div style="${bgStyle} padding:0.5cqw;" class="rounded-[1.5cqw]"><img src="${flagUrl}" referrerpolicy="no-referrer" onerror="this.src='${FALLBACK_FLAG_IMG}'" alt="${card.nacionalidad}" style="width:8.2cqw; height:5.4cqw;" class="object-cover rounded-[0.8cqw] shadow-sm" /></div>`;
+            inner = `<div style="${bgStyle} padding:0.5cqw;" class="rounded-[1.5cqw]"><img src="${flagUrl}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.src='${FALLBACK_FLAG_IMG}'" alt="${card.nacionalidad}" style="width:8.2cqw; height:5.4cqw;" class="object-cover rounded-[0.8cqw] shadow-sm" /></div>`;
             break;
           case 'dorsal':
             inner = `<div style="color:${el.color}; ${bgStyle} font-size:3.2cqw; padding:0.3cqw 1.2cqw;" class="font-extrabold rounded drop-shadow ${textFinishClass}">#${card.dorsal || 10}</div>`;
@@ -7576,6 +7578,27 @@
         connectGoogleSheet();
       }
     });
+  </script>
+  
+  <script>
+    async function refrescarCacheFotos() {
+      if (!('caches' in window)) return;
+      const keys = await caches.keys();
+      await Promise.all(
+        keys.filter(k => k.startsWith('futbol-tcg-images-')).map(k => caches.delete(k))
+      );
+      alert('Caché de fotos limpiada. Las imágenes se volverán a descargar al recargar.');
+      location.reload();
+    }
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').then((reg) => {
+          console.log('Caché de cromos activa:', reg.scope);
+        }).catch((err) => {
+          console.warn('No se pudo activar el Service Worker:', err);
+        });
+      });
+    }
   </script>
 </body>
 </html>
