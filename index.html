@@ -4747,11 +4747,7 @@
 
       state.packRipTimerId = setTimeout(() => {
         swContainer.innerHTML = '';
-        if (bestPull && bestPull.rarity.tier >= WALKOUT_MIN_TIER) {
-          launchPhase2Walkout(bestPull);
-        } else {
-          launchPhase3SingleReveal();
-        }
+        launchPhase3SingleReveal();
       }, 680);
     }
 
@@ -4763,6 +4759,8 @@
       const stage = document.getElementById('walkout-stage-content');
 
       state.packPhase = 2;
+      state.walkoutCallback = onComplete || (() => launchPhase3SingleReveal());
+      
       p1.classList.add('hidden');
       p3.classList.add('hidden');
       p4.classList.add('hidden');
@@ -4857,7 +4855,7 @@
       });
 
       const endTid = setTimeout(() => {
-        launchPhase3SingleReveal();
+        skipWalkoutToCards();
       }, 2680);
       state.walkoutTimerIds.push(endTid);
     }
@@ -4865,7 +4863,10 @@
     function skipWalkoutToCards() {
       state.walkoutTimerIds.forEach(id => clearTimeout(id));
       state.walkoutTimerIds = [];
-      launchPhase3SingleReveal();
+      const cb = state.walkoutCallback;
+      state.walkoutCallback = null;
+      if (typeof cb === 'function') cb();
+      else launchPhase3SingleReveal();    
     }
 
     function launchPhase3SingleReveal() {
@@ -4890,6 +4891,13 @@
       const pulled = state.currentPulledCards || [];
       if (pulled.length === 0) {
         launchPhase4Summary();
+        return;
+      }
+
+      // Si la primera carta del sobre ya es un hit, lanzar su walkout antes de mostrarla
+      if (!pulled[0].walkoutShown && pulled[0].rarity.tier >= WALKOUT_MIN_TIER) {
+        pulled[0].walkoutShown = true;
+        launchPhase2Walkout(pulled[0], () => launchPhase3SingleReveal());
         return;
       }
 
@@ -5101,48 +5109,62 @@
       const nextIdx = curIdx + 1;
 
       if (nextIdx >= pulled.length) {
+        const nextItem = pulled[nextIdx];
+
+      const revealNextCardInStack = () => {
+        const p2 = document.getElementById('opening-phase-2');
+        const p3 = document.getElementById('opening-phase-3');
+        state.packPhase = 3;
+        p2.classList.add('hidden');
+        p3.classList.remove('hidden');
+
+        state.packAdvancing = true;
+        state.currentPullIdx = nextIdx;
+        nextItem.flipped = true;
+
+        SoundFX.playCardWhoosh();
+
+        // Adelantar suavemente las cartas que estaban asomando detrás
+        for (let layer = 0; layer <= 2; layer++) {
+          const idxToPromote = nextIdx + layer;
+          const el = stackEl.querySelector(`[data-card-idx="${idxToPromote}"]`);
+          if (el) el.dataset.layer = String(layer);
+        }
+
+        // Si hay una 4.ª carta en cola, hacerla entrar suavemente al fondo del abanico
+        const incomingIdx = nextIdx + 3;
+        if (incomingIdx < pulled.length && !stackEl.querySelector(`[data-card-idx="${incomingIdx}"]`)) {
+          const entering = createStackSlotElement(pulled[incomingIdx], incomingIdx, 'entering');
+          stackEl.insertBefore(entering, stackEl.firstChild);
+          void entering.offsetWidth;
+          entering.dataset.layer = '3';
+        }
+
+        syncStackFanCenterOffset(pulled.length - nextIdx - 1);
+        updatePhase3UI();
+
+        const newFrontEl = stackEl.querySelector(`[data-card-idx="${nextIdx}"]`);
+        state.packAdvanceTimerId = setTimeout(() => {
+          if (outgoing && outgoing.parentNode) outgoing.remove();
+          state.packAdvancing = false;
+          applyFrontCardEffects(nextItem, newFrontEl);
+        }, 170);
+      };
+
+      // Si la siguiente carta es un hit (Zafiro+ o lo que tengas en WALKOUT_MIN_TIER), lanzar walkout antes de revelarla
+      if (!nextItem.walkoutShown && nextItem.rarity.tier >= WALKOUT_MIN_TIER) {
+        nextItem.walkoutShown = true;
         state.packAdvancing = true;
         SoundFX.playCardWhoosh();
         state.packAdvanceTimerId = setTimeout(() => {
-          state.packAdvancing = false;
           if (outgoing && outgoing.parentNode) outgoing.remove();
-          launchPhase4Summary();
-        }, 280);
+          state.packAdvancing = false;
+          launchPhase2Walkout(nextItem, revealNextCardInStack);
+        }, 260);
         return;
       }
 
-      state.packAdvancing = true;
-      state.currentPullIdx = nextIdx;
-      pulled[nextIdx].flipped = true;
-
-      SoundFX.playCardWhoosh();
-
-      // Adelantar suavemente las cartas que estaban asomando detrás
-      for (let layer = 0; layer <= 2; layer++) {
-        const idxToPromote = nextIdx + layer;
-        const el = stackEl.querySelector(`[data-card-idx="${idxToPromote}"]`);
-        if (el) el.dataset.layer = String(layer);
-      }
-
-      // Si hay una 4.ª carta en cola, hacerla entrar suavemente al fondo del abanico
-      const incomingIdx = nextIdx + 3;
-      if (incomingIdx < pulled.length && !stackEl.querySelector(`[data-card-idx="${incomingIdx}"]`)) {
-        const entering = createStackSlotElement(pulled[incomingIdx], incomingIdx, 'entering');
-        stackEl.insertBefore(entering, stackEl.firstChild);
-        void entering.offsetWidth;
-        entering.dataset.layer = '3';
-      }
-
-      syncStackFanCenterOffset(pulled.length - nextIdx - 1);
-      updatePhase3UI();
-
-      const newFrontEl = stackEl.querySelector(`[data-card-idx="${nextIdx}"]`);
-      state.packAdvanceTimerId = setTimeout(() => {
-        if (outgoing && outgoing.parentNode) outgoing.remove();
-        state.packAdvancing = false;
-        applyFrontCardEffects(pulled[nextIdx], newFrontEl);
-      }, 170);
-    }
+      revealNextCardInStack();
 
     function skipRevealToSummary() {
       clearPackTimers();
