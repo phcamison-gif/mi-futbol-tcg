@@ -1094,17 +1094,11 @@
       transform: rotate(-90deg);
       transform-origin: center center;
     }
-    .is-horizontal-slot .card-tilt-shell {
-      width: 100%;
-      height: 100%;
-    }    
+    
+    .is-horizontal-slot .card-tilt-shell,
     .is-horizontal-slot .card-tilt-box {
-      width: 140% !important;
-      height: auto !important;
-      aspect-ratio: 7 / 5 !important;
-      flex-shrink: 0 !important;
-      transform: rotate(-90deg) !important;
-      transform-origin: center center !important;
+      width: 100% !important;
+      height: 100% !important;
     }
     
     .is-horizontal-slot::after {
@@ -1127,28 +1121,48 @@
       pointer-events: none;
     }
     
-    /* 2) En Vitrina PSA 3D y Taller: fuerza 7/5 en el contenedor Y en la carta interna */
-    .is-horizontal-stage {
+    /* 2) En Vitrina PSA 3D y Taller: tamaño fijo real para que nunca colapse a 0px */
+    #taller-card-slot {
+      width: 300px;
+      max-width: 90vw;
+      aspect-ratio: 5 / 7;
+      height: auto;
+      position: relative;
+      display: block;
+      margin: 0 auto;
+    }
+    
+    .is-horizontal-stage,
+    #taller-card-slot.is-horizontal-stage,
+    #cardInspectorModal .is-horizontal-stage {
+      width: 440px !important;
+      max-width: 92vw !important;
       aspect-ratio: 7 / 5 !important;
-      width: 100% !important;
-      max-width: 440px !important;
       height: auto !important;
       margin: 0 auto !important;
       position: relative !important;
+      display: block !important;
       z-index: 10 !important;
       transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
     }
     
+    #taller-card-slot .card-stage,
+    #cardInspectorModal .card-stage,
     .is-horizontal-stage .card-stage {
-      aspect-ratio: 7 / 5 !important;
       width: 100% !important;
       height: 100% !important;
-    }    
+      aspect-ratio: auto !important;
+      position: relative;
+      display: block;
+    }
+    
+    #taller-card-slot .card-tilt-shell,
+    #cardInspectorModal .card-tilt-shell,
     .is-horizontal-stage .card-tilt-shell,
     .is-horizontal-stage .card-tilt-box {
-      aspect-ratio: 7 / 5 !important;
       width: 100% !important;
       height: 100% !important;
+      position: relative;
     }
     
     .is-horizontal-stage.is-rotated-vertical {
