@@ -1073,7 +1073,7 @@
       pointer-events: none;
     }
     /* === CARTAS HORIZONTALES (por sección) === */
-
+    
     /* 1) En cuadrículas (Álbum, Libro, Resumen de sobres) */
     .is-horizontal-slot {
       position: relative;
@@ -1086,18 +1086,38 @@
       border-radius: 12px;
     }
     
-    .is-horizontal-slot > .card-stage,
-    .is-horizontal-slot > .tcg-card,
-    .is-horizontal-slot > .tcg-card-wrap {
+    .is-horizontal-slot .card-stage,
+    .is-horizontal-slot .card-tilt-shell,
+    .is-horizontal-slot .card-tilt-box {
       width: 140% !important;
       height: auto !important;
       aspect-ratio: 7 / 5 !important;
-      flex-shrink: 0;
+      flex-shrink: 0 !important;
       transform: rotate(-90deg) !important;
       transform-origin: center center !important;
     }
     
-    /* 2) En Vitrina PSA 3D y Taller: fuerza 7/5 también dentro de .card-stage */
+    .is-horizontal-slot::after {
+      content: '↻';
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      z-index: 40;
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.78);
+      color: #fde047;
+      border: 1px solid rgba(253, 224, 71, 0.45);
+      font-size: 11px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+    
+    /* 2) En Vitrina PSA 3D y Taller: fuerza 7/5 en el contenedor Y en la carta interna */
     .is-horizontal-stage {
       aspect-ratio: 7 / 5 !important;
       width: 100% !important;
@@ -1109,7 +1129,9 @@
       transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
     }
     
-    .is-horizontal-stage > .card-stage {
+    .is-horizontal-stage .card-stage,
+    .is-horizontal-stage .card-tilt-shell,
+    .is-horizontal-stage .card-tilt-box {
       aspect-ratio: 7 / 5 !important;
       width: 100% !important;
       height: 100% !important;
@@ -6503,6 +6525,7 @@ function renderAlbum() {
 
     function ensureExtendedSectionSchema(sec) {
       ensureSectionHasAdrenalynStrip(sec);
+      if (!sec.orientation) sec.orientation = 'vertical';
       if (!sec.silhouette) sec.silhouette = 'rounded';
       if (!sec.frameStyle) sec.frameStyle = 'standard';
       if (!sec.textFinish) sec.textFinish = 'solid';
@@ -6743,6 +6766,7 @@ function renderAlbum() {
           <div><label class="flex justify-between text-slate-400"><span>Pos Y</span><span>${Math.round(el.y)}%</span></label><input type="range" min="0" max="100" step="0.5" value="${el.y}" oninput="updateTallerEl('${el.id}','y',Number(this.value))" class="w-full" /></div>
           <div><label class="flex justify-between text-slate-400"><span>Escala</span><span>${Number(el.scale).toFixed(2)}x</span></label><input type="range" min="0.4" max="2.6" step="0.05" value="${el.scale}" oninput="updateTallerEl('${el.id}','scale',Number(this.value))" class="w-full" /></div>
           <div><label class="flex justify-between text-slate-400"><span>Prof. Z</span><span>${el.z || 0}px</span></label><input type="range" min="0" max="60" value="${el.z || 0}" oninput="updateTallerEl('${el.id}','z',Number(this.value))" class="w-full" /></div>
+          <div class="col-span-2"><label class="flex justify-between text-slate-400"><span>Orientación / Rotación</span><span>${el.rotation || 0}°</span></label><input type="range" min="-180" max="180" step="1" value="${el.rotation || 0}" oninput="updateTallerEl('${el.id}','rotation',Number(this.value))" class="w-full" /></div>
           <label class="col-span-2 flex items-center justify-between pt-1">
             <span class="text-slate-400">Color de texto / tinta</span>
             <input type="color" value="${toSafeHex(el.color, '#ffffff')}" oninput="updateTallerEl('${el.id}','color',this.value)" class="w-14 h-6 rounded bg-transparent cursor-pointer" />
@@ -6769,7 +6793,10 @@ function renderAlbum() {
       const { card, sectionName, rarityId, rar } = getActiveTallerSelection();
       const adr = getAdrenalynRatings(card);
 
-      slot.classList.toggle('is-horizontal-stage', isSectionHorizontal(sectionName));
+      const isHoriz = isSectionHorizontal(sectionName);
+      slot.classList.toggle('is-horizontal-stage', isHoriz);
+      slot.classList.toggle('w-72', !isHoriz);
+      slot.classList.toggle('sm:w-80', !isHoriz);
       slot.innerHTML = renderCardHTML(card, rarityId, {
         sectionOverride: sectionName,
         flipped: state.workshopFlipped,
