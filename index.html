@@ -5161,16 +5161,27 @@
         }, 170);
       };
 
-      // Si la siguiente carta es un hit (Zafiro+ o lo que tengas en WALKOUT_MIN_TIER), lanzar walkout antes de revelarla
+      // Si la siguiente carta es un hit (Zafiro+), la ocultamos al instante y lanzamos su walkout sin destello previo
       if (!nextItem.walkoutShown && nextItem.rarity.tier >= WALKOUT_MIN_TIER) {
         nextItem.walkoutShown = true;
         state.packAdvancing = true;
+
+        const nextSlotEl = stackEl.querySelector(`[data-card-idx="${nextIdx}"]`);
+        if (nextSlotEl) {
+          nextSlotEl.style.transition = 'none';
+          nextSlotEl.style.opacity = '0';
+          nextSlotEl.style.visibility = 'hidden';
+        }
+
         SoundFX.playCardWhoosh();
-        state.packAdvanceTimerId = setTimeout(() => {
-          if (outgoing && outgoing.parentNode) outgoing.remove();
-          state.packAdvancing = false;
-          launchPhase2Walkout(nextItem, revealNextCardInStack);
-        }, 260);
+        launchPhase2Walkout(nextItem, () => {
+          if (nextSlotEl) {
+            nextSlotEl.style.opacity = '';
+            nextSlotEl.style.visibility = '';
+            nextSlotEl.style.transition = '';
+          }
+          revealNextCardInStack();
+        });
         return;
       }
 
