@@ -1161,6 +1161,15 @@
       transform: rotate(-90deg) scale(0.68) !important;
       transform-origin: center center !important;
     }
+    .stack-card-slot .is-horizontal-slot {
+      width: 100%;
+      height: 100%;
+      border-radius: inherit;
+    }
+    
+    .stack-card-slot .is-horizontal-slot .card-stage {
+      pointer-events: none;
+    }
   </style>
 </head>
 <body class="antialiased selection:bg-emerald-500 selection:text-slate-950">
@@ -5070,12 +5079,20 @@ function renderAlbum() {
       slot.dataset.layer = String(layerValue);
       slot.style.setProperty('--slot-glow', item.rarity.glowC1 || '#94a3b8');
 
+      // Comprobar si la sección de la carta es horizontal (ej. Momentos)
+      const sec = getSectionDesign(item.card.seccion || 'Base');
+      const isHoriz = Boolean(sec && sec.isHorizontal);
+
       slot.innerHTML = `
-        <div class="w-full h-full relative">
+        <div class="w-full h-full relative ${isHoriz ? 'is-horizontal-slot' : ''}">
           ${renderCardHTML(item.card, item.rarityId, { flippable: false })}
           <div class="stack-peek-veil"></div>
         </div>
       `;
+
+      if (!item.walkoutShown && item.rarity.tier >= WALKOUT_MIN_TIER) {
+        slot.classList.add('is-mystery-hit');
+      }
 
       bindFrontCardDrag(slot);
       return slot;
