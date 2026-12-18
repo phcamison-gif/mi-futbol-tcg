@@ -69,8 +69,9 @@
        ========================================================================== */
     .album-dynamic-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(var(--album-card-min, 185px), 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(min(var(--album-card-min, 185px), 100%), 1fr));
       gap: clamp(0.75rem, 1.5vw, 1.25rem);
+      align-items: start;
     }
 
     /* ==========================================================================
@@ -236,7 +237,6 @@
       position: relative;
       overflow: hidden;
       isolation: isolate;
-      transform-style: preserve-3d;
     }
 
     .tcg-bevel-svg {
@@ -1086,8 +1086,18 @@
       border-radius: 12px;
     }
     
-    .is-horizontal-slot .card-stage,
-    .is-horizontal-slot .card-tilt-shell,
+    .is-horizontal-slot .card-stage {
+      width: 140% !important;
+      height: auto !important;
+      aspect-ratio: 7 / 5 !important;
+      flex-shrink: 0 !important;
+      transform: rotate(-90deg);
+      transform-origin: center center;
+    }
+    .is-horizontal-slot .card-tilt-shell {
+      width: 100%;
+      height: 100%;
+    }    
     .is-horizontal-slot .card-tilt-box {
       width: 140% !important;
       height: auto !important;
@@ -1129,7 +1139,11 @@
       transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
     }
     
-    .is-horizontal-stage .card-stage,
+    .is-horizontal-stage .card-stage {
+      aspect-ratio: 7 / 5 !important;
+      width: 100% !important;
+      height: 100% !important;
+    }    
     .is-horizontal-stage .card-tilt-shell,
     .is-horizontal-stage .card-tilt-box {
       aspect-ratio: 7 / 5 !important;
