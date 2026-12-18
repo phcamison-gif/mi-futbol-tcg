@@ -1121,7 +1121,7 @@
       pointer-events: none;
     }
     
-    /* 2) En Vitrina PSA 3D y Taller: tamaño fijo real para que nunca colapse a 0px */
+    /* 2) Vitrina PSA 3D y Taller: VERTICALES por defecto (5/7) */
     #taller-card-slot {
       width: 300px;
       max-width: 90vw;
@@ -1132,6 +1132,17 @@
       margin: 0 auto;
     }
     
+    #cardInspectorModal .card-stage {
+      width: 300px !important;
+      max-width: 85vw !important;
+      aspect-ratio: 5 / 7 !important;
+      height: auto !important;
+      position: relative;
+      display: block;
+      margin: 0 auto;
+    }
+    
+    /* Cuando la carta es HORIZONTAL (Momentos, etc.) */
     .is-horizontal-stage,
     #taller-card-slot.is-horizontal-stage,
     #cardInspectorModal .is-horizontal-stage {
@@ -1147,8 +1158,8 @@
     }
     
     #taller-card-slot .card-stage,
-    #cardInspectorModal .card-stage,
-    .is-horizontal-stage .card-stage {
+    .is-horizontal-stage .card-stage,
+    #cardInspectorModal .is-horizontal-stage .card-stage {
       width: 100% !important;
       height: 100% !important;
       aspect-ratio: auto !important;
