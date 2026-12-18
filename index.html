@@ -1074,67 +1074,51 @@
     }
     /* === CARTAS HORIZONTALES (por sección) === */
 
-/* 1) En cuadrículas (Álbum, Libro, Resumen de sobres) */
-.is-horizontal-slot {
-  position: relative;
-  aspect-ratio: 5 / 7;
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  border-radius: 12px;
-}
-
-.is-horizontal-slot > .card-stage,
-.is-horizontal-slot > .tcg-card,
-.is-horizontal-slot > .tcg-card-wrap {
-  width: 140% !important;
-  height: auto !important;
-  aspect-ratio: 7 / 5 !important;
-  flex-shrink: 0;
-  transform: rotate(-90deg);
-  transform-origin: center center;
-}
-
-.is-horizontal-slot::after {
-  content: '↻';
-  position: absolute;
-  top: 6px;
-  right: 6px;
-  z-index: 40;
-  width: 20px;
-  height: 20px;
-  border-radius: 999px;
-  background: rgba(15, 23, 42, 0.78);
-  color: #fde047;
-  border: 1px solid rgba(253, 224, 71, 0.45);
-  font-size: 11px;
-  font-weight: 800;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  pointer-events: none;
-}
-
-/* 2) En Vitrina PSA 3D y Taller: contenida sin tapar el panel derecho */
-.is-horizontal-stage {
-  aspect-ratio: 7 / 5 !important;
-  width: 100% !important;
-  max-width: 440px !important;
-  max-height: 62vh !important;
-  height: auto !important;
-  margin: 0 auto !important;
-  position: relative;
-  z-index: 10;
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-/* Cuando se gira manualmente dentro del visor 3D */
-.is-horizontal-stage.is-rotated-vertical {
-  transform: rotate(-90deg) scale(0.68);
-  transform-origin: center center;
-}
+    /* 1) En cuadrículas (Álbum, Libro, Resumen de sobres) */
+    .is-horizontal-slot {
+      position: relative;
+      aspect-ratio: 5 / 7;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border-radius: 12px;
+    }
+    
+    .is-horizontal-slot > .card-stage,
+    .is-horizontal-slot > .tcg-card,
+    .is-horizontal-slot > .tcg-card-wrap {
+      width: 140% !important;
+      height: auto !important;
+      aspect-ratio: 7 / 5 !important;
+      flex-shrink: 0;
+      transform: rotate(-90deg) !important;
+      transform-origin: center center !important;
+    }
+    
+    /* 2) En Vitrina PSA 3D y Taller: fuerza 7/5 también dentro de .card-stage */
+    .is-horizontal-stage {
+      aspect-ratio: 7 / 5 !important;
+      width: 100% !important;
+      max-width: 440px !important;
+      height: auto !important;
+      margin: 0 auto !important;
+      position: relative !important;
+      z-index: 10 !important;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    
+    .is-horizontal-stage > .card-stage {
+      aspect-ratio: 7 / 5 !important;
+      width: 100% !important;
+      height: 100% !important;
+    }
+    
+    .is-horizontal-stage.is-rotated-vertical {
+      transform: rotate(-90deg) scale(0.68) !important;
+      transform-origin: center center !important;
+    }
   </style>
 </head>
 <body class="antialiased selection:bg-emerald-500 selection:text-slate-950">
@@ -3249,11 +3233,7 @@
       return derived;
     }
 
-    function isSectionHorizontal(sectionName) {
-      const sec = getSectionDesign(sectionName || 'Base');
-      if (!sec) return false;
-      return String(sec.orientation || sec.orientacion || 'vertical').toLowerCase() === 'horizontal';
-    }
+    
 
     function isAdrenalynActive() {
       const mode = String(db.config.modo_atributos || 'adrenalyn').trim().toLowerCase();
@@ -3658,6 +3638,12 @@
       `;
     }
 
+    function isSectionHorizontal(sectionName) {
+      const sec = getSectionDesign(sectionName || 'Base');
+      if (!sec) return false;
+      return String(sec.orientation || sec.orientacion || 'vertical').toLowerCase() === 'horizontal';
+    }
+    
     function renderCardHTML(card, rarityId, options = {}) {
       const rarity = getRarityMeta(rarityId);
       const effectiveSectionName = options.sectionOverride || card.seccion || 'Base';
@@ -3767,7 +3753,8 @@
             inner = `<div style="color:${el.color}; ${bgStyle} font-size:2.7cqw; padding:0.55cqw 2.4cqw; letter-spacing:${letterSp};" class="font-black uppercase whitespace-nowrap rounded-full shadow">${effectiveSectionName} · ${rarity.name}</div>`;
             break;
         }
-        return `<div ${dragAttr} class="tcg-el ${fontClass} ${selCls}" style="left:${el.x}%; top:${el.y}%; z-index:${zIndex}; --el-z:${zDepth}px; --el-scale:${el.scale};">${inner}</div>`;
+        const elRot = Number(el.rotation) || 0;
+        return `<div ${dragAttr} class="tcg-el ${fontClass} ${selCls}" style="left:${el.x}%; top:${el.y}%; z-index:${zIndex}; --el-z:${zDepth}px; --el-scale:${el.scale}; transform: translate(-50%, -50%) translateZ(var(--el-z, 0px)) rotate(${elRot}deg) scale(var(--el-scale, 1)) !important;">${inner}</div>`;
       }).join('');
 
       return `
@@ -4243,11 +4230,11 @@ function renderAlbum() {
         pedestal.style.setProperty('--pedestal-glow', `${rarity.glowC1}77`);
       }
 
-const cardSlot = document.getElementById('inspector-card-slot');
+      const cardSlot = document.getElementById('inspector-card-slot');
       const isHoriz = isSectionHorizontal(card.seccion);
 
       if (cardSlot) {
-        cardSlot.classList.toggle('is-horizontal-stage', isHoriz);
+        cardSlot.classList.toggle('is-horizontal-stage', isSectionHorizontal(card.seccion));
         cardSlot.classList.remove('is-rotated-vertical');
         cardSlot.innerHTML = renderCardHTML(card, rarity.id, {
           unowned: ownedCount === 0,
