@@ -1072,6 +1072,67 @@
       inset: 0;
       pointer-events: none;
     }
+    /* === CARTAS HORIZONTALES (por sección) === */
+    
+    /* 1) En cuadrículas (Álbum, Libro, Resumen de sobres, cola del sobre):
+          La celda sigue siendo 5/7, la carta 7/5 se gira -90° dentro */
+    .is-horizontal-slot {
+      position: relative;
+      aspect-ratio: 5 / 7;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border-radius: 12px;
+    }
+    
+    .is-horizontal-slot > .tcg-card,
+    .is-horizontal-slot > .tcg-card-wrap {
+      /* Al girar 90°, el ancho real de la carta pasa a ser la altura del hueco (140%) */
+      width: 140% !important;
+      height: auto !important;
+      aspect-ratio: 7 / 5 !important;
+      flex-shrink: 0;
+      transform: rotate(-90deg);
+      transform-origin: center center;
+    }
+    
+    /* Pequeño icono indicador de "Carta Horizontal / Girar" en esquina */
+    .is-horizontal-slot::after {
+      content: '↻';
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      z-index: 40;
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.78);
+      color: #fde047;
+      border: 1px solid rgba(253, 224, 71, 0.45);
+      font-size: 11px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+    
+    /* 2) En escenario grande (Vitrina PSA 3D, Taller, carta frontal del sobre):
+          Se muestra en proporción real apaisada 7/5 */
+    .is-horizontal-stage {
+      aspect-ratio: 7 / 5 !important;
+      width: min(92vw, 560px) !important;
+      max-width: 100% !important;
+      height: auto !important;
+    }
+    
+    /* Permite rotarla manualmente en la Vitrina si el usuario pulsa "Girar 90°" */
+    .is-horizontal-stage.is-rotated-vertical {
+      transform: rotate(-90deg) scale(0.72);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
   </style>
 </head>
 <body class="antialiased selection:bg-emerald-500 selection:text-slate-950">
@@ -2126,6 +2187,9 @@
                 <span id="icon-insp-flip"></span>
                 <span>Girar Carta 3D</span>
               </button>
+              <button id="btn-inspector-rotate" class="hidden px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/40 transition" title="Girar carta 90°">
+                ↻ Girar 90°
+              </button>
               <button id="inspector-sell-btn" onclick="sellFromInspector()" class="hidden flex-1 py-2.5 px-3.5 rounded-xl text-xs font-extrabold bg-amber-500/20 hover:bg-amber-500/35 text-amber-300 border border-amber-400/45 transition flex items-center justify-center gap-1.5"></button>
             </div>
           </div>
@@ -3174,6 +3238,12 @@
       return derived;
     }
 
+    function isSectionHorizontal(sectionName) {
+      const sec = getSectionDesign(sectionName || 'Base');
+      if (!sec) return false;
+      return String(sec.orientation || sec.orientacion || 'vertical').toLowerCase() === 'horizontal';
+    }
+
     function isAdrenalynActive() {
       const mode = String(db.config.modo_atributos || 'adrenalyn').trim().toLowerCase();
       return mode !== 'estandar' && mode !== 'fc' && mode !== 'clasico';
@@ -3907,8 +3977,7 @@
 
       return entries;
     }
-
-    function renderAlbum() {
+function renderAlbum() {
       syncAlbumViewModeUI();
 
       let ownedUniquePlayers = 0;
@@ -3937,12 +4006,17 @@
 
       const grid = document.getElementById('album-grid');
       grid.innerHTML = entries.length > 0
-        ? entries.map((item, idx) => renderCardHTML(item.card, item.rarityId, {
-            count: item.count,
-            unowned: item.unowned,
-            flippable: false,
-            onClick: `openInspectorAtIndex(${idx})`
-          })).join('')
+        ? entries.map((item, idx) => {
+            const cardHtml = renderCardHTML(item.card, item.rarityId, {
+              count: item.count,
+              unowned: item.unowned,
+              flippable: false,
+              onClick: `openInspectorAtIndex(${idx})`
+            });
+            return isSectionHorizontal(item.card.seccion)
+              ? `<div class="is-horizontal-slot">${cardHtml}</div>`
+              : cardHtml;
+          }).join('')
         : `<div class="col-span-full text-center py-12 text-slate-400">No hay cartas que coincidan con estos filtros.</div>`;
     }
 
@@ -4002,18 +4076,23 @@
           `;
         }
 
+        const cardHtml = renderCardHTML(card, item.rarityId, {
+          count: item.count,
+          unowned: false,
+          flippable: false,
+          onClick: `openInspectorAtIndex(${globalIdx})`
+        });
+        const wrappedCardHtml = isSectionHorizontal(card.seccion)
+          ? `<div class="is-horizontal-slot">${cardHtml}</div>`
+          : cardHtml;
+
         return `
           <div class="space-y-1.5 w-full">
             <div class="flex items-center justify-between px-1 text-[10px] font-mono font-bold text-emerald-300 gap-1">
               <span class="truncate">${card.id}</span>
               <span class="text-slate-400 shrink-0">${card.posicion} · ${adr.pts} ${adr.lTotal}</span>
             </div>
-            ${renderCardHTML(card, item.rarityId, {
-              count: item.count,
-              unowned: false,
-              flippable: false,
-              onClick: `openInspectorAtIndex(${globalIdx})`
-            })}
+            ${wrappedCardHtml}
           </div>
         `;
       };
@@ -4153,12 +4232,28 @@
         pedestal.style.setProperty('--pedestal-glow', `${rarity.glowC1}77`);
       }
 
-      document.getElementById('inspector-card-slot').innerHTML = renderCardHTML(card, rarity.id, {
-        unowned: ownedCount === 0,
-        flipped: state.inspectorFlipped,
-        flippable: true,
-        onDblClick: 'flipInspectorCard()'
-      });
+const cardSlot = document.getElementById('inspector-card-slot');
+      const isHoriz = isSectionHorizontal(card.seccion);
+
+      if (cardSlot) {
+        cardSlot.classList.toggle('is-horizontal-stage', isHoriz);
+        cardSlot.classList.remove('is-rotated-vertical');
+        cardSlot.innerHTML = renderCardHTML(card, rarity.id, {
+          unowned: ownedCount === 0,
+          flipped: state.inspectorFlipped,
+          flippable: true,
+          onDblClick: 'flipInspectorCard()'
+        });
+      }
+
+      // Opcional: si añadiste el botón "↻ Girar 90°" en la barra de la Vitrina
+      const rotateBtn = document.getElementById('btn-inspector-rotate');
+      if (rotateBtn) {
+        rotateBtn.classList.toggle('hidden', !isHoriz);
+        rotateBtn.onclick = () => {
+          cardSlot?.classList.toggle('is-rotated-vertical');
+        };
+      }
 
       const tierStr = String(rarity.tier).padStart(2, '0');
       document.getElementById('psa-serial-number').textContent = `CÓDIGO ${card.id} · ${rarity.id.toUpperCase()} · TIER ${tierStr}`;
