@@ -6208,7 +6208,7 @@ function renderAlbum() {
         const zDepth = el.z || 10;
         return `
           <div class="tcg-el ${fontClass}" style="left:${el.x}%; top:${el.y}%; z-index:${zIndex}; --el-z:${zDepth}px; --el-scale:${el.scale}; transform: translate(-50%, -50%) translateZ(var(--el-z, 0px)) rotate(${elRot}deg) scale(var(--el-scale, 1));">
-            ${inner}
+            ${innerHTML}
           </div>
         `;
       };
