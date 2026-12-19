@@ -2590,7 +2590,8 @@
       document.getElementById('btn-insp-next-svg').innerHTML = svgIcon('chevronRight', 'w-5 h-5');
       document.getElementById('icon-insp-flip').innerHTML = svgIcon('flip', 'w-3.5 h-3.5');
 
-      document.getElementById('icon-pack-rip-strip').innerHTML = svgIcon('scissors', 'w-3.5 h-3.5');
+      const ripStripIcon = document.getElementById('icon-pack-rip-strip');
+      if (ripStripIcon) ripStripIcon.innerHTML = svgIcon('scissors', 'w-3.5 h-3.5');
       document.getElementById('p1-center-ball-svg').innerHTML = svgIcon('ball', 'w-8 h-8 text-amber-300');
       document.getElementById('icon-pack-rip-btn').innerHTML = svgIcon('bolt', 'w-4 h-4');
       document.getElementById('icon-skip-walkout').innerHTML = svgIcon('skip', 'w-3.5 h-3.5');
