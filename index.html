@@ -5081,7 +5081,7 @@ function renderAlbum() {
 
       // Comprobar si la sección de la carta es horizontal (ej. Momentos)
       const sec = getSectionDesign(item.card.seccion || 'Base');
-      const isHoriz = Boolean(sec && sec.isHorizontal);
+      const isHoriz = isSectionHorizontal(item.card.seccion);
 
       slot.innerHTML = `
         <div class="w-full h-full relative ${isHoriz ? 'is-horizontal-slot' : ''}">
@@ -5458,7 +5458,7 @@ function renderAlbum() {
                class="summary-card-item group flex flex-col items-center gap-1.5 w-full max-w-[215px] cursor-pointer ${isMvp ? 'summary-mvp-card' : ''}"
                style="--mvp-color:${item.rarity.glowC1};">
             ${isMvp ? `<div class="summary-mvp-ribbon">${crownSvg}<span>MVP</span></div>` : `<div class="h-[22px]"></div>`}
-            <div class="w-full transition-transform duration-200 group-hover:-translate-y-1">
+            <div class="w-full transition-transform duration-200 group-hover:-translate-y-1 ${isSectionHorizontal(item.card.seccion) ? 'is-horizontal-slot' : ''}">
               ${renderCardHTML(item.card, item.rarityId, { flippable: false })}
             </div>
             <div class="flex flex-col items-center gap-1 pt-0.5">
