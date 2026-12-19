@@ -1170,6 +1170,52 @@
     .stack-card-slot .is-horizontal-slot .card-stage {
       pointer-events: none;
     }
+    /* === EFECTO DESGARRO INTERACTIVO EN FASE 1 === */
+    #p1-tear-strip {
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      overflow: hidden;
+      z-index: 25;
+    }
+    
+    #p1-tear-strip.tear-strip-dragging {
+      cursor: grabbing;
+    }
+    
+    #p1-tear-progress {
+      position: absolute;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 0%;
+      background: linear-gradient(90deg, rgba(16, 185, 129, 0.5), rgba(253, 224, 71, 0.72), rgba(255, 255, 255, 0.9));
+      box-shadow: 4px 0 18px rgba(253, 224, 71, 0.85);
+      pointer-events: none;
+      z-index: 1;
+    }
+    
+    #pack-tear-fx-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 70;
+    }
+    
+    .pack-tear-cut-glow {
+      position: absolute;
+      top: 56px;
+      left: 0;
+      height: 6px;
+      width: 0%;
+      background: linear-gradient(90deg, #fff, var(--pack-aura, #10b981), #fde047);
+      filter: blur(2px);
+      box-shadow: 0 0 16px #fff, 0 0 28px var(--pack-aura, #10b981);
+      pointer-events: none;
+      z-index: 22;
+    }
   </style>
 </head>
 <body class="antialiased selection:bg-emerald-500 selection:text-slate-950">
@@ -2259,6 +2305,7 @@
        ========================================================================== -->
   <div id="packOpeningOverlay" class="fixed inset-0 z-50 hidden bg-[#050811]/96 backdrop-blur-2xl overflow-y-auto overflow-x-hidden">
     <div id="shockwave-container"></div>
+    <canvas id="pack-tear-fx-canvas"></canvas>
     <div id="reveal-flash-overlay" class="pointer-events-none fixed inset-0 z-40 opacity-0"></div>
 
     <div class="pack-scroll-shell">
@@ -2275,13 +2322,14 @@
             <div class="pack-foil-sheen"></div>
             <div id="p1-light-beam" class="pack-light-beam"></div>
 
+            <!-- Dentro de .pack-3d-body -->
             <div id="p1-tear-strip" class="pack-tear-strip">
-              <div id="p1-tear-progress" class="tear-strip-progress"></div>
-              <span class="relative z-10 inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-white drop-shadow pointer-events-none">
-                <span id="icon-pack-rip-strip"></span>
-                <span id="p1-tear-label">Haz clic o desliza → para abrir</span>
+              <div id="tear-strip-progress" class="tear-strip-progress"></div>
+              <span class="relative z-10 text-[11px] font-black uppercase tracking-[0.2em] text-white drop-shadow">
+                ✂️ Desliza para rasgar
               </span>
             </div>
+            <div id="pack-tear-cut-glow" class="pack-tear-cut-glow"></div>
 
             <div class="mt-14 space-y-2 relative z-10 pointer-events-none">
               <div class="w-16 h-16 mx-auto rounded-2xl bg-black/40 border border-white/25 flex items-center justify-center shadow-xl" id="p1-center-ball-svg"></div>
@@ -4514,6 +4562,204 @@ function renderAlbum() {
       flash.classList.add('reveal-flash-active');
     }
 
+    // === MOTOR DE DESGARRO INTERACTIVO (PARTÍCULAS + AUDIO + ARRASTRE) ===
+    const TearFX = {
+      canvas: null,
+      ctx: null,
+      particles: [],
+      rafId: null,
+      audioCtx: null,
+
+      ensureCanvas() {
+        if (!this.canvas) {
+          this.canvas = document.getElementById('pack-tear-fx-canvas');
+          if (this.canvas) this.ctx = this.canvas.getContext('2d');
+        }
+        if (this.canvas) {
+          this.canvas.width = window.innerWidth;
+          this.canvas.height = window.innerHeight;
+        }
+      },
+
+      playRipGrain(progress = 0.5) {
+        try {
+          if (typeof SoundFX !== 'undefined' && SoundFX.muted) return;
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          if (!this.audioCtx) this.audioCtx = new AC();
+          if (this.audioCtx.state === 'suspended') this.audioCtx.resume();
+
+          const dur = 0.055;
+          const bufSize = Math.floor(this.audioCtx.sampleRate * dur);
+          const buf = this.audioCtx.createBuffer(1, bufSize, this.audioCtx.sampleRate);
+          const data = buf.getChannelData(0);
+          for (let i = 0; i < bufSize; i++) {
+            data[i] = (Math.random() * 2 - 1) * (1 - i / bufSize);
+          }
+
+          const src = this.audioCtx.createBufferSource();
+          src.buffer = buf;
+
+          const filter = this.audioCtx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.value = 1400 + progress * 2400;
+          filter.Q.value = 1.4;
+
+          const gain = this.audioCtx.createGain();
+          gain.gain.setValueAtTime(0.08, this.audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, this.audioCtx.currentTime + dur);
+
+          src.connect(filter);
+          filter.connect(gain);
+          gain.connect(this.audioCtx.destination);
+          src.start();
+        } catch (e) {}
+      },
+
+      spawn(x, y, count = 6, burst = false) {
+        this.ensureCanvas();
+        if (!this.ctx) return;
+        const colors = ['#ffffff', '#e2e8f0', '#94a3b8', '#fde047', '#38bdf8'];
+        for (let i = 0; i < count; i++) {
+          const angle = burst
+            ? Math.random() * Math.PI * 2
+            : (-Math.PI * 0.85 + Math.random() * Math.PI * 0.7);
+          const speed = burst ? (3 + Math.random() * 9) : (1.5 + Math.random() * 4.5);
+          this.particles.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - (burst ? 1.5 : 0.8),
+            size: burst ? (3 + Math.random() * 5) : (2 + Math.random() * 3.5),
+            alpha: 1,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            rot: Math.random() * 6.28,
+            vrot: (Math.random() - 0.5) * 0.35
+          });
+        }
+        if (!this.rafId) this.loop();
+      },
+
+      loop() {
+        if (!this.ctx || !this.canvas) return;
+        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+
+        for (let i = this.particles.length - 1; i >= 0; i--) {
+          const p = this.particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.22; // gravedad
+          p.alpha -= 0.028;
+          p.rot += p.vrot;
+
+          if (p.alpha <= 0) {
+            this.particles.splice(i, 1);
+            continue;
+          }
+
+          this.ctx.save();
+          this.ctx.translate(p.x, p.y);
+          this.ctx.rotate(p.rot);
+          this.ctx.globalAlpha = p.alpha;
+          this.ctx.fillStyle = p.color;
+          this.ctx.fillRect(-p.size, -p.size * 0.45, p.size * 2, p.size * 0.9);
+          this.ctx.restore();
+        }
+
+        if (this.particles.length > 0) {
+          this.rafId = requestAnimationFrame(() => this.loop());
+        } else {
+          this.rafId = null;
+          this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+        }
+      }
+    };
+
+    function bindPackTearInteraction() {
+      const strip = document.getElementById('p1-tear-strip');
+      const progressEl = document.getElementById('p1-tear-progress');
+      const cutGlowEl = document.getElementById('pack-tear-cut-glow');
+      if (!strip || strip.dataset.tearBound === '1') return;
+      strip.dataset.tearBound = '1';
+
+      let dragging = false;
+      let startX = 0;
+      let lastSoundAt = 0;
+      let progress = 0;
+      let moved = false;
+
+      const resetVisuals = () => {
+        strip.style.transform = '';
+        if (progressEl) progressEl.style.width = '0%';
+        if (cutGlowEl) cutGlowEl.style.width = '0%';
+      };
+
+      const finishRip = (rect) => {
+        if (rect) {
+          TearFX.spawn(rect.left + rect.width * 0.5, rect.top + rect.height, 26, true);
+        }
+        resetVisuals();
+        if (typeof ripOpenPack === 'function') ripOpenPack();
+      };
+
+      strip.addEventListener('pointerdown', e => {
+        if (state.packPhase !== 1) return;
+        dragging = true;
+        moved = false;
+        progress = 0;
+        startX = e.clientX;
+        strip.classList.add('tear-strip-dragging');
+        try { strip.setPointerCapture(e.pointerId); } catch (err) {}
+      });
+
+      strip.addEventListener('pointermove', e => {
+        if (!dragging) return;
+        const rect = strip.getBoundingClientRect();
+        const dx = Math.max(0, e.clientX - startX);
+        if (dx > 8) moved = true;
+
+        progress = Math.min(1, dx / (rect.width * 0.72));
+        if (progressEl) progressEl.style.width = `${(progress * 100).toFixed(1)}%`;
+        if (cutGlowEl) cutGlowEl.style.width = `${(progress * 100).toFixed(1)}%`;
+
+        strip.style.transform = `translateX(${(progress * 26).toFixed(1)}px) rotate(${(progress * 5).toFixed(1)}deg)`;
+
+        const sparkX = rect.left + rect.width * progress;
+        const sparkY = rect.top + rect.height - 2;
+        if (dx > 12) TearFX.spawn(sparkX, sparkY, 2, false);
+
+        const now = performance.now();
+        if (dx > 12 && now - lastSoundAt > 55) {
+          lastSoundAt = now;
+          TearFX.playRipGrain(progress);
+        }
+
+        if (progress >= 0.85) {
+          dragging = false;
+          strip.classList.remove('tear-strip-dragging');
+          try { strip.releasePointerCapture(e.pointerId); } catch (err) {}
+          finishRip(rect);
+        }
+      });
+
+      const onUp = e => {
+        if (!dragging) return;
+        dragging = false;
+        strip.classList.remove('tear-strip-dragging');
+        try { strip.releasePointerCapture(e.pointerId); } catch (err) {}
+        const rect = strip.getBoundingClientRect();
+
+        if (!moved) {
+          finishRip(rect);
+          return;
+        }
+        resetVisuals();
+      };
+
+      strip.addEventListener('pointerup', onUp);
+      strip.addEventListener('pointercancel', onUp);
+    }
+
     function bindPackTearGestures() {
       if (packTearGesturesBound) return;
       const strip = document.getElementById('p1-tear-strip');
@@ -4822,6 +5068,7 @@ function renderAlbum() {
       bindPackKeyboardControls();
 
       launchPhase1PackIntro(pack, bestPull);
+      bindPackTearInteraction();
     }
 
     function launchPhase1PackIntro(pack, bestPull) {
